@@ -36,3 +36,21 @@ def test_no_paid_default(monkeypatch):
     monkeypatch.delenv("ALLOW_SYNTHETIC_PROBES", raising=False)
     with pytest.raises(SystemExit):
         asyncio.run(probe("image"))
+
+
+def test_installed_sdk_surfaces():
+    from google import genai
+    from google.genai import types
+    from openai import AsyncOpenAI
+
+    async def inspect_clients():
+        opts = types.HttpOptions(retry_options=types.HttpRetryOptions(attempts=1))
+        async with genai.Client(api_key="synthetic", http_options=opts).aio as client:
+            assert callable(client.live.connect)
+            assert callable(client.models.generate_content)
+            config = types.GenerateContentConfig(
+                response_mime_type="application/json", response_schema=Selection)
+            assert config.response_schema is Selection
+        async with AsyncOpenAI(api_key="synthetic", max_retries=0) as client:
+            assert callable(client.responses.parse)
+    asyncio.run(inspect_clients())

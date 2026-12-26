@@ -44,3 +44,31 @@ def test_consent_and_one_use(client):
         ws.send_json({"type": "ping"})
         with pytest.raises(WebSocketDisconnect):
             ws.receive_json()
+
+
+def test_media_rejected_before_enabling_and_expired_ticket(client, monkeypatch):
+    from datetime import timedelta
+    from uuid import uuid4
+    from talla import live
+
+    headers = {"Idempotency-Key": str(uuid4())}
+    sid = client.post("/v1/sessions", headers=headers, json=dict(
+        locale="en", timezone="Asia/Dubai", mode="mixed")).json()["sessionId"]
+    path = "/v1/sessions/" + sid
+    cid = client.post("/v1/consents", headers=headers, json=dict(
+        sessionId=sid, scope="live", provider="mock", policyVersion="local-1"
+    )).json()["consentId"]
+    for expired in (False, True):
+        ticket = client.post(path + "/tickets", headers={
+            "Idempotency-Key": str(uuid4())}).json()["ticket"]
+        if expired:
+            later = live.now() + timedelta(seconds=31)
+            monkeypatch.setattr(live, "now", lambda: later)
+        with client.websocket_connect(path + "/live", headers={"Origin": ORIGIN}) as ws:
+            ws.send_json({"type": "auth", "ticket": ticket, "liveConsentId": cid})
+            if not expired:
+                assert ws.receive_json()["type"] == "session.started"
+                ws.send_bytes(b"\x01" + bytes(640))
+            with pytest.raises(WebSocketDisconnect) as rejected:
+                ws.receive_json()
+            assert rejected.value.code == 1008
