@@ -34,6 +34,9 @@ def fixtures():
 async def bridge(ws: WebSocket, sid: str, generation: str, active):
     start = monotonic()
     seq = count = frames = output = tools = 0
+    phase = os.getenv("CATALOG_LIVE")
+    stage = "configuration"
+    interrupted = terminated = False
     handle = None
     words = {"user":"", "assistant":""}
     speech, jpeg = fixtures()
@@ -55,7 +58,7 @@ async def bridge(ws: WebSocket, sid: str, generation: str, active):
                                     payload=data))
 
     async def upstream(session):
-        nonlocal mic, camera, count, frames, last_voice, pending, last_frame
+        nonlocal mic, camera, count, frames, last_voice, pending, last_frame, terminated
         while active():
             try:
                 msg = await asyncio.wait_for(ws.receive(), 1)
@@ -71,6 +74,7 @@ async def bridge(ws: WebSocket, sid: str, generation: str, active):
                         camera = event["payload"]["camera"] is True
                     case "session.end":
                         await emit("session.ended", status="ended")
+                        terminated = True
                         return
                     case "turn.interrupt":
                         await emit("audio.end", interrupted=True)
@@ -99,7 +103,7 @@ async def bridge(ws: WebSocket, sid: str, generation: str, active):
                 raise ValueError("Unapproved media")
 
     async def downstream(session):
-        nonlocal handle, output, tools, pending
+        nonlocal handle, output, tools, pending, interrupted
         playing = False
         while active():
             async for event in session.receive():
@@ -122,6 +126,7 @@ async def bridge(ws: WebSocket, sid: str, generation: str, active):
                 if not content:
                     continue
                 if content.interrupted:
+                    interrupted = True
                     lab.record("interrupted", start)
                     await emit("audio.end", interrupted=True)
                     playing = False
@@ -148,14 +153,18 @@ async def bridge(ws: WebSocket, sid: str, generation: str, active):
 
     try:
         api = lab.client()
-        async with asyncio.timeout(270), api.aio as client:
-            first = 1 if os.getenv("LAB_RECONNECT") == "1" else 0
+        if phase == "long" and not (lab.OUT / "catalog" / "smoke-passed").exists():
+            raise ValueError("Smoke gate closed")
+        async with asyncio.timeout(50 if phase == "smoke" else 270), api.aio as client:
+            first = 1 if phase or os.getenv("LAB_RECONNECT") == "1" else 0
             for attempt in range(first, 2):
                 cfg = live_config()
                 cfg.session_resumption = types.SessionResumptionConfig(handle=handle)
                 cfg.system_instruction = "Use check_connection only on request. Answer briefly in English."
-                lab.reserve("resume" if attempt else "live")
+                lab.reserve("catalog-" + phase if phase else ("resume" if attempt else "live"))
+                stage = "provider connection or setup"
                 async with client.live.connect(model=lab.MODELS["LIVE_MODEL"], config=cfg) as session:
+                    stage = "media streaming"
                     lab.record("connected", start, resumed=bool(handle))
                     if attempt == first:
                         await emit("session.started", status="real",
@@ -176,9 +185,16 @@ async def bridge(ws: WebSocket, sid: str, generation: str, active):
                             task.cancel()
                         await asyncio.gather(*tasks, return_exceptions=True)
     except Exception as exc:
-        lab.record("live_failed", start, **lab.diagnostic(exc))
+        received = getattr(exc, "rcvd", None)
+        status = getattr(getattr(exc, "response", None), "status_code", None)
+        lab.record("live_failed", start, phase=phase, stage="HTTP upgrade" if status else stage,
+                   close_code=getattr(received, "code", None), **lab.diagnostic(exc))
         await ws.close(1011)
     finally:
+        if (phase == "smoke" and terminated and interrupted and tools and count and frames
+                and output and words["user"] and all(word in words["assistant"] for word in ("red","circle"))):
+            (lab.OUT / "catalog").mkdir(exist_ok=True)
+            (lab.OUT / "catalog" / "smoke-passed").touch()
         lab.record("ended", start, packets=count, frames=frames, output_bytes=output, tools=tools,
                    input_caption=bool(words["user"]), output_caption=bool(words["assistant"]),
                    shape_match=all(w in words["assistant"] for w in ("red", "circle")),

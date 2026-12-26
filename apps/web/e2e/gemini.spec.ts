@@ -14,7 +14,7 @@ test("approved Gemini synthetic live run",async ({page})=>{
   await click("Audio sample");
   const start=Date.now();
   await expect(page.getByText("Connected",{exact:true})).toBeVisible();
-  while(Date.now()-start<245000){
+  while(Date.now()-start<(process.env.CATALOG_LIVE==="smoke"?40000:245000)){
     await page.waitForTimeout(5000);
     await expect(page.getByText("Connected",{exact:true})).toBeVisible();
   }
