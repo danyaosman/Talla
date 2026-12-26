@@ -9,6 +9,7 @@ test("approved Gemini synthetic live run",async ({page})=>{
   await expect(page.getByText(/Paid synthetic test/)).toBeVisible({timeout:20000});
   await page.getByRole("checkbox").check();
   await click("Start test call");
+  await expect(page.getByText("Connected",{exact:true})).toBeVisible({timeout:20000});
   await click("Camera sample");
   await click("Audio sample");
   const start=Date.now();

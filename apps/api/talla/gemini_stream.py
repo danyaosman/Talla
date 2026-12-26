@@ -4,6 +4,7 @@ import base64
 import io
 import json
 import wave
+import os
 from datetime import datetime, UTC
 from time import monotonic
 
@@ -148,14 +149,15 @@ async def bridge(ws: WebSocket, sid: str, generation: str, active):
     try:
         api = lab.client()
         async with asyncio.timeout(270), api.aio as client:
-            for attempt in range(2):
+            first = 1 if os.getenv("LAB_RECONNECT") == "1" else 0
+            for attempt in range(first, 2):
                 cfg = live_config()
                 cfg.session_resumption = types.SessionResumptionConfig(handle=handle)
                 cfg.system_instruction = "Use check_connection only on request. Answer briefly in English."
                 lab.reserve("resume" if attempt else "live")
                 async with client.live.connect(model=lab.MODELS["LIVE_MODEL"], config=cfg) as session:
                     lab.record("connected", start, resumed=bool(handle))
-                    if not attempt:
+                    if attempt == first:
                         await emit("session.started", status="real",
                                    speech=[base64.b64encode(x).decode() for x in speech],
                                    jpeg=base64.b64encode(jpeg).decode())
@@ -174,7 +176,7 @@ async def bridge(ws: WebSocket, sid: str, generation: str, active):
                             task.cancel()
                         await asyncio.gather(*tasks, return_exceptions=True)
     except Exception as exc:
-        lab.record("live_failed", start, reason=lab.failure(exc))
+        lab.record("live_failed", start, **lab.diagnostic(exc))
         await ws.close(1011)
     finally:
         lab.record("ended", start, packets=count, frames=frames, output_bytes=output, tools=tools,

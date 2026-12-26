@@ -67,3 +67,24 @@ def record(name: str, start: float, **data) -> None:
     OUT.mkdir(exist_ok=True)
     with (OUT / "results.jsonl").open("a", encoding="utf8") as log:
         log.write(json.dumps(dict(event=name, seconds=round(monotonic()-start, 3), **data))+"\n")
+
+
+def diagnostic(exc: Exception) -> dict:
+    """Record only status and quota identifiers. Never log request URLs or headers."""
+    response = getattr(exc, "response", None)
+    status = getattr(response, "status_code", None) or getattr(exc, "code", None)
+    result = {"reason": failure(exc), "status": status if isinstance(status, int) else None}
+    details = getattr(exc, "details", None) or []
+    if isinstance(details, dict):
+        details = details.get("error", details).get("details", [])
+    message = str(getattr(exc, "message", "")).lower()
+    if status == 429:
+        result["zero_limit"] = "limit: 0" in message
+        result["free_tier"] = "free_tier" in message or "freetier" in message
+    for detail in details:
+        if isinstance(detail, dict):
+            for violation in detail.get("violations", []):
+                result["quota"] = violation.get("quotaId")
+            if "retryDelay" in detail:
+                result["retryDelay"] = detail["retryDelay"]
+    return result

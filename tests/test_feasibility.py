@@ -127,3 +127,25 @@ def test_offline_client_construction(local, monkeypatch):
     with lab.client() as api:
         model = Gemini(model=lab.MODELS["REASONING_MODEL"], client=api, use_interactions_api=False)
         assert model.api_client is api
+
+
+
+def test_redacted_quota_and_live_diagnostics():
+    exc = Exception("private response body")
+    exc.code = 429
+    exc.message = "free_tier limit: 0"
+    exc.details = {"error": {"details": [{"violations": [{"quotaId": "daily"}]}]}}
+    info = lab.diagnostic(exc)
+    assert info["zero_limit"] and info["quota"] == "daily"
+    assert "private" not in str(info)
+    handshake = Exception()
+    handshake.response = SimpleNamespace(status_code=403)
+    assert lab.diagnostic(handshake)["status"] == 403
+
+
+def test_director_must_search():
+    events = []
+    model = FixtureModel(calls=1)
+    with pytest.raises(ValueError, match="Missing catalog results"):
+        asyncio.run(exp.director(model, lambda name, start, **data: events.append(name)))
+    assert "selection_rejected" in events

@@ -53,6 +53,7 @@ async def director(model, report=lab.record) -> int:
         if retrieved:
             raise ValueError("Duplicate search")
         retrieved.update(search(size))
+        report("catalog_search", start, candidates=len(retrieved))
         return retrieved
 
     agent = Agent(name="style_director", model=model, tools=[search_catalog],
@@ -70,8 +71,15 @@ async def director(model, report=lab.record) -> int:
             if event.usage_metadata:
                 report("reasoning_usage", start, usage=event.usage_metadata.model_dump(mode="json"))
             if event.is_final_response() and event.content:
+                if not retrieved:
+                    report("selection_rejected", start, reason="missing_catalog_results")
+                    raise ValueError("Missing catalog results")
                 choice = Outfit.model_validate_json("".join(p.text or "" for p in event.content.parts))
-                total = validate(choice, retrieved)
+                try:
+                    total = validate(choice, retrieved)
+                except ValueError as exc:
+                    report("selection_rejected", start, reason=str(exc))
+                    raise
                 report("validated", start, ids=choice.model_dump(), total=total)
                 return total
     raise ValueError("Missing final response")
@@ -156,23 +164,33 @@ async def run(kind: str):
         api = lab.client()
         async with api.aio as aio:
             if kind == "preflight":
+                missing = []
                 for name in lab.MODELS.values():
-                    info = await aio.models.get(model=name)
+                    try:
+                        info = await aio.models.get(model=name)
+                    except Exception as exc:
+                        lab.record("metadata", start, model=name, **lab.diagnostic(exc))
+                        missing.append(name)
+                        continue
                     if info.name != "models/" + name:
                         raise ValueError("Unexpected provider model")
                     print(info.name, info.supported_actions)
+                if missing:
+                    raise SystemExit("No metadata for " + ", ".join(missing))
             elif kind == "director":
                 model = Gemini(model=lab.MODELS["REASONING_MODEL"], client=api,
                                use_interactions_api=False)
                 lab.reserve("director")
                 await asyncio.wait_for(director(model), 60)
+            elif kind in ("image-0", "image-1", "image-2"):
+                await asyncio.wait_for(edit(aio, int(kind[-1]), refs), 90)
             elif kind == "images":
                 for i in range(3):
                     await asyncio.wait_for(edit(aio, i, refs), 90)
             else:
                 raise ValueError("Unknown experiment")
     except Exception as exc:
-        lab.record(kind, start, error=lab.failure(exc))
+        lab.record(kind, start, **lab.diagnostic(exc))
         raise SystemExit(lab.failure(exc)) from None
 
 
