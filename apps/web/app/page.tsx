@@ -1,6 +1,179 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { api, request } from "./api";
+
+type Media = {mic:boolean; camera:boolean};
+
+function sample(canvas: HTMLCanvasElement) {
+  const ctx = canvas.getContext("2d")!;
+  const gradient = ctx.createLinearGradient(0,0,480,270);
+  gradient.addColorStop(0, "#4f2032");
+  gradient.addColorStop(1, "#b27769");
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0,0,480,270);
+  ctx.strokeStyle = "#ffebcb";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  for (let x=0;x<480;x++) {
+    ctx.lineTo(x,134 + Math.sin(x/30 + Date.now()/1100)*36);
+  }
+  ctx.stroke();
+  ctx.fillStyle = "#fff3e1";
+  ctx.font = "16px Georgia";
+  ctx.fillText("Synthetic camera  /  " + new Date().toLocaleTimeString(),24,240);
+}
+
 export default function Studio() {
-  return <main><small>Local preview · Mock provider</small>
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [status,setStatus] = useState("Ready");
+  const [consent,setConsent] = useState(false);
+  const [media,setMedia] = useState<Media>({mic:false,camera:false});
+  const [captions,setCaptions] = useState<string[]>([]);
+  const [stats,setStats] = useState("");
+  const [interrupted,setInterrupted] = useState(false);
+  const stop = useRef<() => void>(()=>{});
+  const controls = useRef<(value:Media | "interrupt") => void>(()=>{});
+
+  useEffect(()=>{
+    const leave = () => stop.current();
+    window.addEventListener("studio:leave",leave);
+    window.addEventListener("pagehide",leave);
+    return () => {
+      window.removeEventListener("studio:leave",leave);
+      window.removeEventListener("pagehide",leave);
+      leave();
+    };
+  },[]);
+
+  async function start() {
+    if (!consent || status === "Connecting" || status === "Connected") return;
+    setStatus("Connecting");
+    setCaptions([]);
+    setStats("");
+    setInterrupted(false);
+    let ended=false, sid="", audio:AudioContext | undefined;
+    let ws:WebSocket | undefined, source:AudioBufferSourceNode | undefined;
+    let flags:Media={mic:false,camera:false};
+    let play=false;
+    const timers:number[]=[];
+    function send(type:string,payload:object={}) {
+      if(ws?.readyState===WebSocket.OPEN) ws.send(JSON.stringify({type,payload,turnId:null}));
+    }
+    function finish(message="Ended") {
+      if(ended) return;
+      ended=true;
+      timers.forEach(id=>window.clearInterval(id));
+      send("session.end");
+      ws?.close();
+      void audio?.close();
+      if(sid) void request("/sessions/"+sid,"DELETE").catch(()=>{});
+      setConsent(false);
+      setStatus(message);
+      setMedia({mic:false,camera:false});
+      setCaptions([]);
+      controls.current=()=>{};
+    }
+    stop.current=()=>finish();
+    controls.current=value=>{
+      if(value==="interrupt"){
+        play=false;
+        source?.stop();
+        send("turn.interrupt");
+      } else {
+        flags=value;
+        setMedia(value);
+        send("media.set",value);
+      }
+    };
+    try {
+      audio=new AudioContext();
+      await audio.resume();
+      if(ended) return;
+      const session=await request("/sessions","POST",{locale:"en",timezone:"Asia/Dubai",mode:"mixed"});
+      sid=session.sessionId;
+      if(ended) { await request("/sessions/"+sid,"DELETE"); return; }
+      const permission=await request("/consents","POST",{scope:"live",provider:"mock",sessionId:sid,policyVersion:"local-1"});
+      if(ended) return;
+      const {ticket}=await request("/sessions/"+sid+"/tickets","POST");
+      if(ended) return;
+      ws=new WebSocket(api.replace("http:","ws:")+"/sessions/"+sid+"/live");
+      ws.binaryType="arraybuffer";
+      ws.onopen=()=>ws?.send(JSON.stringify({type:"auth",ticket,liveConsentId:permission.consentId}));
+      ws.onclose=()=>finish("Connection closed. Start a new call.");
+      ws.onmessage=event=>{
+        if(ended) return;
+        if(event.data instanceof ArrayBuffer){
+          if(!play || !audio || new Uint8Array(event.data)[0]!==3) return;
+          const pcm=new Int16Array(event.data.slice(1));
+          const buffer=audio.createBuffer(1,pcm.length,24000);
+          buffer.getChannelData(0).set(Float32Array.from(pcm,n=>n/32768));
+          source=audio.createBufferSource();
+          source.buffer=buffer;
+          source.connect(audio.destination);
+          source.start();
+          return;
+        }
+        const {type,payload}=JSON.parse(event.data);
+        if(type==="session.started"){
+          setStatus("Connected");
+          const packet=new Uint8Array(641);
+          packet[0]=1;
+          const view=new DataView(packet.buffer);
+          for(let i=0;i<320;i++) view.setInt16(1+i*2,500*Math.sin(i*Math.PI/20),true);
+          timers.push(window.setInterval(()=>{
+            if(flags.mic && ws?.readyState===WebSocket.OPEN && ws.bufferedAmount<16000) ws.send(packet);
+          },20));
+          timers.push(window.setInterval(()=>{
+            send("ping");
+            if(!flags.camera || !canvas.current) return;
+            sample(canvas.current);
+            canvas.current.toBlob(blob=>{
+              if(blob && flags.camera && ws?.readyState===WebSocket.OPEN)
+                ws.send(new Blob([new Uint8Array([2]),blob]));
+            },"image/jpeg");
+          },1000));
+        }
+        if(type==="audio.start") play=true;
+        if(type==="audio.end") {
+          play=false;
+          if(payload.interrupted) setInterrupted(true);
+        }
+        if(type==="caption.delta") setCaptions(lines=>[...lines,payload.text].slice(-6));
+        if(type==="pong") setStats(payload.audioPackets+" audio packets · "+payload.cameraFrames+" frames");
+      };
+    } catch { finish("Call unavailable. Check the local services."); }
+  }
+
+  const live=status==="Connected";
+  const busy=live || status==="Connecting";
+  return <main>
+    <small>Local preview · Mock provider</small>
     <h1>Personal Styling Studio</h1>
-    <p>Sign-in verified. No personal media is being processed.</p>
+    <div className="grid gap-5 md:grid-cols-[3fr_2fr]">
+      <section>
+        <div className="relative mb-6 grid aspect-video place-items-center overflow-hidden rounded-2xl bg-[#502435] text-[#ffebcb]">
+          <canvas className="absolute w-full" hidden={!media.camera} width="480" height="270" ref={canvas}/>
+          {!media.camera && <div className="text-center"><h2>{live?"In session":"Studio preview"}</h2>Camera sample off</div>}
+        </div>
+        <div role="status">{status}</div>
+        {!busy ? <>
+          <label className="my-5 flex items-start gap-3"><input className="mt-1.5" type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/>
+            I agree to stream generated test tones and frames to the local mock. My microphone and camera stay off.</label>
+          <button disabled={!consent} onClick={start}>Start test call</button>
+        </> : <div className="mt-4 flex flex-wrap gap-3">
+          <button disabled={!live} className="quiet" aria-pressed={media.mic} onClick={()=>controls.current({...media,mic:!media.mic})}>Audio sample</button>
+          <button disabled={!live} className="quiet" aria-pressed={media.camera} onClick={()=>controls.current({...media,camera:!media.camera})}>Camera sample</button>
+          <button disabled={!live} className="quiet" onClick={()=>controls.current("interrupt")}>Interrupt</button>
+          <button onClick={()=>stop.current()}>End call</button>
+        </div>}
+      </section>
+      <section><h2>Sample captions</h2>
+        <div role="log">{captions.length===0 && <p>Enable an audio or camera sample during the call to test the connection.</p>}
+        {captions.map((text,i)=><p key={i}>{text}</p>)}</div>
+        {live && interrupted && <p>Interruption received</p>}
+        {stats && <output>{stats}</output>}
+      </section>
+    </div>
   </main>;
 }

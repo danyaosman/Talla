@@ -16,3 +16,5 @@ button:disabled {opacity:.55;cursor:default;}
 a[aria-current] {text-decoration:underline;text-underline-offset:.5em;}
 section {border:1px solid #e3d9cb;border-radius:1.5rem;background:#fffcf7;padding:clamp(1rem,3vw,2rem);margin-bottom:1rem;}
 [role=alert] {color:#94202c;}
+button[aria-pressed=true] {background:#70283c;color:white;}
+canvas[hidden] {display:none;}
