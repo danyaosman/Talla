@@ -1,0 +1,34 @@
+﻿# Firestore and private storage
+
+U means users/{uid}. Reject cross-owner references, expired records and inactive accounts. Server-only access. Use random IDs and UTC server timestamps. Check expiry on reads before asynchronous cleanup.
+
+| Collection | Fields and queries |
+|---|---|
+| users | auth UID, accountState, locale, region, currency |
+| U/profiles | current preferences, sizes, style, colors, fit, coverage, budget, exclusions, optional referenceAssetId, revision |
+| U/items | confirmed attributes, source, optional assetId, scope, sessionId, confirmedAt, expiresAt. List saved items by updatedAt |
+| U/assets | purpose, private objectKey, mime, bytes, state, expiresAt |
+| U/consents | scope, provider, policyVersion, sessionId, assetIds, version, grantedAt, revokedAt, expiresAt |
+| U/sessions | snapshot below, status, expiresAt |
+| U/tickets | single-use digest, sessionId, expiresAt and consumedAt. Consume atomically |
+| U/outfits | latestVersion, sessionId, updatedAt |
+| U/outfits/{o}/versions | immutable item facts, selected variants, price snapshots, totalMinor, constraints, explanation, parentVersion, catalogVersion |
+| U/tryons | requestId, sessionId, outfitId, version, parentAttemptId, consentId, state, resultAssetId, usage reservation |
+| U/carts | revision, canonical lines, fees, amount, currency, digest, state, expiry |
+| U/approvals | cartId, digest, version, sandbox mode, expiresAt, consumedAt, revokedAt |
+| U/orders | cartId as unique key, sandbox receipt and timestamp |
+| U/usage | session and period counters, reservations and measured usage by request |
+| U/requests | route, idempotency key hash, body hash, resultRef, expiry |
+| deletionJobs | restricted cleanup progress, scoped receipt digest, expiry |
+
+## Recovery
+
+Snapshot contains structured request including hard and soft constraints, profile revision, confirmedRefs, pending observation metadata, contextSummary, unresolved clarification, active turn, generationId, latest run status, current and previous version pointers, preview attempt IDs and cart state. Hydrate both looks from immutable versions. Keep only relevant context such as “keep the bag, replace shoes”. Exclude transcripts, media, secrets and model reasoning. Revalidate current permissions, deleted references and prices on resume. Never restore an approval from client state.
+
+Commit a revision, prior pointer and stale approval invalidation together against the expected generation and version. Reject late callbacks. Invalidate approvals on price or variant changes even without a new user turn. Reserve each attempt and enforce one regeneration atomically. Store ambiguous outcomes for reconciliation. Keep network calls outside transactions.
+
+## Catalog and media
+
+Use one versioned reviewed JSON snapshot with exactly 20 distinct products at launch. Keep cardinality out of the schema. Product fields include internal and merchant IDs, merchant, brand, name, description, category, subcategory, tags, coverage, fit, source URL, verification timestamp, authorized image references and rights records for display and editing. Variants have stable IDs, productId, size, color, currency, priceMinor, stock status and verifiedAt. Count variants separately. Reject duplicates, missing rights, invalid money and stale or incomplete hard attributes. Label dated availability. Expose search and variant lookup through a Python interface for future feeds.
+
+Private objects live under users/{uid}/{purpose}/{assetId}. No image bytes in Firestore. Purge objects, children and derived previews on deletion, including references in summaries. Retain only sanitized metrics. Verify recursive cleanup and expire deletion receipts.

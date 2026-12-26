@@ -1,0 +1,70 @@
+﻿# Championship API contract
+
+All paths below use /v1 except health. JSON uses camelCase, opaque IDs, UTC RFC 3339 instants and integer minor units. Verify Firebase bearer token and derive owner on every private request. Require Idempotency-Key on POST mutations. Scope by owner, route and body hash. Replay the saved result for identical requests and return 409 for mismatches. PATCH requires If-Match revision. GET returns 200, creation 201, jobs 202 and deletion 204 unless queued.
+
+| Method and path | Input | Response |
+|---|---|---|
+| GET /health | public | status |
+| GET, PATCH /me | profile field patch, null clears | profile, revision, usage |
+| DELETE /me | recent authentication | deletionJobId, scoped receipt token (202) |
+| GET /deletions/{id} | scoped deletion receipt token | pending, complete or failed |
+| POST /sessions | locale, timezone, mode | sessionId, snapshot, expiresAt |
+| POST /sessions/{s}/tickets | empty | single-use ticket, expiresAt |
+| GET /sessions/{s} | owner only | snapshot per [data model](DATA_MODEL.md), including request, contextSummary, currentLook, previousLook and confirmedRefs |
+| POST /sessions/{s}/turns | turnId, text, baseVersion or null | runId (202), poll session for result or clarification |
+| DELETE /sessions/{s} | empty | close and cancel |
+| POST /sessions/{s}/items | observationId, corrected attributes, confirmed=true, optional assetId and saveToInventory | confirmedRef |
+| GET, POST /me/items | list or manual attributes and confirmed=true | confirmed inventory or created item |
+| PATCH, DELETE /me/items/{id} | attributes or remove | item or deletion |
+| POST /assets | multipart file, purpose, uploadConsentId | assetId, contentType |
+| GET, DELETE /assets/{a} | owner only | private bytes or deletion |
+| POST /consents | scope, provider, policyVersion, applicable sessionId, assetIds, outfitId and version | consentId, expiresAt |
+| DELETE /consents/{c} | revoke | cancel pending use |
+| GET /outfits/{o}/versions/{v} | immutable version | Look |
+| POST /tryons | sessionId, outfitId, version, photoId, consentId, optional regenerateOf | jobId, status, resultAssetId on completion (201) |
+| GET, DELETE /tryons/{j} | poll or cancel | status, optional resultAssetId or deletion |
+| POST /carts | outfitId, version | Quote |
+| GET, DELETE /carts/{c} | read or cancel | Quote or deletion |
+| POST /carts/{c}/approvals | digest, explicitConfirm=true, mode | approvalId, expiresAt |
+| POST /carts/{c}/checkout | approvalId, digest | orderId, status, mode |
+| GET /orders/{id} | owner only | receipt, status, mode |
+
+Look contains outfitId, version, title, explanation, items[], currency and totalMinor. Each item has source, ref, category, name, imageRef and for catalog items productId, variantId, brand, retailer, url, sizes, selectedSize, priceMinor, availability, verifiedAt and inventoryKind. Quote contains cartId, outfitId, version, purchasable lines with quantities, feesMinor, totalMinor, currency, mode, digest and expiresAt. Show unknown fees as unknown and block real approval until final. Sandbox uses explicit fixture fees.
+
+## Side effects
+
+Consent scopes are live, capture, photoUpload, preview and recording. Obtain explicit consent before receiving personal media. Preview permission binds the user, provider, photo and all selected references for this version. Verify merchant rights separately. Revocation stops processing and blocks publication. Confirm camera observations via the item endpoint before styling. Temporary items expire with the session.
+
+The browser holds the preview request separately from WSS. A repeated key returns the same attempt (202 if pending). An explicit regeneration uses a new key and references a completed initial attempt for the same version. Permit one child only and enforce session and user limits atomically. Resolve a lost response via snapshot attempt IDs and status. Never silently retry unknown work.
+
+Only sandbox mode is accepted. Construct the entire quote from current server-side revision data. Reject client lines. Recheck price, size, variant, stock snapshot and amount at approval and checkout. Any change invalidates approval and requires a fresh quote and confirmation. A changed variant creates a revision. Consume approval once and return one simulated receipt per cart.
+
+Errors carry code, safeMessage, requestId, retryable and optional field names. Use 401 expired auth, 403 policy denial, 404 absent or foreign resource, 409 stale revision or changed quote, 422 invalid input, 429 quota with Retry-After, 503 provider unavailable and 504 timeout.
+
+## WSS /v1/sessions/{s}/live
+
+Check Origin. First JSON frame within 5 s must be auth with ticket and liveConsentId. Ticket expires in 30 s and binds session and user. No media before session.started. Close 1008 on policy failure, 1009 on oversize and 1011 on internal failure. Reconnect with fresh tickets after 1, 2 and 4 s, then offer text. Restore snapshot first and issue a new generationId. No event replay. Mark activity gaps.
+
+Client JSON uses type, turnId and payload. Accept media.set {mic,camera}, turn.interrupt {}, session.end {} and ping {}. Binary byte 1 prefixes 20 ms mono PCM16LE 16 kHz input, 2 prefixes JPEG up to 512 KiB at 1 fps and 3 prefixes mono PCM16LE 24 kHz output. Ordered audio.start announces generationId and turnId before binary playback. Drop interrupted audio until next valid start. Use HTTP only for typed turns.
+
+Server JSON example
+
+```json
+{"v":1,"type":"outfit.ready","seq":14,"generationId":"g1","sessionId":"s1","runId":"r1","turnId":"t1","at":"2026-12-26T14:00:00Z","payload":{"outfitId":"o1","version":1}}
+```
+
+| Events | Payload |
+|---|---|
+| session.started, session.ended, pong | status |
+| audio.start, audio.end, caption.delta | speaker, optional text and final |
+| item.observed, item.confirmed | observationId, attributes or confirmedRef |
+| turn.completed, turn.failed | status, optional clarification or code |
+| agent.started, agent.completed, agent.failed, tool.started, tool.completed, tool.failed | name, attempt, optional durationMs, count, code |
+| validation.failed, validation.passed | violationCodes, attempt |
+| outfit.ready, outfit.updated | outfitId, version |
+| tryon.started, tryon.completed, tryon.failed, tryon.cancelled, tryon.unknown | jobId, optional resultAssetId or code |
+| cart.ready, purchase.approval_required | cartId, digest |
+| checkout.created, order.confirmed | orderId, mode |
+| error | standard error fields |
+
+Sequence numbers apply within one connection. Allow null runId or turnId for session events. Deliver actual execution events only. When an HTTP operation runs on another instance, use its persisted status for the UI and label activity gaps. Never infer completion from elapsed time. No private reasoning, raw media or caption persistence.

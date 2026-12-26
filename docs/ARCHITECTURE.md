@@ -1,0 +1,52 @@
+﻿# Championship system design
+
+One Next.js application uses strict TypeScript, Tailwind and shadcn/ui. Personal Styling Studio embeds the live assistant, transcript, outfit cards, revision controls, fitting preview, cart, approval and Agent Activity. My Style & Profile holds preferences, sizes, style, colors, budget, optional body photo, minimal inventory and privacy controls. Authentication is an entry flow. Use keyboard-accessible dialogs, captions, responsive layouts, reduced motion and configurable branding.
+
+```mermaid
+flowchart LR
+  W[Two-page Next.js client] --> F[Firebase Authentication]
+  W -->|HTTPS and WSS| A[FastAPI modular monolith]
+  subgraph Backend
+    A --> B[LiveBridge]
+    B --> O[Google ADK orchestration]
+    A --> O
+    O --> L[Live Personal Stylist]
+    L -->|Delegate| D[AI Style Director]
+    D --> T[Python tools and policy]
+    A --> T
+    T --> R[Async preview adapter]
+  end
+  L <--> G[Gemini Live]
+  D <--> M[Gemini or OpenAI reasoning]
+  R --> I[Nano Banana 3 candidate]
+  T --> C[20 verified products]
+  T --> S[Firestore and private Cloud Storage]
+```
+
+## Proposed layout
+
+| Path | Ownership |
+|---|---|
+| apps/web/app | Routes, shells and locale resources |
+| apps/web/features | Studio, media playback, profile, fitting, cart and activity |
+| apps/api/talla/api | FastAPI routes, auth dependencies, WebSocket codec |
+| apps/api/talla/live | Session lifecycle, bounded media queues, cancellation |
+| apps/api/talla/agents | ADK definitions, workflows and prompt templates |
+| apps/api/talla/domain | Tools, ranking, validation, sandbox commerce and quotas |
+| apps/api/talla/providers | Live, inference, catalog and image adapters |
+| apps/api/talla/data | Repositories, transactions and private objects |
+| apps/api/talla/jobs | Deletion and expiry cleanup only |
+| apps/api/talla/telemetry | Event projection, timing and metering |
+| packages/contracts | Generated OpenAPI types and versioned event schemas |
+| tests, evals, infra | Pytest, Playwright, scenarios, Dockerfile, rules and indexes |
+
+
+## Execution and recovery
+
+Use Python 3.12, Pydantic and async I/O. ADK coordinates delegation and tool results. LiveBridge manages the provider stream independently of model reasoning and image I/O. Profile hydration precedes retrieval. Use the [agent contract](AGENT_CONTRACTS.md) for call limits. The Director can prepare actions. Only authenticated user requests can grant consent, regenerate or approve a sandbox cart.
+
+Use separate bounded inbound media and playback tasks. Flush interrupted audio, drop stale camera frames and reject superseded results by generation and turn. Enable supported Live context compression and test four minutes of video. Stop camera forwarding after item confirmation unless explicitly continued. A disconnect closes media, invalidates the old connection and cancels pending styling. Fetch the [snapshot](DATA_MODEL.md), restore structured constraints and relevant context, and obtain a new ticket. Never replay recorded speech or invoke tools from restored context.
+
+For preview, launch an independent async HTTPS request from the Studio without awaiting it in the audio loop. Persist its attempt and reserved usage before dispatch. Proposed 60 s deadline. Poll status after disconnect. An ambiguous result stays unknown until reconciled. Do not automatically dispatch again. Publishing requires current consent and association with the requested immutable version. Deletion and expiry cleanup remain independently recoverable.
+
+Proposed deployment uses one web deployment and one backend container on Cloud Run with direct WSS, Firebase Auth, Firestore, private GCS, Secret Manager and redacted logging. Keep environment credentials separate. Check health, request timeouts, rollback and cleanup before hosted use. No additional agent services, queue for rendering, vector database or billing integration. Add new catalogs and providers behind existing interfaces.

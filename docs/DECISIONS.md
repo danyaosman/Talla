@@ -1,0 +1,24 @@
+﻿# Talla decision record
+
+## Founder-approved architecture changes — 26 December 2026
+
+These choices govern championship delivery. They supersede the older [review proposals](ARCHITECTURE_REVIEW.md) and historical instructions in the [PRD](PRD.md). Implementation still awaits final approval. Reasons and alternatives below record engineering trade-offs.
+
+| Decision | Reason | Alternatives considered | Consequences | Deferred functionality |
+|---|---|---|---|---|
+| Two model-backed agents orchestrated with Google ADK | Preserve conversational and styling expertise with fewer calls | Seven independent agents, one general chatbot | Live Personal Stylist delegates to AI Style Director. Python tools own facts and enforcement | Additional specialists only if justified |
+| Gemini Live for conversation, configurable Gemini or OpenAI reasoning, Nano Banana 3 candidate for previews | Match capability to task and retain choice | Single hard-wired vendor, automatic failover | Validate adapters independently. Rendering is a tool. Never switch providers silently | Additional live and fitting providers |
+| One Next.js application and FastAPI modular monolith | Minimize deployment and integration overhead | Microservices, separate clients, vector store | Use Firestore, private object storage and replaceable interfaces | Distributed workers and new stores only on demonstrated need |
+| Personal Styling Studio and My Style & Profile only | Keep the whole consultation in one place | Separate fitting, cart and account routes | Authentication may precede both. Use panels and accessible dialogs | Additional product pages |
+| Exactly 20 authorized, verified products | Bound rights review and ensure genuine recommendations | 12–20 sample, 50–100 launch catalog | Verify products separately from variants, including display and editing rights | Larger feeds and merchant APIs |
+| Minimal owned inventory with explicit camera confirmation | Enable reuse without a full wardrobe project | Automatic image ingestion, full wardrobe | Confirm before use. Saving is optional and separate | Advanced tagging, filters and wardrobe automation |
+| Snapshot recovery with structured context and immutable revisions | Resume safely without recording conversations | Full event replay, empty reconnect | Restore current and previous look, request and relevant summary. Discard stale work | Historical transcripts and trace replay |
+| Non-blocking try-on with configurable quotas and one optional regeneration | Preserve live interaction and control costs | Inline rendering, unlimited retries, one render only | Separate request, explicit consent and quota reservation per attempt | Durable render queue and extra retries |
+| Explicitly approved sandbox checkout | Demonstrate safe action without financial exposure | Merchant checkout, automatic purchase | Rebuild quotes on price or variant changes and revoke approvals | Retailer transactions and multi-retailer purchasing |
+| Mandatory authentication, consent, rights checks and deletion | Protect personal media and enforce ownership | Public demo, UI-only enforcement | Server gates all sensitive actions. No privacy shortcuts | None of these safeguards |
+| Mock-first development and actual activity events | Control spend and show what executed | Paid calls in CI, scripted dashboard | Label mocks and sandbox results. Record real timings and failures | Extended analytics |
+| English and AED for the sprint, no billing or weather | Protect the 13-day critical path | Full regional SaaS launch | Externalize strings and currency. Keep technical quotas separate from subscriptions | Arabic, weather, plans, Stripe and remaining [post-championship work](ROADMAP.md) |
+
+## Remaining approvals and inputs
+
+Final implementation go-ahead is outstanding. Proposed operating defaults are an invited adult pilot, one desktop demonstration browser, Gemini reasoning first, explicit opt-in OpenAI configuration, 24-hour session expiry, seven-day sanitized diagnostics and a non-resumable render request. Confirm participant eligibility, retention policy, provider terms and region, merchant licenses, approved model access, spending limits and hosting before the corresponding external actions. Confirm contest deadline and submission requirements. Scope approval grants no billing, publication, deployment or transaction authority.
