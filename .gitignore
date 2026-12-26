@@ -1,0 +1,14 @@
+.tools/
+.venv/
+__pycache__/
+.pytest_cache/
+.env*
+!.env.example
+*.log
+.firebase/
+node_modules/
+.next/
+test-results/
+playwright-report/
+*.tsbuildinfo
+*service-account*.json
