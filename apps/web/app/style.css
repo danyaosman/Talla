@@ -1,0 +1,18 @@
+@import "tailwindcss";
+:root { color: #342620; background: #faf7f1; font: 16px/1.6 Arial, sans-serif; }
+header { border-bottom: 1px solid #e3d9cb; }
+strong,h1,h2 {font-family: Georgia, serif; font-weight: normal; line-height:1.1;}
+strong {font-size: 2.25rem; letter-spacing:-.06em;}
+main {padding-top:clamp(2rem,6vw,5rem);}
+.welcome {max-width:45rem; margin:8vh auto; text-align:center;}
+h1 {font-size:clamp(2.7rem,6vw,5rem); letter-spacing:-.05em; margin:.35em 0 .6em;}
+h2 {font-size:1.75rem;}
+p {margin:1rem 0 1.5rem; max-width:65ch;}
+small {letter-spacing:.16em; text-transform:uppercase; font-size:.72rem; color:#80384a;}
+button {background:#70283c;color:white;border-radius:2rem;padding:.72rem 1.25rem;cursor:pointer;}
+button:hover {filter:brightness(1.2);}
+button:disabled {opacity:.55;cursor:default;}
+.quiet {background:transparent;color:#70283c;border:1px solid #b79491;}
+a[aria-current] {text-decoration:underline;text-underline-offset:.5em;}
+section {border:1px solid #e3d9cb;border-radius:1.5rem;background:#fffcf7;padding:clamp(1rem,3vw,2rem);margin-bottom:1rem;}
+[role=alert] {color:#94202c;}
