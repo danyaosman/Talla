@@ -1,14 +1,10 @@
 """Day 1 feasibility probes. Offline unless an explicit synthetic probe is requested."""
-import argparse
 import asyncio
 import io
-import os
 from typing import Literal
 
-from google import genai
 from google.adk.tools import FunctionTool
 from google.genai import types
-from openai import AsyncOpenAI
 from PIL import Image
 from pydantic import BaseModel, ConfigDict
 
@@ -74,52 +70,8 @@ async def probe(kind: str) -> None:
         assert config.tools and len(synthetic_inputs()) == 3
         print("Offline SDK configuration only. No model calls.")
         return
-    if os.getenv("ALLOW_SYNTHETIC_PROBES") != "yes":
-        raise SystemExit("External probes disabled")
-    if kind == "openai":
-        async with AsyncOpenAI(api_key=os.environ["OPENAI_API_KEY"], max_retries=0) as api:
-            print(await select(kind, api, os.environ["REASONING_MODEL"]))
-        return
-    opts = types.HttpOptions(retry_options=types.HttpRetryOptions(attempts=1))
-    async with genai.Client(api_key=os.environ["GEMINI_API_KEY"], http_options=opts).aio as api:
-        if kind == "gemini":
-            print(await select(kind, api, os.environ["REASONING_MODEL"]))
-        elif kind == "image":
-            result = await api.models.generate_content(
-                model=os.environ["IMAGE_MODEL"], contents=synthetic_inputs(),
-                config=types.GenerateContentConfig(response_modalities=["IMAGE"])
-            )
-            if not any(p.inline_data and p.inline_data.data for p in result.parts or []):
-                raise RuntimeError("No image returned")
-            print("Synthetic image returned. Fidelity untested.")
-        elif kind == "live":
-            async with api.live.connect(model=os.environ["LIVE_MODEL"], config=config) as session:
-                await session.send_client_content(
-                    turns=types.Content(role="user", parts=[
-                        types.Part.from_text(text="Call check_connection now, then say ready.")
-                    ]), turn_complete=True
-                )
-                called = False
-                while True:
-                    async for event in session.receive():
-                        if event.tool_call:
-                            for call in event.tool_call.function_calls or []:
-                                if called or call.name != "check_connection" or call.args:
-                                    raise ValueError("Unexpected tool request")
-                                await session.send_tool_response(function_responses=[
-                                    types.FunctionResponse(id=call.id, name=call.name,
-                                                           response=check_connection())
-                                ])
-                                called = True
-                        if called and event.data:
-                            print("Live tool and audio received")
-                            return
-                    if not called:
-                        raise RuntimeError("Tool was not invoked")
+    raise SystemExit("External probes disabled here. Use the bounded experiment entry points.")
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
-    parser.add_argument("kind", nargs="?", default="offline",
-                        choices=["offline", "live", "image", "gemini", "openai"])
-    asyncio.run(asyncio.wait_for(probe(parser.parse_args().kind), 60))
+    asyncio.run(probe("offline"))

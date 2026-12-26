@@ -14,3 +14,8 @@ playwright-report/
 *service-account*.json
 apps/web/next-env.d.ts
 apps/web/AGENTS.md
+
+.feasibility/
+*.pem
+*.key
+.next-lab/
