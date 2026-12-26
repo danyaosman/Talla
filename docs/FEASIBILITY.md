@@ -1,6 +1,6 @@
 # Gemini feasibility batch · 26 December 2026
 
-Founder authorized one synthetic Gemini batch targeting USD 1. No billing changes, personal data, deployment, OpenAI spend or production catalog. No real requests during the offline pass. The local key file was absent. Keep Day 3 on hold.
+Founder authorized one synthetic Gemini batch targeting USD 1. No billing changes, personal data, deployment, OpenAI spend or production catalog. The live batch is closed. Read [measured results](FEASIBILITY_RESULTS.md) before considering another batch. Do not retry consumed attempts. Keep Day 3 on hold.
 
 ## Configuration
 
