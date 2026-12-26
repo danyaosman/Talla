@@ -25,6 +25,9 @@ function sample(canvas: HTMLCanvasElement) {
 }
 
 export default function Studio() {
+  const [provider,setProvider]=useState("");
+  const real=provider==="gemini";
+  useEffect(()=>{ void request("/me").then(r=>setProvider(r.provider)).catch(()=>setStatus("Sign in again")); },[]);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [status,setStatus] = useState("Ready");
   const [consent,setConsent] = useState(false);
@@ -55,7 +58,14 @@ export default function Studio() {
     let ended=false, sid="", audio:AudioContext | undefined;
     let ws:WebSocket | undefined, source:AudioBufferSourceNode | undefined;
     let flags:Media={mic:false,camera:false};
-    let play=false;
+    let play=false, next=0;
+    const sources=new Set<AudioBufferSourceNode>();
+    function interrupt() {
+      play=false;
+      next=0;
+      for(const item of sources) item.stop();
+      sources.clear();
+    }
     const timers:number[]=[];
     function send(type:string,payload:object={}) {
       if(ws?.readyState===WebSocket.OPEN) ws.send(JSON.stringify({type,payload,turnId:null}));
@@ -78,7 +88,7 @@ export default function Studio() {
     controls.current=value=>{
       if(value==="interrupt"){
         play=false;
-        source?.stop();
+        interrupt();
         send("turn.interrupt");
       } else {
         flags=value;
@@ -93,7 +103,7 @@ export default function Studio() {
       const session=await request("/sessions","POST",{locale:"en",timezone:"Asia/Dubai",mode:"mixed"});
       sid=session.sessionId;
       if(ended) { await request("/sessions/"+sid,"DELETE"); return; }
-      const permission=await request("/consents","POST",{scope:"live",provider:"mock",sessionId:sid,policyVersion:"local-1"});
+      const permission=await request("/consents","POST",{scope:"live",provider,sessionId:sid,policyVersion:"local-1"});
       if(ended) return;
       const {ticket}=await request("/sessions/"+sid+"/tickets","POST");
       if(ended) return;
@@ -111,22 +121,51 @@ export default function Studio() {
           source=audio.createBufferSource();
           source.buffer=buffer;
           source.connect(audio.destination);
-          source.start();
+          const node=source;
+          sources.add(node);
+          node.onended=()=>sources.delete(node);
+          next=Math.max(audio.currentTime,next);
+          node.start(next);
+          next+=buffer.duration;
           return;
         }
         const {type,payload}=JSON.parse(event.data);
         if(type==="session.started"){
           setStatus("Connected");
+          const decode=(s:string)=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+          const clips:Uint8Array[]=real?payload.speech.map(decode):[];
+          const picture=real?decode(payload.jpeg):null;
+          if(picture) {
+            const image=new Image();
+            image.onload=()=>canvas.current?.getContext("2d")?.drawImage(image,0,0,480,270);
+            image.src="data:image/jpeg;base64,"+payload.jpeg;
+          }
+          const starts=[90,590,1900,7900,11000];
+          let tick=0;
           const packet=new Uint8Array(641);
           packet[0]=1;
           const view=new DataView(packet.buffer);
           for(let i=0;i<320;i++) view.setInt16(1+i*2,500*Math.sin(i*Math.PI/20),true);
           timers.push(window.setInterval(()=>{
-            if(flags.mic && ws?.readyState===WebSocket.OPEN && ws.bufferedAmount<16000) ws.send(packet);
+            if(flags.mic && ws?.readyState===WebSocket.OPEN && ws.bufferedAmount<16000){
+              if(real){
+                packet.fill(0,1);
+                clips.forEach((clip,i)=>{
+                  const offset=(tick-starts[i])*640;
+                  if(offset>=0 && offset<clip.length) packet.set(clip.subarray(offset,offset+640),1);
+                });
+                tick++;
+              }
+              ws.send(packet);
+            }
           },20));
           timers.push(window.setInterval(()=>{
             send("ping");
             if(!flags.camera || !canvas.current) return;
+            if(picture) {
+              if(ws?.readyState===WebSocket.OPEN) ws.send(new Blob([new Uint8Array([2]),picture]));
+              return;
+            }
             sample(canvas.current);
             canvas.current.toBlob(blob=>{
               if(blob && flags.camera && ws?.readyState===WebSocket.OPEN)
@@ -137,9 +176,9 @@ export default function Studio() {
         if(type==="audio.start") play=true;
         if(type==="audio.end") {
           play=false;
-          if(payload.interrupted) setInterrupted(true);
+          if(payload.interrupted) { interrupt(); setInterrupted(true); }
         }
-        if(type==="caption.delta") setCaptions(lines=>[...lines,payload.text].slice(-6));
+        if(type==="caption.delta") setCaptions(lines=>[...lines,payload.speaker+" · "+payload.text].slice(-30));
         if(type==="pong") setStats(payload.audioPackets+" audio packets · "+payload.cameraFrames+" frames");
       };
     } catch { finish("Call unavailable. Check the local services."); }
@@ -148,7 +187,7 @@ export default function Studio() {
   const live=status==="Connected";
   const busy=live || status==="Connecting";
   return <main>
-    <small>Local preview · Mock provider</small>
+    <small>{real?"Gemini Live · Paid synthetic test":provider==="mock"?"Local preview · Mock provider":"Checking provider"}</small>
     <h1>Personal Styling Studio</h1>
     <div className="grid gap-5 md:grid-cols-[3fr_2fr]">
       <section>
@@ -159,8 +198,8 @@ export default function Studio() {
         <div role="status">{status}</div>
         {!busy ? <>
           <label className="my-5 flex items-start gap-3"><input className="mt-1.5" type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/>
-            I agree to stream generated test tones and frames to the local mock. My microphone and camera stay off.</label>
-          <button disabled={!consent} onClick={start}>Start test call</button>
+            {real?"I agree to send synthetic speech and a generated shape to Gemini Live for a paid test.":"I agree to stream generated test tones and frames to the local mock."} My microphone and camera stay off.</label>
+          <button disabled={!consent || !provider} onClick={start}>Start test call</button>
         </> : <div className="mt-4 flex flex-wrap gap-3">
           <button disabled={!live} className="quiet" aria-pressed={media.mic} onClick={()=>controls.current({...media,mic:!media.mic})}>Audio sample</button>
           <button disabled={!live} className="quiet" aria-pressed={media.camera} onClick={()=>controls.current({...media,camera:!media.camera})}>Camera sample</button>
@@ -168,7 +207,7 @@ export default function Studio() {
           <button onClick={()=>stop.current()}>End call</button>
         </div>}
       </section>
-      <section><h2>Sample captions</h2>
+      <section><h2>{real?"Gemini captions":"Sample captions"}</h2>
         <div role="log">{captions.length===0 && <p>Enable an audio or camera sample during the call to test the connection.</p>}
         {captions.map((text,i)=><p key={i}>{text}</p>)}</div>
         {live && interrupted && <p>Interruption received</p>}

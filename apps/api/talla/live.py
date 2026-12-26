@@ -32,7 +32,7 @@ class Consent(BaseModel):
     model_config = ConfigDict(extra="forbid")
     sessionId: str
     scope: Literal["live"]
-    provider: Literal["mock"]
+    provider: Literal["mock", "gemini"]
     policyVersion: Literal["local-1"]
 
 
@@ -53,7 +53,7 @@ TONE = b"\x03" + b"".join(
 )
 
 
-def routes(principal, origin: str) -> APIRouter:
+def routes(principal, origin: str, provider="mock", transport=None) -> APIRouter:
     router = APIRouter(prefix="/v1")
     sessions: dict[str, Session] = {}
     replies: dict[tuple, tuple] = {}
@@ -90,6 +90,8 @@ def routes(principal, origin: str) -> APIRouter:
 
     @router.post("/consents", status_code=201)
     async def grant(body: Consent, key: Key, uid: str = Depends(principal)):
+        if body.provider != provider:
+            raise HTTPException(403, "Provider mismatch")
         s = owned(body.sessionId, uid)
 
         def create():
@@ -138,7 +140,7 @@ def routes(principal, origin: str) -> APIRouter:
                 return await ws.close(1008)
             s.ticket = ""
             generation = s.generation = identifier()
-            await stream(ws, sid, generation, lambda: (
+            await (transport or stream)(ws, sid, generation, lambda: (
                 sessions.get(sid) is s and s.expires > now()
                 and s.generation == generation and s.consent == auth["liveConsentId"]
             ))

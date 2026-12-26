@@ -1,4 +1,4 @@
-"""Loopback-only development API. No production provider or media access."""
+"""Loopback-only development API. Only synthetic fixtures may leave the process."""
 import os
 from uuid import uuid4
 
@@ -13,11 +13,22 @@ from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-ORIGIN = "http://127.0.0.1:3000"
+ORIGIN = "http://127.0.0.1:3011" if os.getenv("TALLA_LAB") == "1" else "http://127.0.0.1:3000"
 if (os.getenv("APP_ENV", "development") not in ("development", "test")
-        or os.getenv("MODEL_MODE", "mock") != "mock"
         or os.environ.setdefault("FIREBASE_AUTH_EMULATOR_HOST", "127.0.0.1:9099") != "127.0.0.1:9099"):
     raise RuntimeError("Day 2 supports local emulators and mock media only")
+
+from . import lab
+
+transport = None
+provider = "mock"
+if lab.mode() == "real":
+    if os.getenv("TALLA_LAB") != "1":
+        raise RuntimeError("Real testing requires isolated lab mode")
+    lab.key()
+    from .gemini_stream import bridge
+    transport = bridge
+    provider = "gemini"
 
 firebase = firebase_admin.initialize_app(options={"projectId": "demo-talla", "httpTimeout": 5})
 app = FastAPI()
@@ -46,12 +57,12 @@ def principal(token: HTTPAuthorizationCredentials | None = Depends(HTTPBearer(au
 
 @app.get("/health")
 def health() -> dict:
-    return {"status": "ok", "mode": "mock"}
+    return {"status": "ok", "mode": lab.mode()}
 
 
 @app.get("/v1/me")
 def me(uid: str = Depends(principal)) -> dict:
-    return {"profile": {"uid": uid}, "revision": 0, "usage": {}}
+    return {"profile": {"uid": uid}, "revision": 0, "usage": {}, "provider": provider}
 
 
-app.include_router(routes(principal, ORIGIN))
+app.include_router(routes(principal, ORIGIN, provider, transport))

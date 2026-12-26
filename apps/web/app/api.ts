@@ -2,7 +2,7 @@
 import { initializeApp, getApps } from "firebase/app";
 import { connectAuthEmulator, initializeAuth, inMemoryPersistence, getAuth } from "firebase/auth";
 
-export const api = "http://127.0.0.1:8000/v1";
+export const api = process.env.NEXT_PUBLIC_LAB === "1" ? "http://127.0.0.1:8011/v1" : "http://127.0.0.1:8000/v1";
 export function localAuth() {
   if (location.hostname !== "127.0.0.1") throw Error("Use loopback");
   if (getApps().length) return getAuth();

@@ -1,0 +1,183 @@
+"""Synthetic-only Gemini Live bridge for one founder-approved experiment."""
+import asyncio
+import base64
+import io
+import json
+import wave
+from datetime import datetime, UTC
+from time import monotonic
+
+from fastapi import WebSocket
+from google.genai import types
+from PIL import Image, ImageDraw
+
+from . import lab
+from .probes import live_config, check_connection
+
+
+def fixtures():
+    speech = []
+    for i in range(5):
+        with wave.open(str(lab.OUT / f"voice{i}.wav")) as wav:
+            if (wav.getframerate(), wav.getsampwidth(), wav.getnchannels()) != (16000, 2, 1):
+                raise ValueError("Unexpected audio format")
+            raw = wav.readframes(wav.getnframes())
+            speech.append(raw + bytes(-len(raw) % 640))
+    im = Image.new("RGB", (320, 180), "white")
+    ImageDraw.Draw(im).ellipse((92, 22, 228, 158), fill="red")
+    frame = io.BytesIO()
+    im.save(frame, format="JPEG")
+    return speech, frame.getvalue()
+
+
+async def bridge(ws: WebSocket, sid: str, generation: str, active):
+    start = monotonic()
+    seq = count = frames = output = tools = 0
+    handle = None
+    words = {"user":"", "assistant":""}
+    speech, jpeg = fixtures()
+    silence = bytes(640)
+    allowed = {s[i:i+640] for s in speech for i in range(0, len(s), 640)}
+    allowed.add(silence)
+    last_frame = last_voice = 0.0
+    pending = False
+    mic = camera = False
+    lock = asyncio.Lock()
+
+    async def emit(event, **data):
+        nonlocal seq
+        async with lock:
+            seq += 1
+            await ws.send_json(dict(v=1, type=event, seq=seq, generationId=generation,
+                                    sessionId=sid, runId=None, turnId=None,
+                                    at=datetime.now(UTC).isoformat(),
+                                    payload=data))
+
+    async def upstream(session):
+        nonlocal mic, camera, count, frames, last_voice, pending, last_frame
+        while active():
+            try:
+                msg = await asyncio.wait_for(ws.receive(), 1)
+            except TimeoutError:
+                continue
+            if not active() or msg["type"] == "websocket.disconnect":
+                return
+            if msg.get("bytes") is None:
+                event = json.loads(msg["text"])
+                match event["type"]:
+                    case "media.set":
+                        mic = event["payload"]["mic"] is True
+                        camera = event["payload"]["camera"] is True
+                    case "session.end":
+                        await emit("session.ended", status="ended")
+                        return
+                    case "turn.interrupt":
+                        await emit("audio.end", interrupted=True)
+                    case "ping":
+                        await emit("pong", audioPackets=count, cameraFrames=frames)
+                    case _:
+                        raise ValueError("Unexpected event")
+                continue
+            data = msg["bytes"]
+            t = monotonic()
+            if mic and data[:1] == b"\x01" and data[1:] in allowed:
+                if count >= min(13500, 100 + (t-start)*51):
+                    raise ValueError("Audio limit")
+                count += 1
+                if data[1:] != silence:
+                    last_voice = t
+                    pending = True
+                await session.send_realtime_input(audio=types.Blob(
+                    data=data[1:], mime_type="audio/pcm;rate=16000"))
+            elif camera and data == b"\x02" + jpeg:
+                if t-last_frame >= .95 and frames < 270:
+                    frames += 1
+                    last_frame = t
+                    await session.send_realtime_input(video=types.Blob(data=jpeg, mime_type="image/jpeg"))
+            else:
+                raise ValueError("Unapproved media")
+
+    async def downstream(session):
+        nonlocal handle, output, tools, pending
+        playing = False
+        while active():
+            async for event in session.receive():
+                if not active():
+                    return
+                if event.session_resumption_update:
+                    update = event.session_resumption_update
+                    handle = update.new_handle if update.resumable else None
+                if event.usage_metadata:
+                    lab.record("usage", start, usage=event.usage_metadata.model_dump(mode="json"))
+                if event.tool_call:
+                    for call in event.tool_call.function_calls or []:
+                        if tools or call.name != "check_connection" or call.args:
+                            raise ValueError("Tool rejected")
+                        tools += 1
+                        await session.send_tool_response(function_responses=[
+                            types.FunctionResponse(id=call.id, name=call.name, response=check_connection())])
+                        lab.record("tool_result_sent", start)
+                content = event.server_content
+                if not content:
+                    continue
+                if content.interrupted:
+                    lab.record("interrupted", start)
+                    await emit("audio.end", interrupted=True)
+                    playing = False
+                for speaker, transcript in (("user", content.input_transcription),
+                                            ("assistant", content.output_transcription)):
+                    if transcript and transcript.text:
+                        words[speaker] += transcript.text.lower()
+                        await emit("caption.delta", text=transcript.text, speaker=speaker)
+                        lab.record("caption", start, speaker=speaker, chars=len(transcript.text))
+                if event.data and not content.interrupted:
+                    if not playing:
+                        playing = True
+                        await emit("audio.start", speaker="assistant")
+                        if pending:
+                            lab.record("first_audio", start, since_input_ms=round((monotonic()-last_voice)*1000))
+                            pending = False
+                    output += len(event.data)
+                    if output > 48000*90:
+                        raise ValueError("Output limit")
+                    await ws.send_bytes(b"\x03"+event.data)
+                if content.turn_complete:
+                    playing = False
+                    await emit("audio.end", interrupted=False)
+
+    try:
+        api = lab.client()
+        async with asyncio.timeout(270), api.aio as client:
+            for attempt in range(2):
+                cfg = live_config()
+                cfg.session_resumption = types.SessionResumptionConfig(handle=handle)
+                cfg.system_instruction = "Use check_connection only on request. Answer briefly in English."
+                lab.reserve("resume" if attempt else "live")
+                async with client.live.connect(model=lab.MODELS["LIVE_MODEL"], config=cfg) as session:
+                    lab.record("connected", start, resumed=bool(handle))
+                    if not attempt:
+                        await emit("session.started", status="real",
+                                   speech=[base64.b64encode(x).decode() for x in speech],
+                                   jpeg=base64.b64encode(jpeg).decode())
+                    tasks = [asyncio.create_task(fn(session)) for fn in (upstream, downstream)]
+                    try:
+                        done, _ = await asyncio.wait(tasks, timeout=None if attempt else 130,
+                                                     return_when=asyncio.FIRST_COMPLETED)
+                        if done:
+                            for task in done:
+                                task.result()
+                            return
+                        if not handle:
+                            raise RuntimeError("No resume handle")
+                    finally:
+                        for task in tasks:
+                            task.cancel()
+                        await asyncio.gather(*tasks, return_exceptions=True)
+    except Exception as exc:
+        lab.record("live_failed", start, reason=lab.failure(exc))
+        await ws.close(1011)
+    finally:
+        lab.record("ended", start, packets=count, frames=frames, output_bytes=output, tools=tools,
+                   input_caption=bool(words["user"]), output_caption=bool(words["assistant"]),
+                   shape_match=all(w in words["assistant"] for w in ("red", "circle")),
+                   keyword_heard="tulip" in words["assistant"])
