@@ -15,7 +15,7 @@ The pilot has two primary pages, Personal Styling Studio and My Style & Profile.
 
 ## Local Studio walkthrough
 
-The current slice is restricted to loopback, Firebase Auth Emulator and synthetic media. Guest identity is temporary. Sign in, accept the local streaming notice, start a test call and switch on the audio and camera samples separately. The generated tone and moving canvas exercise the socket without opening physical devices. Captions are labeled fixture responses. Interrupt playback or end the call to clear the transient transcript. My Style & Profile is a shell. Use no personal information.
+The current slice uses loopback, Firebase Auth Emulator and synthetic media. Guest identity is temporary. Sign in, accept the local streaming notice, start a test call and switch on the audio and camera samples separately. The generated tone and moving canvas exercise the socket without opening physical devices. Captions are labeled fixture responses. Interrupt playback or end the call to clear the transient transcript. My Style & Profile is a shell. Use no personal information.
 
 ### Setup on Windows
 
@@ -61,8 +61,6 @@ Playwright starts and stops all three services. The optional extended test keeps
 
 Python 3.12.16, google-adk 2.17.1, google-genai 3.12.0, openai 3.76.1 and Firebase Admin 7.8.0 were resolved together. See uv.lock and apps/web/package-lock.json for exact dependencies. The offline probe checks request shapes. Pytest exercises both reasoning branches with stub responses. These checks do not establish account access or model output quality.
 
-The CLI also accepts live, gemini, openai or image as individual synthetic probes. External calls require separate approval for costs, target region and model access. Only then set ALLOW_SYNTHETIC_PROBES=yes in a private shell with the matching backend API key (GEMINI_API_KEY or OPENAI_API_KEY) and one verified LIVE_MODEL, REASONING_MODEL or IMAGE_MODEL. The live probe sends a tool request and checks for returned audio. The image probe sends two generated color swatches. No probe tests garment fidelity. Never put credentials in client configuration or commit them.
+For opt-in real Gemini tests see the [feasibility runbook](docs/FEASIBILITY.md). The old unrestricted CLI has been retired. Development defaults to mock mode.
 
-## Development limits
-
-The local API deliberately rejects other modes. The auth emulator accepts unsigned test credentials and is unsuitable for deployment. Consent, tickets and sessions are short-lived single-process fixtures, lost on restart. This slice has no production authorization, durable recovery, real device capture, AI stylist interaction, catalog or image generation in the UI. [Catalog rights](docs/RIGHTS_AUDIT.md) are pending. Hosted testing, real personal media and paid providers remain gated by the [security requirements](docs/SECURITY.md).
+The Auth emulator accepts unsigned test credentials. The API uses single-process sessions. Never expose these services externally. Hosted testing and personal media remain gated by the [security requirements](docs/SECURITY.md).
