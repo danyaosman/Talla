@@ -2,6 +2,8 @@
 import os
 from uuid import uuid4
 
+from .live import routes
+
 import firebase_admin
 from firebase_admin import auth
 from firebase_admin.exceptions import FirebaseError
@@ -50,3 +52,6 @@ def health() -> dict:
 @app.get("/v1/me")
 def me(uid: str = Depends(principal)) -> dict:
     return {"profile": {"uid": uid}, "revision": 0, "usage": {}}
+
+
+app.include_router(routes(principal, ORIGIN))

@@ -1,0 +1,216 @@
+"""Single-process synthetic transport fixture for local development."""
+import asyncio
+import json
+import math
+import secrets
+import struct
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
+from typing import Annotated, Literal
+
+from fastapi import APIRouter, Depends, Header, HTTPException, Response, WebSocket
+from pydantic import BaseModel, ConfigDict
+from starlette.websockets import WebSocketDisconnect
+
+
+def now() -> datetime:
+    return datetime.now(UTC)
+
+
+def identifier() -> str:
+    return secrets.token_urlsafe(24)
+
+
+class Start(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    locale: Literal["en"]
+    timezone: Literal["Asia/Dubai"]
+    mode: Literal["mixed"]
+
+
+class Consent(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    sessionId: str
+    scope: Literal["live"]
+    provider: Literal["mock"]
+    policyVersion: Literal["local-1"]
+
+
+@dataclass
+class Session:
+    uid: str
+    expires: datetime
+    consent: str = ""
+    ticket: str = ""
+    deadline: datetime | None = None
+    generation: str = ""
+
+
+Key = Annotated[str, Header(alias="Idempotency-Key", min_length=1, max_length=128)]
+TONE = b"\x03" + b"".join(
+    struct.pack("<h", int(900 * math.sin(i * math.tau * 330 / 24000)))
+    for i in range(24000)
+)
+
+
+def routes(principal, origin: str) -> APIRouter:
+    router = APIRouter(prefix="/v1")
+    sessions: dict[str, Session] = {}
+    replies: dict[tuple, tuple] = {}
+
+    def once(uid, path, key, body, operation):
+        for k, (_, _, expiry) in list(replies.items()):
+            if expiry <= now():
+                del replies[k]
+        index = uid, path, key
+        if index not in replies:
+            replies[index] = body, operation(), now() + timedelta(minutes=15)
+        previous, reply, _ = replies[index]
+        if previous != body:
+            raise HTTPException(409, "Key already used")
+        return reply
+
+    def owned(sid: str, uid: str) -> Session:
+        s = sessions.get(sid)
+        if not s or s.uid != uid or s.expires <= now():
+            raise HTTPException(404, "Session unavailable")
+        return s
+
+    @router.post("/sessions", status_code=201)
+    async def start(body: Start, key: Key, uid: str = Depends(principal)):
+        def create():
+            for sid, old in list(sessions.items()):
+                if old.uid == uid or old.expires <= now():
+                    del sessions[sid]
+            sid = identifier()
+            sessions[sid] = Session(uid, now() + timedelta(minutes=15))
+            return {"sessionId": sid, "snapshot": {"status": "new"},
+                    "expiresAt": sessions[sid].expires}
+        return once(uid, "start", key, body, create)
+
+    @router.post("/consents", status_code=201)
+    async def grant(body: Consent, key: Key, uid: str = Depends(principal)):
+        s = owned(body.sessionId, uid)
+
+        def create():
+            s.consent = identifier()
+            return {"consentId": s.consent, "expiresAt": s.expires}
+        return once(uid, "consent", key, body, create)
+
+    @router.post("/sessions/{sid}/tickets", status_code=201)
+    async def issue(sid: str, key: Key, uid: str = Depends(principal)):
+        s = owned(sid, uid)
+
+        def create():
+            if not s.consent:
+                raise HTTPException(403, "Live consent required")
+            s.ticket = identifier()
+            s.deadline = min(s.expires, now() + timedelta(seconds=30))
+            return {"ticket": s.ticket, "expiresAt": s.deadline}
+        return once(uid, ("ticket", sid), key, None, create)
+
+    @router.delete("/consents/{cid}")
+    async def revoke(cid: str, uid: str = Depends(principal)):
+        for s in sessions.values():
+            if s.uid == uid and cid == s.consent:
+                s.consent = s.ticket = ""
+                return Response(status_code=204)
+        raise HTTPException(404, "Consent unavailable")
+
+    @router.delete("/sessions/{sid}")
+    async def end(sid: str, uid: str = Depends(principal)):
+        owned(sid, uid)
+        del sessions[sid]
+        return Response(status_code=204)
+
+    @router.websocket("/sessions/{sid}/live")
+    async def live(ws: WebSocket, sid: str):
+        if ws.headers.get("origin") != origin:
+            return await ws.close(1008)
+        await ws.accept()
+        try:
+            auth = await asyncio.wait_for(ws.receive_json(), 5)
+            s = sessions.get(sid)
+            if (not isinstance(auth, dict) or auth.get("type") != "auth" or not s
+                    or not s.ticket or auth.get("ticket") != s.ticket
+                    or not s.deadline or now() >= s.deadline or not s.consent
+                    or auth.get("liveConsentId") != s.consent):
+                return await ws.close(1008)
+            s.ticket = ""
+            generation = s.generation = identifier()
+            await stream(ws, sid, generation, lambda: (
+                sessions.get(sid) is s and s.expires > now()
+                and s.generation == generation and s.consent == auth["liveConsentId"]
+            ))
+        except WebSocketDisconnect:
+            return
+        except (TimeoutError, ValueError, KeyError, TypeError):
+            await ws.close(1008)
+
+    return router
+
+
+async def stream(ws: WebSocket, sid: str, generation: str, active) -> None:
+    seq = audio = frames = 0
+    mic = camera = False
+    last_frame = 0.0
+
+    async def emit(name: str, **payload):
+        nonlocal seq
+        seq += 1
+        await ws.send_json(dict(v=1, type=name, seq=seq, generationId=generation,
+                                sessionId=sid, runId=None, turnId=None,
+                                at=now().isoformat(), payload=payload))
+
+    await emit("session.started", status="mock")
+    while active():
+        try:
+            msg = await asyncio.wait_for(ws.receive(), 1)
+        except TimeoutError:
+            continue
+        if msg["type"] == "websocket.disconnect":
+            return
+        if not active():
+            break
+        data = msg.get("bytes")
+        if data is not None:
+            if len(data) > 524289:
+                return await ws.close(1009)
+            if mic and len(data) == 641 and data[0] == 1:
+                audio += 1
+                if audio % 250 == 1:
+                    await emit("caption.delta", speaker="Mock stylist",
+                               text="Audio sample received. Playing a test tone.", final=True)
+                    await emit("audio.start", speaker="Mock stylist")
+                    await ws.send_bytes(TONE)
+                    await emit("audio.end", speaker="Mock stylist")
+            elif camera and data.startswith(b"\x02\xff\xd8") and data.endswith(b"\xff\xd9"):
+                clock = asyncio.get_running_loop().time()
+                if clock - last_frame >= 0.9:
+                    last_frame = clock
+                    frames += 1
+                    if frames == 1:
+                        await emit("caption.delta", speaker="Mock stylist",
+                                   text="Camera sample received.", final=True)
+            else:
+                break
+            continue
+        control = json.loads(msg["text"])
+        if not isinstance(control, dict):
+            break
+        kind = control.get("type")
+        if kind == "media.set":
+            payload = control["payload"]
+            mic, camera = payload["mic"], payload["camera"]
+            if type(mic) is not bool or type(camera) is not bool:
+                break
+        elif kind == "turn.interrupt":
+            await emit("audio.end", speaker="Mock stylist", interrupted=True)
+        elif kind == "ping":
+            await emit("pong", status="mock", audioPackets=audio, cameraFrames=frames)
+        elif kind == "session.end":
+            await emit("session.ended", status="ended")
+            return await ws.close()
+        else:
+            break
+    await ws.close(1008)
