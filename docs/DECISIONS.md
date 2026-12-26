@@ -22,3 +22,8 @@ These choices govern championship delivery. They supersede the older [review pro
 ## Remaining approvals and inputs
 
 Final implementation go-ahead is outstanding. Proposed operating defaults are an invited adult pilot, one desktop demonstration browser, Gemini reasoning first, explicit opt-in OpenAI configuration, 24-hour session expiry, seven-day sanitized diagnostics and a non-resumable render request. Confirm participant eligibility, retention policy, provider terms and region, merchant licenses, approved model access, spending limits and hosting before the corresponding external actions. Confirm contest deadline and submission requirements. Scope approval grants no billing, publication, deployment or transaction authority.
+
+## Founder amendment — 26 December 2026
+
+- Approved a **reduced demo subset** for Day 3A/3B UI and workflow integration using clearly labeled placeholders where retailer image or AI-editing permissions are unverified. No unverified product is marked authorized or sent to image-editing providers. The original 20-product rights-cleared gate remains documented for full authorized catalogue acceptance.
+- Approved targeted Gemini Live connectivity diagnostic (`live_diagnostic.py --connect`), browser Live smoke test (`CATALOG_LIVE=smoke`), and three ADK bundle-filtered reasoning retests (A, B, D). All succeeded under the USD 1.00 cap.

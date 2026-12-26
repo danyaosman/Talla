@@ -3,6 +3,7 @@ import os
 from uuid import uuid4
 
 from .live import routes
+from .studio import studio_routes
 
 import firebase_admin
 from firebase_admin import auth
@@ -34,7 +35,7 @@ firebase = firebase_admin.initialize_app(options={"projectId": "demo-talla", "ht
 app = FastAPI()
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "testserver"])
 app.add_middleware(CORSMiddleware, allow_origins=[ORIGIN],
-                   allow_methods=["GET", "POST", "DELETE"],
+                   allow_methods=["GET", "POST", "PUT", "DELETE"],
                    allow_headers=["Authorization", "Content-Type", "Idempotency-Key"])
 
 
@@ -66,3 +67,4 @@ def me(uid: str = Depends(principal)) -> dict:
 
 
 app.include_router(routes(principal, ORIGIN, provider, transport))
+app.include_router(studio_routes(principal))

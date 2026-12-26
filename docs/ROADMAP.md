@@ -6,7 +6,7 @@ One founder with coding assistance, 13 days at eight hours. Estimate 92 planned 
 |---|---|---|
 | 1 | 8 setup, ADK and provider probes | After approval resolve Python 3.12 dependencies, verify Gemini Live tools, both reasoning configurations and synthetic multi-image input. Record blocked access. Start rights audit. |
 | 2 | 8 authentication, two-page shell, hosted media | Approved hosting and eligible participant. Four-minute call, captions, interruption and sign-out work. Use emulators and synthetic media if blocked. |
-| 3 | 8 catalog and profile | Verify exactly 20 authorized products, display and edit rights, two eligible looks and alternative shoes. Edit sizes, style, colors and budget. |
+| 3 | 8 catalog and profile | **3A (unblocked, demo subset approved 26 Dec 2026):** read-only catalog API, profile editing (sizes, style, colors, budget), deterministic bundle filtering, and labeled placeholder cards. **3B (gated):** verify 20 authorized products, display/edit rights, two eligible looks and alternative shoes once rights evidence is supplied. |
 | 4 | 8 two-agent workflow | Spoken request reaches validated real cards. Reject 50000 fils for under AED 500. No fabricated data. |
 | 5 | 8 camera and minimal inventory | Confirm, correct or reject bag identification. Only confirmed items enter looks. Saving and removing work. |
 | 6 | 8 refinement, snapshot and activity | Swap shoes, restore both revisions and relevant context after disconnect. Verify events against executed tools. |
