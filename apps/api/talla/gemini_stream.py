@@ -159,6 +159,10 @@ async def bridge(ws: WebSocket, sid: str, generation: str, active):
             first = 1 if phase or os.getenv("LAB_RECONNECT") == "1" else 0
             for attempt in range(first, 2):
                 cfg = live_config()
+                cfg.http_options = types.HttpOptions(
+                    base_url="https://generativelanguage.googleapis.com",
+                    api_version="v1beta",
+                )
                 cfg.session_resumption = types.SessionResumptionConfig(handle=handle)
                 cfg.system_instruction = "Use check_connection only on request. Answer briefly in English."
                 reservation = "catalog-" + phase if phase else ("resume" if attempt else "live")

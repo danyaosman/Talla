@@ -109,6 +109,17 @@ class Request(BaseModel):
     modest: bool = False
     shoes: bool = False
     shirt: bool = False
+    inclusive: bool = True
+    structure: Literal["any","separates","dress","abaya"] = "any"
+    accessories: list[Literal["accessory","belt","handbag"]] = Field(default_factory=list, max_length=3)
+    required_categories: list[str] = []
+    materials: dict[str, str] = {}
+    excluded: list[str] = []
+    occasion: str = ""
+    colors: list[str] = []
+    fits: list[str] = []
+    preferred_materials: list[str] = []
+    prefer_layer: bool = False
 
 
 class Choice(BaseModel):
@@ -121,10 +132,10 @@ def scenarios(items):
     minimum = sum(min(price(p) for p in items.values() if p["gender"]=="men" and p["category"] in group)
                   for group in (TOP, BOTTOM, {"shoes"}))
     return {
-        "A": Request(prompt="Elegant modest UAE family gathering. Long sleeves and long bottoms. Prefer a coordinated outer layer.",gender="women",budget=150000, modest=True),
-        "B": Request(prompt="Professional comfortable Dubai office separates.",gender="women",budget=120000),
-        "C": Request(prompt="Smart casual dinner, shirt and trousers.",gender="men",budget=80000,shirt=True),
-        "D": Request(prompt="UAE heat. Prefer documented linen or cotton. Shirt M and trousers 40.",gender="men",budget=90000,shirt=True,sizes={"shirt":"M","trousers":"40"}),
+        "A": Request(prompt="Elegant modest UAE family gathering. Long sleeves and long bottoms. Prefer a coordinated outer layer.",gender="women",budget=150000, modest=True, occasion="modest", prefer_layer=True),
+        "B": Request(prompt="Professional comfortable Dubai office separates.",gender="women",budget=120000, structure="separates", occasion="office"),
+        "C": Request(prompt="Smart casual dinner, shirt and trousers.",gender="men",budget=80000,shirt=True,occasion="smart casual"),
+        "D": Request(prompt="UAE heat. Prefer documented linen or cotton. Shirt M and trousers 40.",gender="men",budget=90000,shirt=True,occasion="summer",preferred_materials=["linen","cotton"],sizes={"shirt":"M","trousers":"40"}),
         "E": Request(prompt="Coordinated casual separates with shoes.",gender="men",budget=minimum+10000,shoes=True),
         "F": Request(prompt="Complete separates and shoes below the cheapest combination.",gender="men",budget=minimum-1,shoes=True)
     }
@@ -135,50 +146,119 @@ def group(p):
     return "top" if cat in TOP else "bottom" if cat in BOTTOM else cat
 
 
+def within(total: int, q: Request) -> bool:
+    return total <= q.budget if q.inclusive else total < q.budget
+
+
 def search(items, q):
     found = {}
-    for ref,p in items.items():
+    for ref, p in items.items():
         a, cat = p["attributes"], p["category"]
-        if p["gender"] != q.gender or price(p)>q.budget or cat == "dress":
+        if p["gender"] != q.gender or ref in q.excluded or not within(price(p), q):
             continue
-        if cat not in TOP | BOTTOM | {"outerwear","abaya"} and not (q.shoes and cat=="shoes"):
+        if cat in {"belt", "accessory", "handbag"} and cat not in q.accessories:
             continue
-        if q.shirt and cat not in {"shirt","trousers","outerwear"}:
+        if cat == "shoes" and not q.shoes:
             continue
-        if q.modest and ((cat in TOP and a["sleeve_length"]!="long") or
-                         (cat in BOTTOM and a["garment_length"] not in {"long","maxi"})):
+        if q.shirt and cat in TOP | BOTTOM | {"dress", "abaya"} and cat not in {"shirt", "trousers"}:
             continue
-        if (cat in q.sizes and q.sizes[cat] not in labels(p)) or (p["variants"] and not labels(p)):
+        if q.structure == "separates" and cat == "dress":
             continue
-        found[ref]=p
+        if q.structure == "dress" and cat in TOP | BOTTOM:
+            continue
+        if q.modest:
+            if cat in TOP | {"dress"} and a.get("sleeve_length") != "long":
+                continue
+            if cat in BOTTOM | {"dress"} and a.get("garment_length") not in {"long", "maxi"}:
+                continue
+        req_size = q.sizes.get(cat) or q.sizes.get(group(p))
+        if req_size and req_size not in labels(p):
+            continue
+        if p["variants"] and not labels(p):
+            continue
+        if cat in q.materials and q.materials[cat].casefold() not in (a.get("material") or "").casefold():
+            continue
+        found[ref] = p
     return found
-
-
-def required(q):
-    return ["top","bottom"] + (["shoes"] if q.shoes else [])
-
-
-def impossible(found,q):
-    costs = []
-    for kind in required(q):
-        options = [price(p) for p in found.values() if group(p)==kind]
-        if not options:
-            return f"No eligible {kind} for these constraints."
-        costs.append(min(options))
-    if sum(costs)>q.budget:
-        return f"Cheapest eligible separates and shoes cost AED {sum(costs)/100:.2f}, over AED {q.budget/100:.2f}."
 
 
 def validate(found, q, choice):
     ids = choice.ids
-    check(len(set(ids))==len(ids) and set(ids)<=search(found,q).keys(), "Unknown, repeated or ineligible ID")
+    selected = {i: found[i] for i in ids if i in found}
+    check(len(ids) == len(selected) == len(search(selected, q)), "Unknown, repeated or ineligible ID")
     groups = [group(found[i]) for i in ids]
-    check(all(groups.count(k)==1 for k in required(q)), "Missing or duplicate required category")
-    check(groups.count("outerwear")+groups.count("abaya")<=1, "Excess layers")
-    total = sum(price(found[i]) for i in ids)
-    check(total<=q.budget, "Over budget")
+    cats = {found[i]["category"] for i in ids}
+    check(len(groups) == len(set(groups)), "Duplicate garment role")
+    base = set(groups) & {"top", "bottom", "dress"}
+    check(base in ({"top", "bottom"}, {"dress"}), "Missing or conflicting base garments")
+    check(not {"outerwear", "abaya"} <= cats, "Excess layers")
+    check(q.structure != "abaya" or "abaya" in cats, "Missing abaya")
+    check(("shoes" in cats) == q.shoes and set(q.accessories) <= cats, "Missing required category")
+    check(set(q.required_categories) <= cats, "Required garment missing")
+    check(set(q.materials) <= cats, "Required material missing")
+    check(all(type(price(p)) is int and price(p) >= 0 for p in selected.values()), "Invalid fils")
+    total = sum(price(p) for p in selected.values())
+    check(within(total, q), "Over budget")
     check(choice.reason.strip(), "Missing explanation")
     return total
+
+
+def relevance(found, ids, q):
+    score = 0
+    for ref in ids:
+        item = found[ref]
+        attrs = item["attributes"]
+        score += 3 * int(q.occasion in attrs.get("occasion_tags", []))
+        score += 2 * int(attrs.get("primary_color") in q.colors)
+        score += 2 * int(attrs.get("fit") in q.fits)
+        score += 2 * int(any(x.casefold() in (attrs.get("material") or "").casefold()
+                             for x in q.preferred_materials))
+        if item["category"] in {"outerwear", "abaya"}:
+            score += 4 if q.prefer_layer else -4
+    return score
+
+
+def bundles(found, q):
+    """Enumerate the small snapshot only. Fail closed if the search cap is exceeded."""
+    from itertools import chain, product
+    from math import prod
+
+    check(len(found) <= 30, "Research snapshot limit exceeded")
+    def role(*names):
+        return sorted(i for i, p in found.items() if group(p) in names)
+
+    bases = list(chain(product(role("top"), role("bottom")), product(role("dress"))))
+    layers = role("outerwear", "abaya")
+    extras = [[None, *layers], *([role("shoes")] if q.shoes else []),
+              *(role(name) for name in q.accessories)]
+    check(len(bases) * prod(map(len, extras)) <= 4096, "Combination limit exceeded")
+    ranked = []
+    for base, suffix in product(bases, product(*extras)):
+        ids = [*base, *(x for x in suffix if x)]
+        try:
+            total = validate(found, q, Choice(ids=ids, reason="candidate"))
+        except ValueError:
+            continue
+        ranked.append((relevance(found, ids, q), total, ids))
+    ranked.sort(key=lambda b: (-b[0], b[1], b[2]))
+    return [dict(ids=ids, total_fils=total) for _, total, ids in ranked]
+
+
+def impossible(found, q):
+    if not bundles(found, q):
+        bound = "at most" if q.inclusive else "under"
+        return f"No complete outfit meets the required attributes and {bound} AED {q.budget/100:.2f}."
+
+
+def apply_profile(request, confirmed=None):
+    """Only caller-confirmed fields enter the request. Explicit session fields win."""
+    raw = request.model_dump()
+    if confirmed:
+        for key in ("colors", "fits", "preferred_materials", "modest", "excluded"):
+            if key in confirmed and key not in request.model_fields_set:
+                raw[key] = confirmed[key]
+        raw["sizes"] = {**confirmed.get("sizes", {}), **request.sizes}
+    return Request.model_validate(raw)
 
 
 def resolve_references(ids, manifest, approved):
@@ -207,14 +287,11 @@ if __name__=="__main__":
     items, manifest, examples=read(Path.home()/"Downloads")
     save("manifest.json",manifest)
     save("references.json",examples)
-    from itertools import product
     report = {}
-    for k,q in scenarios(items).items():
-        pool=search(items,q)
-        groups = [[i for i,p in pool.items() if group(p)==g] for g in required(q)]
-        totals = [sum(price(pool[i]) for i in ids) for ids in product(*groups)]
+    for k, q in scenarios(items).items():
+        pool = search(items, q)
+        valid = bundles(pool, q)
         report[k] = dict(request=q.model_dump(), candidate_ids=list(pool),
-                         count_within_budget=sum(t<=q.budget for t in totals),
-                         min_aed=min(totals)/100 if totals else None)
-        print(k,len(pool),q.budget,impossible(pool,q))
-    save("offline.json",report)
+                         feasible=len(valid), shortlist=valid[:3], refusal=impossible(pool, q))
+        print(k, len(pool), len(valid), valid[:3])
+    save("bundle-audit.json", report)

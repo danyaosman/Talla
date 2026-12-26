@@ -9,13 +9,35 @@ from google.genai import types
 from talla import catalog_lab as cat, catalog_director as director
 
 
-def item(cat_name, amount, sleeve="long"):
-    return dict(category=cat_name, gender="women", name=cat_name,
-                attributes=dict(primary_color="white", pattern="solid", material="linen",
-                                formality="casual", coverage_tags=[], fit=None,
-                                garment_length="long", sleeve_length=sleeve),
-                variants=[dict(size="M", availability="unknown")],
-                pricing=dict(current_price_minor=amount))
+def item(
+    cat_name,
+    amount,
+    sleeve="long",
+    length="long",
+    material="linen",
+    variants=None,
+    gender="women",
+    color="white",
+):
+    if variants is None:
+        variants = [dict(size="M", availability="unknown")]
+    return dict(
+        category=cat_name,
+        gender=gender,
+        name=cat_name,
+        attributes=dict(
+            primary_color=color,
+            pattern="solid",
+            material=material,
+            formality="casual",
+            coverage_tags=[],
+            fit=None,
+            garment_length=length,
+            sleeve_length=sleeve,
+        ),
+        variants=variants,
+        pricing=dict(current_price_minor=amount),
+    )
 
 
 def test_filter_validate():
@@ -34,26 +56,133 @@ def test_filter_validate():
         cat.resolve_references(["a","b"],[dict(product_id="a",vto="blocked")],{})
 
 
+def test_budget_boundaries_strict_and_inclusive():
+    items = {
+        "top": item("top", 20000),
+        "b_49999": item("trousers", 29999),
+        "b_50000": item("trousers", 30000),
+        "b_50001": item("trousers", 30001),
+    }
+    strict_q = cat.Request(prompt="under 500", gender="women", budget=50000, inclusive=False)
+    strict_pool = cat.search(items, strict_q)
+    strict_bundles = [tuple(b["ids"]) for b in cat.bundles(strict_pool, strict_q)]
+    assert ("top", "b_49999") in strict_bundles
+    assert ("top", "b_50000") not in strict_bundles
+    assert ("top", "b_50001") not in strict_bundles
+    with pytest.raises(ValueError, match="Over budget"):
+        cat.validate(strict_pool, strict_q, cat.Choice(ids=["top", "b_50000"], reason="exact"))
+
+    inclusive_q = cat.Request(prompt="at most 500", gender="women", budget=50000, inclusive=True)
+    inc_pool = cat.search(items, inclusive_q)
+    inc_bundles = [tuple(b["ids"]) for b in cat.bundles(inc_pool, inclusive_q)]
+    assert ("top", "b_49999") in inc_bundles
+    assert ("top", "b_50000") in inc_bundles
+    assert ("top", "b_50001") not in inc_bundles
+    assert cat.validate(inc_pool, inclusive_q, cat.Choice(ids=["top", "b_50000"], reason="exact")) == 50000
+
+
+def test_outfit_structures_and_hard_constraints():
+    items = {
+        "top": item("top", 15000, sleeve="long", material="cotton"),
+        "skirt": item("skirt", 20000, length="maxi", material="linen"),
+        "dress": item("dress", 35000, sleeve="long", length="long", material="silk"),
+        "abaya": item("abaya", 25000, sleeve="long", length="maxi", material="linen"),
+        "coat": item("outerwear", 30000, sleeve="long", length="long", material="wool"),
+        "shoes": item("shoes", 12000, sleeve=None, length=None, material="leather"),
+        "belt": item("belt", 5000, sleeve=None, length=None, material="leather"),
+        "short_top": item("top", 10000, sleeve="short"),
+        "midi_skirt": item("skirt", 10000, length="midi"),
+        "unknown_mat_top": item("top", 10000, sleeve="long", material=None),
+        "unknown_size_top": item("top", 10000, sleeve="long", variants=[]),
+        "unavail_top": item("top", 10000, sleeve="long", variants=[dict(size="M", availability="observed_unavailable")]),
+    }
+    # Dress + abaya + shoes + belt
+    q_abaya = cat.Request(
+        prompt="abaya dress",
+        gender="women",
+        budget=100000,
+        modest=True,
+        structure="abaya",
+        shoes=True,
+        accessories=["belt"],
+    )
+    pool = cat.search(items, q_abaya)
+    assert "short_top" not in pool and "midi_skirt" not in pool and "unavail_top" not in pool
+    bundle_sets = [set(b["ids"]) for b in cat.bundles(pool, q_abaya)]
+    assert {"dress", "abaya", "shoes", "belt"} in bundle_sets
+    assert {"top", "skirt", "abaya", "shoes", "belt"} in bundle_sets
+    # Missing abaya or missing shoes or missing belt rejected
+    with pytest.raises(ValueError, match="Missing abaya"):
+        cat.validate(pool, q_abaya, cat.Choice(ids=["dress", "shoes", "belt"], reason="no abaya"))
+    with pytest.raises(ValueError, match="Missing required category"):
+        cat.validate(pool, q_abaya, cat.Choice(ids=["dress", "abaya", "belt"], reason="no shoes"))
+    with pytest.raises(ValueError, match="Excess layers"):
+        cat.validate(pool, q_abaya, cat.Choice(ids=["dress", "abaya", "coat", "shoes", "belt"], reason="two layers"))
+
+    # Size & material checks (unknown size and missing material rejected)
+    q_strict = cat.Request(
+        prompt="linen shirt M",
+        gender="women",
+        budget=100000,
+        sizes={"top": "M"},
+        materials={"top": "cotton"},
+    )
+    strict_pool = cat.search(items, q_strict)
+    assert list(k for k, v in strict_pool.items() if v["category"] == "top") == ["top"]
+
+
 class FakeStyle(BaseLlm):
     model: str = "fixture"
     calls: int = 0
+    seen_payloads: list = []
 
     async def generate_content_async(self, llm_request, stream=False):
         self.calls += 1
+        self.seen_payloads.append(llm_request.contents[-1].parts[0].text)
         text = '{"ids":["a","b"],"reason":"matching linen"}'
         if self.calls == 1:
             text = text.replace('"a"', '"phantom"')
         yield LlmResponse(content=types.Content(role="model",parts=[types.Part.from_text(text=text)]))
 
 
+class BrokenStyle(BaseLlm):
+    model: str = "broken"
+    calls: int = 0
+
+    async def generate_content_async(self, llm_request, stream=False):
+        self.calls += 1
+        yield LlmResponse(content=types.Content(role="model", parts=[types.Part.from_text(text="not-json")]))
+
+
 def test_repair_and_refusal(monkeypatch):
     monkeypatch.setattr(director.lab, "reserve", lambda *args: None)
-    items = {"a":item("top",20000), "b":item("trousers",29999)}
+    items = {"a":item("top",20000), "b":item("trousers",29999), "c":item("trousers",40000)}
     q = cat.Request(prompt="office",gender="women",budget=50000)
     model = FakeStyle()
     row = asyncio.run(director.evaluate(model,items,1,"B",q))
     assert row["recommendation"] and row["repairs"] == 1 and row["vto"] == "blocked"
+    assert not row["fallback"] and row["shortlist_count"] == 1
+    payload = director.json.loads(model.seen_payloads[0])
+    assert payload["shortlisted_bundles"] == [{"ids": ["a", "b"], "total_fils": 49999}]
+
+    # Broken structured output triggers deterministic fallback using valid bundle
+    broken = BrokenStyle()
+    fb_row = asyncio.run(director.evaluate(broken, items, 1, "B", q, allow_fallback=True))
+    assert fb_row["recommendation"] and fb_row["fallback"] and fb_row["validation"] == "fallback"
+    assert fb_row["total_aed"] == 499.99 and [s["id"] for s in fb_row["selected"]] == ["a", "b"]
+
+    rej_row = asyncio.run(director.evaluate(broken, items, 1, "B", q, allow_fallback=False))
+    assert not rej_row["recommendation"] and rej_row["validation"] == "rejected"
+
     q.budget = 40000
     row = asyncio.run(director.evaluate(model,items,1,"F",q))
     assert row["validation"] == "unsatisfiable" and model.calls == 2
     assert "additionalProperties" not in director.WireChoice.model_json_schema()
+
+
+def test_confirmed_profile_applied_without_overriding_explicit_fields():
+    q = cat.Request(prompt="dinner", gender="men", budget=80000, colors=["navy"])
+    merged = cat.apply_profile(q, {"colors": ["black"], "fits": ["slim"], "sizes": {"shirt": "M"}})
+    assert merged.colors == ["navy"]
+    assert merged.fits == ["slim"]
+    assert merged.sizes == {"shirt": "M"}
