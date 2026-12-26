@@ -161,7 +161,11 @@ async def bridge(ws: WebSocket, sid: str, generation: str, active):
                 cfg = live_config()
                 cfg.session_resumption = types.SessionResumptionConfig(handle=handle)
                 cfg.system_instruction = "Use check_connection only on request. Answer briefly in English."
-                lab.reserve("catalog-" + phase if phase else ("resume" if attempt else "live"))
+                reservation = "catalog-" + phase if phase else ("resume" if attempt else "live")
+                if phase == "smoke" and os.getenv("LAB_TOPUP_SMOKE") in ("1","2"):
+                    reservation = "catalog-smoke-topup"
+                slot = int(os.environ["LAB_TOPUP_SMOKE"]) - 1 if reservation == "catalog-smoke-topup" else 0
+                lab.reserve(reservation, slot)
                 stage = "provider connection or setup"
                 async with client.live.connect(model=lab.MODELS["LIVE_MODEL"], config=cfg) as session:
                     stage = "media streaming"

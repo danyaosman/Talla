@@ -1,5 +1,24 @@
 # UAE research snapshot feasibility — 26 December 2026
 
+## Post-credit retry ? supersedes initial results
+
+**No-go for Day 3.** Gemini reasoning now returns real structured results through ADK. The first post-payment B attempt still returned HTTP 402 at 3.328 seconds. The subsequent authorized run returned five responses. Each used one model call and deterministic search and validation. Prices are indexed AED snapshot sums, excluding delivery. Inventory is unverified.
+
+| Scenario | Outcome and selected IDs | AED | Seconds | Tokens |
+|---|---|---:|---:|---:|
+| A family | Over budget, rejected | ? | 2.265 | 888 |
+| B office | TALLA-W-003 satin shirt 380, TALLA-W-004 tailored trousers 299, TALLA-W-010 blazer 239 | 918 | 2.343 | 953 |
+| C dinner | TALLA-M-001 linen shirt 280, TALLA-M-008 trousers 199 | 479 | 2.375 | 804 |
+| D heat | Over budget, rejected | ? | 1.110 | 579 |
+| E budget | TALLA-M-004 polo 174, TALLA-M-008 trousers 199, TALLA-M-012 sneakers 84 | 457 | 1.125 | 1202 |
+| F impossible | Prior offline refusal unchanged | ? | <0.001 | 0 |
+
+The five responses used 4,426 tokens with an estimated USD 0.001629 cost. Invoice unavailable. All ten reasoning reservations are consumed, including the initial stalled request. No repairs remained for A or D. Rejected IDs were not retained. B used the last free slot (9). Evidence under .feasibility/catalog/case-A-corrected.json and case-{B,C,D,E}-credit-retry.json.
+
+Both requested post-payment Live retries failed during provider HTTP upgrade with HTTP 404 after 1.297 s and 0.750 s. No provider socket, close code, media or long run. Check WebSocket endpoint and routing independently of reasoning credit. No VTO calls because rights and references remain blocked. Python regression passed 22 tests. Preserve the existing integration. Recommend filtering by complete bundle price before model selection and grounding material claims in catalog attributes.
+
+## Initial run ? historical
+
 **No-go for Day 3.** The authenticated local Studio works. The provider rejected the Live upgrade and reported depleted reasoning credits. No model-selected look or image preview was produced. The previous [synthetic batch](FEASIBILITY_RESULTS.md) is separate. No billing, deployment or architecture changes.
 
 ## Provider evidence
