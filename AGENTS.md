@@ -7,3 +7,5 @@ Read [scope and pending approvals](docs/DECISIONS.md) and the [brief](docs/PRD.m
 - Protect private media and secrets. Enforce ownership, consent, quotas and final purchase approval server-side. Follow [security](docs/SECURITY.md).
 - Use labeled mocks by default. Never invent products, stock, orders or activity. Keep real API tests opt-in.
 - Follow the [test plan](docs/TEST_PLAN.md). Report what ran, failures and untested paths. Keep branding configurable.
+
+- Before frontend changes, read and follow [the Talla design system](docs/DESIGN_SYSTEM.md). Reuse semantic tokens in apps/web/app/style.css. New brand colors require founder approval.
