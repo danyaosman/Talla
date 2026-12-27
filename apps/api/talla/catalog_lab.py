@@ -61,7 +61,15 @@ def read(folder: Path):
     for ref, p in items.items():
         s, r, a, im = source[ref], export[ref], p["attributes"], p["images"]
         url = p["commerce"]["product_url"]
-        images = list(filter(None, [im["primary_image_url"], *im["additional_image_urls"]]))
+        images = s["image_urls"]
+        check(isinstance(images, list) and all(isinstance(u, str) and valid_url(u)
+              and not u.startswith("https:///") and "\\" not in u for u in images), ref)
+        primary = images[0] if images else None
+        previous = im["primary_image_url"]
+        im.update(primary_image_url=primary, additional_image_urls=images[1:],
+                  source_permission=s.get("image_permission"), image_count=len(images))
+        im["display_urls"] = images if (s.get("image_permission") == "verified"
+            and im["image_reuse_permission"] == "verified") else []
         check(p["gender"] in ("men","women") and ref.startswith("TALLA-"+p["gender"][0].upper()+"-"), ref)
         check(p["category"] in TOP | BOTTOM | OTHER, ref)
         check(type(price(p)) is int and price(p) > 0 and p["pricing"]["currency"] == r["currency"] == "AED", ref)
@@ -70,7 +78,6 @@ def read(folder: Path):
         check(a["primary_color"] and a["primary_color"] == r["primary_color"], ref)
         check((a["material"] or "") == r["material"], ref)
         check(url == s["product_url"] == r["product_url"] and valid_url(url), ref)
-        check(set(images) == set(s["image_urls"]) and all(map(valid_url,images)), ref)
         check(p["commerce"]["availability"] in {"unknown","observed_low_stock","observed_some_sizes_available"}, ref)
         for v in p["variants"]:
             check(v["size"] and v["retailer_size_label"] and v["color"], ref)
@@ -78,10 +85,11 @@ def read(folder: Path):
         check(im["virtual_try_on_suitability"] == r["virtual_try_on_status"], ref)
         manifest.append(dict(product_id=ref, retailer=p["retailer"], name=p["name"], product_url=url,
                              image_url=im["primary_image_url"], image_urls=images,
-                             local_path=None, dimensions=None, image_format="image/jpeg" if HEAD.get(ref)==200 else None,
-                             head_status=HEAD.get(ref), reuse=im["image_reuse_permission"],
+                             local_path=None, dimensions=None, image_format="image/jpeg" if previous == primary and HEAD.get(ref)==200 else None,
+                             head_status=HEAD.get(ref) if previous == primary else None, reuse=im["image_reuse_permission"],
+                             source_permission=s.get("image_permission"),
                              external_edit=im["ai_editing_permission"], visual_review="not inspected",
-                             snapshot_assessment=im["virtual_try_on_suitability"], vto="blocked",
+                             snapshot_assessment=im["virtual_try_on_suitability"] if previous == primary else "needs_review", vto="blocked",
                              reason="No verified AI editing rights" + ("; no image" if not images else "")))
     outfits = load("outfit_examples")["outfits"]
     check(len(outfits) == len({o["outfit_id"] for o in outfits}) == 12, "example IDs")
@@ -275,8 +283,13 @@ def resolve_references(ids, manifest, approved):
         check(row and row["vto"] == "approved" and row["external_edit"] == "verified"
               and row["reuse"] == "verified" and row["visual_review"] == "passed",
               "VTO unavailable for " + ref)
+        urls = row.get("image_urls")
+        grant = approved.get(ref)
+        check(row.get("source_permission") == "verified" and urls and valid_url(urls[0])
+              and isinstance(grant, dict) and grant.get("source_url") == urls[0] == row["image_url"],
+              "First image approval required")
         path = OUTPUT / "garments" / (ref + ".png")
-        check(path.is_file() and approved.get(ref) == sha256(path.read_bytes()).hexdigest(),
+        check(path.is_file() and grant.get("sha256") == sha256(path.read_bytes()).hexdigest(),
               "Unapproved or mismatched garment")
         with Image.open(path) as im:
             check(im.format == "PNG" and max(im.size) >= 1024, "Invalid garment reference")

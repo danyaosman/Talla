@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { request } from "./api";
 
 type Product = {
   product_id:string; category:string; name:string; retailer:string; brand:string;
   primary_color:string; material:string|null; sizes:string[]; gender:string;
   price_minor:number; url:string; verified:string;
+  image_urls:string[]; image_count:number;
 };
 
 export type Recommendation = {
@@ -24,8 +25,41 @@ const palette:Record<string,string> = {
   stone:"#b6aa95", "mid-blue":"#5377a0", "deep blue":"#273e66"
 };
 
+function Gallery({item}:{item:Product}) {
+  const track=useRef<HTMLDivElement>(null);
+  const [index,setIndex]=useState(0);
+  const [failed,setFailed]=useState<string[]>([]);
+  const urls=item.image_urls;
+  const multiple=urls.length>1;
+  function move(step:number) {
+    const el=track.current;
+    if(el) el.scrollBy({left:step*el.clientWidth});
+  }
+  if(!urls.length) return <div className="mb-4 grid h-28 place-items-center rounded-xl bg-[#f6f2ec] text-sm">
+    {item.image_count ? `Photos pending approval (${item.image_count})` : "No photo listed"}
+  </div>;
+  return <div className="mb-4" role="group" aria-label={item.name+" photos"}>
+    <div ref={track} tabIndex={multiple?0:undefined}
+      className="flex aspect-[4/5] snap-x snap-mandatory overflow-x-auto rounded-xl bg-[#f6f2ec]"
+      onScroll={({currentTarget:el})=>setIndex(Math.round(el.scrollLeft/el.clientWidth))}>
+      {urls.map((url,i)=><div key={i} className="grid h-full w-full shrink-0 snap-center place-items-center">
+        {failed.includes(url) ? "Photo unavailable" :
+          <img className="h-full min-h-0 w-full object-contain" src={url} loading="lazy"
+            referrerPolicy="no-referrer" alt={item.name+" view "+(i+1)}
+            onError={()=>setFailed(previous=>[...previous,url])}/>}
+      </div>)}
+    </div>
+    {multiple && <div className="mt-2 flex items-center justify-between text-sm">
+      <button type="button" className="quiet" disabled={index===0} aria-label="Previous photo" onClick={()=>move(-1)}>←</button>
+      <span aria-live="polite">{index+1} / {urls.length}</span>
+      <button type="button" className="quiet" disabled={index===urls.length-1} aria-label="Next photo" onClick={()=>move(1)}>→</button>
+    </div>}
+  </div>;
+}
+
 function Card({item}:{item:Product}) {
   return <article className="flex min-w-0 flex-col rounded-2xl border border-[#e2d6c6] bg-white p-4">
+    <Gallery item={item}/>
     <div className="flex items-center justify-between gap-2 text-xs text-[#745a55]">
       <span>{item.brand} · {item.category}</span>
       <span className="shrink-0 font-semibold">{money(item.price_minor)}</span>
@@ -85,7 +119,7 @@ export function Styling({spoken}:{spoken:Recommendation|null}) {
   return <section className="collection">
     <small>UAE research snapshot · {products.length} listings</small>
     <h2 className="mt-2">Build a look</h2>
-    <p className="text-sm">Prices and sizes reflect the research snapshot. Stock is unverified. Color swatches are illustrative. Product photos and virtual try-on are unavailable.</p>
+    <p className="text-sm">Snapshot prices and sizes. Stock is unverified. Only approved photos appear. Swipe or use the arrows to browse. Virtual try-on is unavailable.</p>
     <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       <label className="col-span-full">Styling request
         <input name="prompt" required minLength={3} maxLength={300} defaultValue="Smart casual Dubai outfit"/>

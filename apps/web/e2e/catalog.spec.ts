@@ -1,5 +1,25 @@
 import {test,expect} from "@playwright/test";
 
+test("gallery scrolls in source order and retains broken slides",async ({page})=>{
+  await page.route("**/v1/catalog",async route=>{
+    const response=await route.fetch();
+    const json=await response.json();
+    const svg="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="20" height="30"><rect width="20" height="30" fill="red"/></svg>');
+    json.items[0].image_urls=[svg,"data:image/png;base64,AAAA"];
+    await route.fulfill({response,json});
+  });
+  await page.goto("/");
+  await page.getByRole("button",{name:"Sign in as demo guest"}).click();
+  await page.getByText("Browse the collection").click();
+  const card=page.locator("details article").first();
+  await expect(card.getByText("1 / 2")).toBeVisible();
+  await card.getByRole("button",{name:"Next photo"}).click();
+  await expect(card.getByText("2 / 2")).toBeVisible();
+  await expect(card.getByText("Photo unavailable")).toBeInViewport();
+  await card.getByRole("button",{name:"Previous photo"}).click();
+  await expect(card.getByRole("img")).toBeInViewport();
+});
+
 test("research snapshot, saved sizes and strict budget",async ({page})=>{
   await page.goto("/");
   await page.getByRole("button",{name:"Sign in as demo guest"}).click();

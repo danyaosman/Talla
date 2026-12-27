@@ -9,6 +9,45 @@ from google.genai import types
 from talla import catalog_lab as cat, catalog_director as director
 
 
+def test_ordered_gallery_and_first_only_reference(tmp_path, monkeypatch):
+    import json
+    import shutil
+    from hashlib import sha256
+    from PIL import Image
+    from talla.studio import _public_item
+
+    folder = tmp_path / "test"
+    shutil.copytree(cat.lab.ROOT / "data" / "catalog", folder)
+    source = folder / "talla_catalog_sources.json"
+    raw = json.loads(source.read_text("utf-8-sig"))
+    entry = raw["sources"][0]
+    ref = entry["product_id"]
+    urls = ["https://example.org/front", "https://example.org/back"]
+    entry["image_urls"] = urls
+    source.write_text(json.dumps(raw))
+    items, _, _ = cat.read(folder)
+    assert _public_item(items[ref])["image_urls"] == []
+    entry["image_permission"] = "verified"
+    source.write_text(json.dumps(raw))
+    catalog = folder / "talla_catalog.json"
+    data = json.loads(catalog.read_text("utf-8-sig"))
+    next(p for p in data["products"] if p["product_id"] == ref)["images"]["image_reuse_permission"] = "verified"
+    catalog.write_text(json.dumps(data))
+    items, manifest, _ = cat.read(folder)
+    assert _public_item(items[ref])["image_urls"] == urls
+    row = next(m for m in manifest if m["product_id"] == ref)
+    row.update(vto="approved", external_edit="verified", visual_review="passed")
+    monkeypatch.setattr(cat, "OUTPUT", tmp_path)
+    path = tmp_path / "garments" / (ref + ".png")
+    path.parent.mkdir()
+    Image.new("RGB", (1024, 1024)).save(path)
+    grant = {ref: dict(source_url=urls[0], sha256=sha256(path.read_bytes()).hexdigest())}
+    assert cat.resolve_references([ref], manifest, grant) == [(ref, path)]
+    grant[ref]["source_url"] = urls[1]
+    with pytest.raises(ValueError, match="First image"):
+        cat.resolve_references([ref], manifest, grant)
+
+
 def item(
     cat_name,
     amount,

@@ -80,3 +80,9 @@ The current local adapters retain snake_case. The championship contract above re
 - The authenticated mock socket accepts style.sample and emits caption.delta and outfit.ready. The isolated Gemini fixture emits outfit.ready after Director validation. Neither flow creates a cart or approval.
 
 See [Studio readiness](STUDIO_READINESS.md).
+
+### Product images
+
+Join talla_catalog_sources.json to talla_catalog.json by product_id. The source image_urls array defines gallery order. Restart the API after editing the snapshot. Catalog and outfit cards receive image_count and a display-only image_urls array. The latter stays empty until source image_permission and product images.image_reuse_permission are both verified against documented rights.
+
+Only image_urls[0] from the source may supply a garment reference. The offline resolver requires a reviewed manifest, verified editing rights and a per-product approval containing source_url and sha256 for the exact local PNG. Reordering the first URL invalidates the prior approval. No fallback to another slide. The browser never selects a model reference. The synthetic image experiment remains separate.

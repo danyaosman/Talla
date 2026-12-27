@@ -89,6 +89,8 @@ def interpret(body: RecommendRequest, profile: Profile) -> cat.Request:
 def _public_item(item: dict) -> dict:
     return {
         "product_id": item["product_id"],
+        "image_urls": item["images"]["display_urls"],
+        "image_count": item["images"]["image_count"],
         "name": item["name"],
         "retailer": item["retailer"],
         "gender": item["gender"],
