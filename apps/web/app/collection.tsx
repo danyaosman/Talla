@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import type {ShoppingActions} from "./shopping";
 import TryOn from "./try-on";
 import Image from "next/image";
 import { request } from "./api";
@@ -105,7 +106,7 @@ function Cards({items}:{items:Product[]}) {
   </div>;
 }
 
-export function OutfitPanel({result,onChange,intent,video,slot}:{result:Recommendation|null;
+export function OutfitPanel({result,onChange,intent,video,slot,shopping}:{shopping:ShoppingActions;result:Recommendation|null;
   onChange:(r:Recommendation)=>void;intent:{action:string}|null;video:HTMLVideoElement|null;slot:HTMLDivElement|null}) {
   const lookIndex=(result?.rank||1)-1;
   const [open,setOpen]=useState(false);
@@ -160,6 +161,9 @@ export function OutfitPanel({result,onChange,intent,video,slot}:{result:Recommen
             <a href={piece.url} target="_blank" rel="noreferrer">{piece.retailer} &#8599;</a>
             <h3>{piece.name}</h3>
             <div className="piece-price">{money(piece.price_minor)}
+              <button disabled={shopping.disabled||shopping.items.includes(piece.product_id)}
+                aria-label={"Add "+piece.name+" to bag"} onClick={()=>shopping.add(piece.product_id)}>
+                {shopping.items.includes(piece.product_id)?"In bag":"+ Bag"}</button>
               <button className="quiet" disabled={changing} aria-label={"Replace "+piece.name}
                 onClick={()=>{setIndex(i);void change(look.rank,piece.product_id);}}>Replace</button>
             </div>
@@ -170,7 +174,8 @@ export function OutfitPanel({result,onChange,intent,video,slot}:{result:Recommen
         <button className="quiet item-step" aria-label="Previous item" onClick={()=>setIndex((index+look.items.length-1)%look.items.length)}>&larr;</button>
         <span>{index+1} / {look.items.length}</span>
         <button className="quiet item-step" aria-label="Next item" onClick={()=>setIndex((index+1)%look.items.length)}>&rarr;</button>
-        {!open && <button className="ml-auto" disabled={changing} onClick={()=>setOpen(true)}>Try it on</button>}
+        <button className="quiet ml-auto" disabled={changing||shopping.disabled} onClick={()=>shopping.add()}>Add outfit</button>
+        {!open && <button disabled={changing} onClick={()=>setOpen(true)}>Try it on</button>}
       </div>
       <details className="look-note"><summary>Outfit details</summary>
         <p>{look.reason}</p>

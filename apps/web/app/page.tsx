@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { OutfitPanel, Styling, type Recommendation } from "./collection";
+import {useShopping} from "./shopping";
 import { useDevices } from "./devices";
 import { api, request } from "./api";
 
@@ -59,6 +60,7 @@ export default function Studio() {
     if(result)pendingPreview.current=false;
     select(previous=>({result,revision:previous.revision+1}));
   }
+  const shopping=useShopping(selection.result,setSpoken);
   const transcript=useRef<HTMLDivElement>(null);
   useEffect(()=>{
     const el=transcript.current;
@@ -199,6 +201,8 @@ export default function Studio() {
             setProgress("Request a look first, then confirm the reference in Studio.");
           }else setIntent({action:payload.action});
         }
+        if(type==="shopping.updated")shopping.incoming(payload.bag);
+        if(type==="shopping.failed")shopping.incoming(undefined,payload.message);
         if(type==="outfit.ready"){
           setSpoken({...payload,sessionId:sid});
           setProgress("Look "+payload.version+" validated.");
@@ -246,7 +250,7 @@ export default function Studio() {
   const live=status==="Connected";
   const busy=live || status==="Connecting";
   return <main className="studio">
-    <h1>Personal Styling Studio</h1>
+    <div className="bag-row"><h1>Personal Styling Studio</h1>{shopping.drawer}</div>
     <div className="studio-pair grid gap-4 md:grid-cols-[.95fr_1.05fr]">
       <section aria-label="Styling call">
         <div className="video relative grid aspect-video place-items-center overflow-hidden rounded-2xl">
@@ -271,7 +275,7 @@ export default function Studio() {
         {progress && <p role="status">{progress}</p>}
         {live && interrupted && <p>Interrupted</p>}
       </section>
-      <OutfitPanel key={selection.revision} result={selection.result} intent={intent} slot={referenceSlot} video={devices.video.current} onChange={setSpoken}/>
+      <OutfitPanel shopping={shopping.actions} key={selection.revision} result={selection.result} intent={intent} slot={referenceSlot} video={devices.video.current} onChange={setSpoken}/>
     </div>
       <section className="transcript"><h2>Conversation</h2>
         <div role="log" ref={transcript}>{!captions.length && <p>Your conversation will appear here.</p>}
