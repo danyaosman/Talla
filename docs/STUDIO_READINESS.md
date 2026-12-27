@@ -1,14 +1,16 @@
 # Studio readiness | 27 December 2026
 
+Day 4 update: [Local rehearsal](DEMO.md) uses the ADK runner, authenticated session turns and validated cards. Earlier feasibility measurements below predate the Day 4 ranking changes.
+
 Day 3A passes locally. Day 3B and real Day 4 acceptance remain open. Keep the 20-product gate.
 
-Keep talla_catalog.json, talla_catalog_sources.json and talla_outfit_examples.json together in data/catalog. These founder-supplied files remain untracked. Refresh Studio after saving changes. Examples serve as cross-checks only.
+Keep talla_catalog.json, talla_catalog_sources.json and talla_outfit_examples.json together in data/catalog. Refresh Studio after saving changes. Examples serve as cross-checks only.
 
 Sign in as guest, search TALLA-W-009 and save the men's section with AED 457 in My Style & Profile. Request “Dinner with shoes” in Studio. At most admits AED 457 and Under refuses it. Mock styling request during a call uses a scripted request under AED 500 without speech recognition.
 
 ## Catalog audit
 
-30 distinct product pages from five merchants, 15 per section. Six lack material and 16 lack usable size labels. Of 18 primary images, 17 need visual review and one needs higher resolution. Twelve are absent. Dimensions unverified. Zero verified for display or editing. Cards use illustrative swatches. Stock and fit remain unknown.
+30 distinct product pages from five merchants, 15 per section. Six lack material and 16 lack usable size labels. Of 18 primary images, 17 need visual review and one needs higher resolution. Twelve are absent. Dimensions unverified. Zero verified for display or editing. The local demo displays supplied photos and illustrative swatches. Stock and fit remain unknown.
 
 Provisional subset only. TALLA-W- suffixes 001,003,004,005,006,007,009,010,012,013 and TALLA-M- suffixes 001,003,004,005,006,007,008,010,012,013. M-012 lists shoe sizes 40–44. M-013 and W-012/013 lack sizes. Obtain written rights, inspect originals and verify variants and prices before rehearsing two looks with alternate shoes.
 
@@ -31,7 +33,7 @@ Existing A/B/D bundle retests recorded AED 537/687/458 in 3.000/0.781/0.750 s, o
 
 ## Proposed checks pending approval
 
-Fresh reservations only, one attempt each, stop on failure. Optional minimal setup (20 s), text to audio then browser smoke (50 s). Require audio, captions, visual understanding, interruption, tool, continuity and termination before 245 s streaming (270 s cap). Separate 50 s style session with one ADK selection. Generate local speech using scripts/voice.ps1. CATALOG_LIVE=style restricts selection to the synthetic dinner scenario. Director work can delay incoming events up to ten seconds. Verify interruption before wider use. Optional A,D,B repeats and one synthetic image after asset approval.
+Fresh reservations only, one attempt each, stop on failure. Optional minimal setup (20 s), text to audio then browser smoke (50 s). Require audio, captions, visual understanding, interruption, tool, continuity and termination before 245 s streaming (270 s cap). Separate 50 s style session with one ADK selection. Generate local speech using scripts/voice.ps1. CATALOG_LIVE=style restricts selection to the synthetic dinner scenario. Live selection runs in a cancellable task alongside media processing. Verify interruption before wider use. Optional A,D,B repeats and one synthetic image after asset approval.
 
 Estimate USD 0.20–0.40 under requested USD 1 ceiling. [gemini-live-1](https://ai.google.dev/gemini-api/docs/models/gemini-live-1) about USD 0.038 per active minute plus text/context. [gemini-3.1-flash-lite](https://ai.google.dev/gemini-api/docs/models/gemini-3.1-flash-lite) under USD 0.01 for four calls at 4k input and 768 output each. [gemini-nano-banana-3](https://ai.google.dev/gemini-api/docs/models/gemini-nano-banana-3) about USD 0.034 per 1K image plus input and reasoning. Check usage before each stage. Call caps cannot guarantee invoice totals.
 

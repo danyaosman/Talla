@@ -72,12 +72,20 @@ Sequence numbers apply within one connection. Allow null runId or turnId for ses
 
 ## Local rehearsal routes
 
-The current local adapters retain snake_case. The championship contract above remains the target. All four operations require Firebase authentication.
+The current local adapters retain snake_case. The championship contract above remains the target. All operations require Firebase authentication.
 
 - GET /v1/catalog returns research metadata including price_minor in fils. Invalid snapshots return 503.
 - GET and PUT /v1/profile read and replace preferences by UID in process memory.
 - POST /v1/outfits/recommend accepts prompt, optional gender, budget_aed, inclusive, structure, shoes, occasion and modest. Returns mode, constraints, feasible_count and up to three validated outfits with total_minor. Empty sets return unsatisfiable. The form uses local ranking.
 - The authenticated mock socket accepts style.sample and emits caption.delta and outfit.ready. The isolated Gemini fixture emits outfit.ready after Director validation. Neither flow creates a cart or approval.
+
+### Day 4 session turns
+
+- The mock socket accepts style.sample with turnId and payload.preset (dinner, office, modest). Only server-defined examples enter this path. Captions never trigger work.
+- POST /v1/sessions/{s}/turns accepts turnId, text and baseVersion (null before the first look). The local mock completes the bounded run inline and returns 202 with runId. Duplicate keys replay the original reply. Stale versions and reused turn IDs with a fresh key return 409.
+- GET /v1/sessions/{s} returns snapshot.version, currentLook and lastTurn with runId, turnId and result or code. Confirm runId before rendering. A refusal preserves the committed look. Session expiry, deletion and process restart discard local state.
+- Live submit_request translates structured section, occasion, shoes, budget_fils and inclusive into the server request. Authenticated profile constraints apply before selection. The synthetic test checks the fixture ground truth before spending. The browser receives the validated cards alongside outfitId and version in outfit.ready. The Live tool response contains names, explanation, total and unverified stock status, without personal profile fields or image URLs.
+- The isolated paid experiment permits only one selection. On invalid output, fail closed without an automatic paid repair. A second paid call would require a new approved budget. The mock uses the same ADK runner with a deterministic response. The standalone Day 3 form still ranks locally.
 
 See [Studio readiness](STUDIO_READINESS.md).
 

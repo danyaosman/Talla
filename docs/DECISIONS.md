@@ -27,3 +27,7 @@ Final implementation go-ahead is outstanding. Proposed operating defaults are an
 
 - Approved a **reduced demo subset** for Day 3A/3B UI and workflow integration using clearly labeled placeholders where retailer image or AI-editing permissions are unverified. No unverified product is marked authorized or sent to image-editing providers. The original 20-product rights-cleared gate remains documented for full authorized catalogue acceptance.
 - Approved targeted Gemini Live connectivity diagnostic (`live_diagnostic.py --connect`), browser Live smoke test (`CATALOG_LIVE=smoke`), and three ADK bundle-filtered reasoning retests (A, B, D). All succeeded under the USD 1.00 cap.
+
+## Day 4 implementation scope - 27 December 2026
+
+The founder authorized Day 4 development and local display of supplied catalog photos. Merchant and AI editing rights remain unverified. Use the existing two agents and two pages. The offline call uses scripted input and the ADK runner with a local deterministic model. Running the Gemini speech test requires separate spending approval. No permission to capture personal media, deploy or buy products is implied.
