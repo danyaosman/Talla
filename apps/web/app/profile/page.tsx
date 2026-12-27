@@ -1,4 +1,5 @@
 "use client";
+import { Privacy } from "../gate";
 
 import { useEffect, useState } from "react";
 import { request } from "../api";
@@ -99,8 +100,9 @@ export default function Profile() {
       <section>
         <h2>Privacy</h2>
         <p>
-          Live audio and video go to Google during a call. The Studio keeps confirmed photographs in session memory. Sending a photo to Gemini for a preview requires separate consent.
+          Only enabled call inputs go to Google Gemini Live. Capturing, choosing or reusing a photo starts a paid preview and sends that image to Gemini.
         </p>
+        <Privacy/>
       </section>
       <section>
         <h2>Style preferences</h2>
@@ -109,7 +111,7 @@ export default function Profile() {
           <label className="grid gap-1">
             <span>Catalog section</span>
             <select
-              className="rounded-lg border border-[#d6c8b6] bg-white px-3 py-2"
+              className="rounded-lg border border-line bg-surface px-3 py-2"
               value={profile.gender}
               onChange={e => setProfile({ ...profile, gender: e.target.value as "women" | "men" })}
             >
@@ -123,7 +125,7 @@ export default function Profile() {
               type="number"
               min={50}
               max={20000}
-              className="rounded-lg border border-[#d6c8b6] bg-white px-3 py-2"
+              className="rounded-lg border border-line bg-surface px-3 py-2"
               value={profile.budget_aed}
               onChange={e => setProfile({ ...profile, budget_aed: Number(e.target.value) })}
             />
@@ -141,7 +143,7 @@ export default function Profile() {
             <input
               type="text"
               placeholder="white, beige, navy"
-              className="rounded-lg border border-[#d6c8b6] bg-white px-3 py-2"
+              className="rounded-lg border border-line bg-surface px-3 py-2"
               value={colorsText}
               onChange={e => setColorsText(e.target.value)}
             />
@@ -151,7 +153,7 @@ export default function Profile() {
             <input
               type="text"
               placeholder="linen, cotton"
-              className="rounded-lg border border-[#d6c8b6] bg-white px-3 py-2"
+              className="rounded-lg border border-line bg-surface px-3 py-2"
               value={materialsText}
               onChange={e => setMaterialsText(e.target.value)}
             />
@@ -164,7 +166,7 @@ export default function Profile() {
               <input
                 type="text"
                 placeholder="M"
-                className="rounded-lg border border-[#d6c8b6] bg-white px-3 py-2"
+                className="rounded-lg border border-line bg-surface px-3 py-2"
                 value={topSize}
                 onChange={e => setTopSize(e.target.value)}
               />
@@ -174,7 +176,7 @@ export default function Profile() {
               <input
                 type="text"
                 placeholder="40"
-                className="rounded-lg border border-[#d6c8b6] bg-white px-3 py-2"
+                className="rounded-lg border border-line bg-surface px-3 py-2"
                 value={bottomSize}
                 onChange={e => setBottomSize(e.target.value)}
               />
@@ -184,7 +186,7 @@ export default function Profile() {
               <input
                 type="text"
                 placeholder="42"
-                className="rounded-lg border border-[#d6c8b6] bg-white px-3 py-2"
+                className="rounded-lg border border-line bg-surface px-3 py-2"
                 value={shoeSize}
                 onChange={e => setShoeSize(e.target.value)}
               />
@@ -194,7 +196,7 @@ export default function Profile() {
             <button type="submit" disabled={saving}>
               {saving ? "Saving…" : "Save preferences"}
             </button>
-            <span role="status" className="text-sm text-[#6b564e]">
+            <span role="status" className="text-sm text-muted">
               {status}
             </span>
           </div>

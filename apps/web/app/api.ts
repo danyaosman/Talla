@@ -1,13 +1,13 @@
 "use client";
 import { initializeApp, getApps } from "firebase/app";
-import { connectAuthEmulator, initializeAuth, inMemoryPersistence, getAuth } from "firebase/auth";
+import { connectAuthEmulator, initializeAuth, indexedDBLocalPersistence, getAuth } from "firebase/auth";
 
 export const api = "http://127.0.0.1:8015/v1";
 export function localAuth() {
   if (location.hostname !== "127.0.0.1") throw Error("Use loopback");
   if (getApps().length) return getAuth();
   const app = initializeApp({projectId: "demo-talla", apiKey: "demo-only"});
-  const auth = initializeAuth(app, {persistence: inMemoryPersistence});
+  const auth = initializeAuth(app, {persistence: indexedDBLocalPersistence});
   connectAuthEmulator(auth, "http://127.0.0.1:9099",{disableWarnings:true});
   return auth;
 }
