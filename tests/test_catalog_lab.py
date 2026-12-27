@@ -26,7 +26,8 @@ def test_ordered_gallery_and_first_only_reference(tmp_path, monkeypatch):
     entry["image_urls"] = urls
     source.write_text(json.dumps(raw))
     items, _, _ = cat.read(folder)
-    assert _public_item(items[ref])["image_urls"] == []
+    assert _public_item(items[ref])["image_urls"] == urls
+    assert _public_item(items[ref])["vto"] == "blocked"
     entry["image_permission"] = "verified"
     source.write_text(json.dumps(raw))
     catalog = folder / "talla_catalog.json"

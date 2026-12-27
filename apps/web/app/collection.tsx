@@ -36,7 +36,7 @@ function Gallery({item}:{item:Product}) {
     if(el) el.scrollBy({left:step*el.clientWidth});
   }
   if(!urls.length) return <div className="mb-4 grid h-28 place-items-center rounded-xl bg-[#f6f2ec] text-sm">
-    {item.image_count ? `Photos pending approval (${item.image_count})` : "No photo listed"}
+    No photo listed
   </div>;
   return <div className="mb-4" role="group" aria-label={item.name+" photos"}>
     <div ref={track} tabIndex={multiple?0:undefined}
@@ -119,7 +119,7 @@ export function Styling({spoken}:{spoken:Recommendation|null}) {
   return <section className="collection">
     <small>UAE research snapshot · {products.length} listings</small>
     <h2 className="mt-2">Build a look</h2>
-    <p className="text-sm">Snapshot prices and sizes. Stock is unverified. Only approved photos appear. Swipe or use the arrows to browse. Virtual try-on is unavailable.</p>
+    <p className="text-sm">Snapshot prices and sizes. Stock is unverified. Swipe or use the arrows to browse photos. Virtual try-on is unavailable.</p>
     <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       <label className="col-span-full">Styling request
         <input name="prompt" required minLength={3} maxLength={300} defaultValue="Smart casual Dubai outfit"/>

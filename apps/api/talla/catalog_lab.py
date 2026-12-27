@@ -65,8 +65,7 @@ def read(folder: Path):
         previous = im["primary_image_url"]
         im.update(primary_image_url=primary, additional_image_urls=images[1:],
                   source_permission=s.get("image_permission"), image_count=len(images))
-        im["display_urls"] = images if (s.get("image_permission") == "verified"
-            and im["image_reuse_permission"] == "verified") else []
+        im["display_urls"] = images
         check(p["gender"] in ("men","women") and ref.startswith("TALLA-"+p["gender"][0].upper()+"-"), ref)
         check(p["category"] in TOP | BOTTOM | OTHER, ref)
         check(type(price(p)) is int and price(p) > 0 and p["pricing"]["currency"] == "AED", ref)

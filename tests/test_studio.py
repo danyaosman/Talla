@@ -47,6 +47,7 @@ def test_catalog_reports_research_snapshot_and_zero_authorized():
     assert data["subset"] == "uae_research_snapshot"
     assert data["authorized_count"] == 0
     assert len(data["items"]) == 30
+    assert all(len(i["image_urls"]) == i["image_count"] for i in data["items"])
     assert all(i["authorizationStatus"] == "research_only" and i["vto"] == "blocked" for i in data["items"])
 
 
