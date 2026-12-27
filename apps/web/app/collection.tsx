@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import TryOn from "./try-on";
 import Image from "next/image";
 import { request } from "./api";
 
@@ -12,6 +13,7 @@ type Product = {
 };
 
 export type Recommendation = {
+  sessionId:string; outfitId:string; version:number; rank?:number;
   mode:string; status:string; reason?:string; feasible_count:number;
   constraints:{gender:string; budget:number; inclusive:boolean; occasion:string};
   outfits:{rank:number; total_minor:number; reason:string; items:Product[]}[];
@@ -103,16 +105,44 @@ function Cards({items}:{items:Product[]}) {
   </div>;
 }
 
-export function OutfitPanel({result}:{result:Recommendation|null}) {
-  const [lookIndex,setLook]=useState(0);
+export function OutfitPanel({result,onChange,intent,video}:{result:Recommendation|null;
+  onChange:(r:Recommendation)=>void;intent:{action:string}|null;video:HTMLVideoElement|null}) {
+  const lookIndex=(result?.rank||1)-1;
+  const [open,setOpen]=useState(false);
+  const [changing,setChanging]=useState(false);
+  const [message,setMessage]=useState("");
+  async function change(rank:number,replaceId?:string){
+    if(!result || changing)return;
+    setMessage("");setChanging(true);
+    try{
+      const next=await request("/sessions/"+result.sessionId+"/looks","POST",{
+        outfitId:result.outfitId,version:result.version,rank,replaceId
+      });
+      onChange(next);
+    }catch(e){setMessage(e instanceof Error?e.message:"No replacement available.");}
+    finally{setChanging(false);}
+  }
   const [index,setIndex]=useState(0);
   const look=result?.outfits[lookIndex];
   const item=look?.items[index];
+  useEffect(()=>{
+    if(!intent || !look)return;
+    if(intent.action==="preview"){
+      setOpen(true);
+      return;
+    }
+    const role=look.items.findIndex(i=>i.category===intent.action ||
+        (intent.action==="top" && i.category==="shirt") ||
+        (intent.action==="bottom" && ["trousers","jeans","skirt"].includes(i.category)));
+    if(role<0){setMessage("That piece is not in this look.");return;}
+    setIndex(role);
+    setMessage("Confirm the swap using Replace this item. Other garments stay locked.");
+  },[intent,look]);
   return <section aria-label="Recommended outfit" className="outfit-panel">
     <div className="flex flex-wrap items-center justify-between gap-2">
       <h2>Recommended outfit</h2>
       {result && result.outfits.length>1 && <select aria-label="Choose look" className="rounded-full border px-3 py-1 text-sm"
-        value={lookIndex} onChange={event=>{setLook(Number(event.target.value));setIndex(0);}}>
+        disabled={changing} value={lookIndex} onChange={event=>void change(Number(event.target.value)+1)}>
         {result.outfits.map((o,i)=><option key={o.rank} value={i}>Look {o.rank}</option>)}
       </select>}
     </div>
@@ -127,7 +157,7 @@ export function OutfitPanel({result}:{result:Recommendation|null}) {
           <h4 className="my-2 font-serif text-xl leading-tight">{item.name}</h4>
           <div>{money(item.price_minor)}</div>
           <div className="my-2 text-sm">{item.primary_color} &middot; {item.material || "Material unknown"}</div>
-          <a className="text-sm underline" href={item.url} target="_blank" rel="noreferrer">{item.retailer} &nearr;</a>
+          <a className="text-sm underline" href={item.url} target="_blank" rel="noreferrer">{item.retailer} &#8599;</a>
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <button type="button" className="quiet item-step" aria-label="Previous item"
               onClick={()=>setIndex((index+look.items.length-1)%look.items.length)}>&larr;</button>
@@ -143,13 +173,20 @@ export function OutfitPanel({result}:{result:Recommendation|null}) {
       {result?.reason || "Ask the stylist or build a look below to see your outfit here."}
     </div>}
     <div className="mt-5 border-t border-[#e3d9cb] pt-4">
-      <button className="w-full" disabled aria-describedby="preview-note">Generate virtual try-on</button>
-      <div id="preview-note" className="mt-2 text-center text-xs">Requires an approved photo and garments cleared for editing.</div>
+      {message && <p role="status">{message}</p>}
+      {result && item && look ? <>
+        <div className="flex flex-wrap gap-2">
+          {!open && <button disabled={changing} onClick={()=>setOpen(true)}>Try it on</button>}
+          <button className="quiet" disabled={changing} onClick={()=>void change(look.rank,item.product_id)}>
+            {changing?"Checking alternatives...":"Replace this item"}</button>
+        </div>
+        {open && <TryOn result={result} rank={look.rank} video={video} close={()=>setOpen(false)}/>}
+      </> : <p className="text-sm">Choose a look to try it on.</p>}
     </div>
   </section>;
 }
 
-export function Styling({onResult}:{onResult:(value:Recommendation|null)=>void}) {
+export function Styling({onResult,prepare}:{onResult:(value:Recommendation|null)=>void;prepare:(text:string)=>boolean}) {
   const [products,setProducts]=useState<Product[]>([]);
   const [loadError,setLoadError]=useState(false);
   const [filter,setFilter]=useState("");
@@ -166,9 +203,10 @@ export function Styling({onResult}:{onResult:(value:Recommendation|null)=>void})
   async function submit(event:React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const fields = Object.fromEntries(new FormData(event.currentTarget));
+    if(prepare(String(fields.prompt)))return;
     setBusy(true);
     setError("");
-    onResult(null);
+    // Keep the validated look visible until a replacement is available.
     try {
       onResult(await request("/outfits/recommend","POST",{
         prompt:fields.prompt,structure:fields.structure,gender:fields.gender||null,
@@ -183,7 +221,7 @@ export function Styling({onResult}:{onResult:(value:Recommendation|null)=>void})
   return <section className="collection">
     <small>UAE research snapshot · {products.length} listings</small>
     <h2 className="mt-2">Build a look</h2>
-    <p className="text-sm">Snapshot prices and sizes. Stock is unverified. Swipe or use the arrows to browse photos. Virtual try-on is unavailable.</p>
+    <p className="text-sm">Snapshot prices and sizes. Stock is unverified. Swipe or use the arrows to browse photos. Select a look to open the try-on panel.</p>
     <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       <label className="col-span-full">Styling request
         <input name="prompt" required minLength={3} maxLength={300} defaultValue="Smart casual Dubai outfit"/>

@@ -45,7 +45,25 @@ export default function Studio() {
   const [preset,setPreset]=useState("dinner");
   const [callId,setCallId]=useState("");
   const [selection,select]=useState<{result:Recommendation|null;revision:number}>({result:null,revision:0});
+  const [intent,setIntent]=useState<{action:string}|null>(null);
+  const pendingPreview=useRef(false);
+  function prepare(text:string){
+    const swap=/change|swap|replace|other/i.test(text);
+    const preview=/try.{0,40}on|look on me|see myself|preview/i.test(text);
+    if(!preview && !swap)return false;
+    if(!selection.result?.outfits.length){
+      pendingPreview.current=true;
+      return false;
+    }
+    const role=swap && text.match(/(?:change|swap|replace|other) (?:the |my )?(top|shirt|blazer|shoes|trousers|skirt)/i)?.[1]?.toLowerCase();
+    const action=role==="blazer"?"outerwear":role==="shirt"?"top":role||"preview";
+    setIntent({action});
+    document.querySelector(".outfit-panel")?.scrollIntoView({block:"nearest"});
+    return true;
+  }
   function setSpoken(result:Recommendation|null) {
+    setIntent(result && pendingPreview.current?{action:"preview"}:null);
+    if(result)pendingPreview.current=false;
     select(previous=>({result,revision:previous.revision+1}));
   }
   const transcript=useRef<HTMLDivElement>(null);
@@ -73,7 +91,7 @@ export default function Studio() {
     setCaptions([]);
     setStats("");
     setInterrupted(false);
-    let ended=false, sid="", audio:AudioContext | undefined;
+    let ended=false, sid="", liveGrant="", audio:AudioContext | undefined;
     let ws:WebSocket | undefined, source:AudioBufferSourceNode | undefined;
     let flags:Media={mic:false,camera:false};
     let play=false, next=0;
@@ -98,7 +116,7 @@ export default function Studio() {
       stopRecording();
       if(manual) devices.release();
       void audio?.close();
-      if(sid) void request("/sessions/"+sid,"DELETE").catch(()=>{});
+      if(liveGrant) void request("/consents/"+liveGrant,"DELETE").catch(()=>{});
       setCallId("");
       setProgress("");
       setConsent(false);
@@ -137,12 +155,13 @@ export default function Studio() {
         });
         if(ended){stopRecording();return;}
       }
-      const session=await request("/sessions","POST",{locale:"en",timezone:"Asia/Dubai",mode:"mixed"});
+      const session=selection.result?.sessionId?selection.result:await request("/sessions","POST",{locale:"en",timezone:"Asia/Dubai",mode:"mixed"});
       sid=session.sessionId;
       if(ended) { await request("/sessions/"+sid,"DELETE"); return; }
       const permission=await request("/consents","POST",{scope:"live",provider,sessionId:sid,policyVersion:manual?"manual-1":"local-1",
         ...(manual?{microphone:devices.enabled.mic,camera:devices.enabled.camera}:{})});
       if(ended) return;
+      liveGrant=permission.consentId;
       const {ticket}=await request("/sessions/"+sid+"/tickets","POST");
       if(ended) return;
       ws=new WebSocket(api.replace("http:","ws:")+"/sessions/"+sid+"/live");
@@ -171,8 +190,14 @@ export default function Studio() {
         if(type==="agent.started") setProgress("Style Director is preparing your look...");
         if(type==="tool.completed" && payload.name==="search_catalog")
           setProgress(payload.count+" options shortlisted");
+        if(type==="preview.requested"){
+          if(payload.status==="select_outfit_first"){
+            pendingPreview.current=true;
+            setProgress("Request a look first, then confirm the reference in Studio.");
+          }else setIntent({action:payload.action});
+        }
         if(type==="outfit.ready"){
-          setSpoken(payload);
+          setSpoken({...payload,sessionId:sid});
           setProgress("Look "+payload.version+" validated.");
         }
         if(type==="turn.failed") setProgress("No new look was created. Check your request.");
@@ -304,6 +329,7 @@ export default function Studio() {
         {live && !real && <form onSubmit={async event=>{
           event.preventDefault();
           const text=String(new FormData(event.currentTarget).get("text"));
+          if(prepare(text))return;
           const path="/sessions/"+callId;
           setProgress("Checking your request...");
           try {
@@ -312,7 +338,7 @@ export default function Studio() {
             const {runId}=await request(path+"/turns","POST",{turnId,text,baseVersion:state.snapshot.version||null});
             const {lastTurn}= (await request(path)).snapshot;
             if(lastTurn?.runId!==runId || !lastTurn.result) throw new Error();
-            if(lastTurn.result.status!=="clarification") setSpoken(lastTurn.result);
+            if(lastTurn.result.status!=="clarification") setSpoken({...lastTurn.result,sessionId:callId});
             setProgress(lastTurn.result.reason || "Validated look ready.");
           } catch { setProgress("No new look was created. Check your request."); }
         }}>
@@ -326,12 +352,12 @@ export default function Studio() {
         {live && interrupted && <p>Interruption received</p>}
         {stats && <output>{stats}</output>}
       </section>
-      <OutfitPanel key={selection.revision} result={selection.result}/>
+      <OutfitPanel key={selection.revision} result={selection.result} intent={intent} video={devices.video.current} onChange={setSpoken}/>
     </div>
       <section className="transcript"><h2>{real?"Gemini captions":"Sample captions"}</h2>
         <div role="log" ref={transcript}>{captions.length===0 && <p>{manual?"Your conversation will appear here during the call.":"Enable an audio or camera sample during the call to test the connection."}</p>}
         {captions.map((text,i)=><p key={i}>{text}</p>)}</div>
       </section>
-    <Styling onResult={setSpoken}/>
+    <Styling onResult={setSpoken} prepare={prepare}/>
   </main>;
 }

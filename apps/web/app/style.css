@@ -48,3 +48,11 @@ canvas[hidden] {display:none;}
 .transcript [role=log] {max-height:10rem;overflow:auto;overscroll-behavior:contain}
 .transcript p {margin:.5rem 0;max-width:none;overflow-wrap:anywhere}
 @media(max-width:480px){.outfit-panel article {grid-template-columns:1fr}.outfit-panel .product-gallery {max-width:13rem;margin:auto}}
+
+.tryon {margin-top:1rem;border-radius:1rem;padding:1rem;background:#f6eee3;font-size:.9rem}
+.tryon :is(img,video){max-height:30rem;width:100%;object-fit:contain;border-radius:.75rem;margin:.75rem 0;background:#fffaf2}
+.tryon label{display:block;margin:1rem 0}
+.tryon input[type=file]{margin:.5rem 0}
+.tryon input::file-selector-button{color:#70283c;border:1px solid;padding:.4rem;margin-right:.5rem;border-radius:.6rem;cursor:pointer}
+.tryon button{margin:.4rem .4rem .4rem 0}
+.studio-pair{align-items:start}

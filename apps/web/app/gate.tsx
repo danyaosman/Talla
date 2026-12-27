@@ -23,6 +23,7 @@ export function Gate({children}: {children: React.ReactNode}) {
   async function leave() {
     window.dispatchEvent(new Event("studio:leave"));
     setUid("");
+    await request("/sessions","DELETE").catch(()=>{});
     await signOut(localAuth());
   }
   return <div className="mx-auto max-w-6xl px-6 pb-12">

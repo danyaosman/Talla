@@ -24,7 +24,7 @@ test("synthetic studio call, captions, interruption and end", async ({page})=>{
   await expect(outfit.locator("h4")).not.toHaveText(first);
   await outfit.getByRole("button",{name:"Previous item"}).click();
   await expect(outfit.locator("h4")).toHaveText(first);
-  await expect(outfit.getByText("Generate virtual try-on")).toBeDisabled();
+  await expect(outfit.getByRole("button",{name:"Try it on"})).toBeEnabled();
   const panel=await outfit.boundingBox(), captions=await page.getByRole("log").boundingBox();
   expect(captions!.y).toBeGreaterThan(panel!.y+panel!.height);
   await page.getByLabel("Message the mock stylist").fill("Men dinner with shoes under AED 457");
