@@ -10,15 +10,15 @@ def make_client(uid: str = "user-a") -> TestClient:
     return TestClient(app)
 
 
-def test_catalog_reports_placeholder_subset_and_zero_authorized():
+def test_catalog_reports_research_snapshot_and_zero_authorized():
     client = make_client()
     res = client.get("/v1/catalog")
     assert res.status_code == 200
     data = res.json()
-    assert data["subset"] == "reduced_demo_placeholder"
+    assert data["subset"] == "uae_research_snapshot"
     assert data["authorized_count"] == 0
-    assert len(data["items"]) >= 6
-    assert all(i["authorizationStatus"] == "placeholder_only" and i["vto"] == "blocked" for i in data["items"])
+    assert len(data["items"]) == 30
+    assert all(i["authorizationStatus"] == "research_only" and i["vto"] == "blocked" for i in data["items"])
 
 
 def test_profile_isolated_per_user_and_applied_to_recommendations():
@@ -48,7 +48,7 @@ def test_profile_isolated_per_user_and_applied_to_recommendations():
 
     # Alice's profile filters her recommendations
     current["uid"] = "alice"
-    rec = client.post("/v1/outfits/recommend", json={"prompt": "Smart casual dinner", "shoes": False})
+    rec = client.post("/v1/outfits/recommend", json={"prompt": "Smart casual dinner", "shoes": False, "structure":"separates"})
     assert rec.status_code == 200
     body = rec.json()
     assert body["status"] == "ok" and body["mode"] == "mock" and body["vto"] == "blocked"

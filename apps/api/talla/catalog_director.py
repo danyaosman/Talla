@@ -165,7 +165,7 @@ async def evaluate(
 
 
 async def run(only: str):
-    items, manifest, examples = read(Path.home()/"Downloads")
+    items, manifest, examples = read(lab.ROOT/"data"/"catalog")
     save("manifest.json",manifest)
     save("references.json",examples)
     with lab.client() as api:

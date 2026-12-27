@@ -118,6 +118,7 @@ class Request(BaseModel):
     occasion: str = ""
     colors: list[str] = []
     fits: list[str] = []
+    styles: list[str] = []
     preferred_materials: list[str] = []
     prefer_layer: bool = False
 
@@ -209,7 +210,8 @@ def relevance(found, ids, q):
         item = found[ref]
         attrs = item["attributes"]
         score += 3 * int(q.occasion in attrs.get("occasion_tags", []))
-        score += 2 * int(attrs.get("primary_color") in q.colors)
+        score += 2 * int(any(color.casefold() in attrs["primary_color"].casefold() for color in q.colors if color))
+        score += 2 * int(any(style.casefold() in attrs.get("style_tags", []) for style in q.styles))
         score += 2 * int(attrs.get("fit") in q.fits)
         score += 2 * int(any(x.casefold() in (attrs.get("material") or "").casefold()
                              for x in q.preferred_materials))
@@ -284,7 +286,7 @@ def resolve_references(ids, manifest, approved):
 
 
 if __name__=="__main__":
-    items, manifest, examples=read(Path.home()/"Downloads")
+    items, manifest, examples=read(lab.ROOT/"data"/"catalog")
     save("manifest.json",manifest)
     save("references.json",examples)
     report = {}
