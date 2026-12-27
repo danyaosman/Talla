@@ -42,8 +42,10 @@ export default function Profile() {
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
+    let current = true;
     void request("/profile")
       .then(data => {
+        if (!current) return;
         const p: ProfileData = data.profile;
         setProfile(p);
         setStyles(p.styles.join(", "));
@@ -55,7 +57,8 @@ export default function Profile() {
         setShoeSize(p.sizes.shoes || "");
         setStatus("Ready");
       })
-      .catch(() => setStatus("Sign in again to load profile."));
+      .catch(() => { if (current) setStatus("Sign in again to load profile."); });
+    return () => { current = false; };
   }, []);
 
   async function save(e: React.FormEvent) {
