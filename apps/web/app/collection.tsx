@@ -105,8 +105,8 @@ function Cards({items}:{items:Product[]}) {
   </div>;
 }
 
-export function OutfitPanel({result,onChange,intent,video}:{result:Recommendation|null;
-  onChange:(r:Recommendation)=>void;intent:{action:string}|null;video:HTMLVideoElement|null}) {
+export function OutfitPanel({result,onChange,intent,video,slot}:{result:Recommendation|null;
+  onChange:(r:Recommendation)=>void;intent:{action:string}|null;video:HTMLVideoElement|null;slot:HTMLDivElement|null}) {
   const lookIndex=(result?.rank||1)-1;
   const [open,setOpen]=useState(false);
   const [changing,setChanging]=useState(false);
@@ -180,7 +180,7 @@ export function OutfitPanel({result,onChange,intent,video}:{result:Recommendatio
           <button className="quiet" disabled={changing} onClick={()=>void change(look.rank,item.product_id)}>
             {changing?"Checking alternatives...":"Replace this item"}</button>
         </div>
-        {open && <TryOn result={result} rank={look.rank} video={video} close={()=>setOpen(false)}/>}
+        {open && <TryOn slot={slot} result={result} rank={look.rank} video={video} close={()=>setOpen(false)}/>}
       </> : <p className="text-sm">Choose a look to try it on.</p>}
     </div>
   </section>;

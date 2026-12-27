@@ -20,6 +20,7 @@ export default function Studio() {
 
 
   const [selection,select]=useState<{result:Recommendation|null;revision:number}>({result:null,revision:0});
+  const [referenceSlot,setReferenceSlot]=useState<HTMLDivElement|null>(null);
   const [intent,setIntent]=useState<{action:string}|null>(null);
   const pendingPreview=useRef(false);
   function prepare(text:string){
@@ -233,6 +234,7 @@ export default function Studio() {
             className="absolute h-full w-full object-contain" hidden={!media.camera}/>
           {!media.camera && <div className="text-center"><h2>{live?"Camera paused":"Your private fitting room"}</h2></div>}
         </div>
+        <div ref={setReferenceSlot}/>
         <div role="status">{status}</div>
         {!busy ? <>
           <label className="my-5 flex items-start gap-3"><input className="mt-1.5" type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/>
@@ -247,7 +249,7 @@ export default function Studio() {
         {progress && <p role="status">{progress}</p>}
         {live && interrupted && <p>Interrupted</p>}
       </section>
-      <OutfitPanel key={selection.revision} result={selection.result} intent={intent} video={devices.video.current} onChange={setSpoken}/>
+      <OutfitPanel key={selection.revision} result={selection.result} intent={intent} slot={referenceSlot} video={devices.video.current} onChange={setSpoken}/>
     </div>
       <section className="transcript"><h2>Conversation</h2>
         <div role="log" ref={transcript}>{!captions.length && <p>Your conversation will appear here.</p>}
