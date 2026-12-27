@@ -36,9 +36,12 @@ export default function Studio() {
   const [captions,setCaptions] = useState<string[]>([]);
   const [stats,setStats] = useState("");
   const [interrupted,setInterrupted] = useState(false);
+  const [progress,setProgress]=useState("");
+  const [preset,setPreset]=useState("dinner");
+  const [callId,setCallId]=useState("");
   const [spoken,setSpoken]=useState<Recommendation|null>(null);
   const stop = useRef<() => void>(()=>{});
-  const controls = useRef<(value:Media | "interrupt" | "sample") => void>(()=>{});
+  const controls = useRef<(value:Media | "interrupt" | {preset:string}) => void>(()=>{});
 
   useEffect(()=>{
     const leave = () => stop.current();
@@ -80,6 +83,8 @@ export default function Studio() {
       ws?.close();
       void audio?.close();
       if(sid) void request("/sessions/"+sid,"DELETE").catch(()=>{});
+      setCallId("");
+      setProgress("");
       setConsent(false);
       setStatus(message);
       setMedia({mic:false,camera:false});
@@ -88,7 +93,10 @@ export default function Studio() {
     }
     stop.current=()=>finish();
     controls.current=value=>{
-      if(value==="sample") return send("style.sample");
+      if(typeof value==="object" && "preset" in value){
+        ws?.send(JSON.stringify({type:"style.sample",turnId:crypto.randomUUID(),payload:value}));
+        return;
+      }
       if(value==="interrupt"){
         play=false;
         interrupt();
@@ -133,9 +141,18 @@ export default function Studio() {
           return;
         }
         const {type,payload}=JSON.parse(event.data);
-        if(type==="outfit.ready") setSpoken(payload);
+        if(type==="agent.started") setProgress("Style Director is preparing your look...");
+        if(type==="tool.completed" && payload.name==="search_catalog")
+          setProgress(payload.count+" options shortlisted");
+        if(type==="outfit.ready"){
+          setSpoken(payload);
+          setProgress("Look "+payload.version+" validated. See your product cards below.");
+        }
+        if(type==="turn.failed") setProgress("No new look was created. Check your request.");
+        if(type==="turn.completed" && payload.clarification) setProgress(payload.clarification);
         if(type==="session.started"){
           setStatus("Connected");
+          setCallId(sid);
           const decode=(s:string)=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
           const clips:Uint8Array[]=real?payload.speech.map(decode):[];
           const picture=real?decode(payload.jpeg):null;
@@ -208,13 +225,42 @@ export default function Studio() {
           <button disabled={!live} className="quiet" aria-pressed={media.mic} onClick={()=>controls.current({...media,mic:!media.mic})}>Audio sample</button>
           <button disabled={!live} className="quiet" aria-pressed={media.camera} onClick={()=>controls.current({...media,camera:!media.camera})}>Camera sample</button>
           <button disabled={!live} className="quiet" onClick={()=>controls.current("interrupt")}>Interrupt</button>
-          {!real && <button disabled={!live} className="quiet" onClick={()=>controls.current("sample")}>Mock styling request</button>}
+          {!real && <>
+            <select aria-label="Sample occasion" value={preset} onChange={e=>setPreset(e.target.value)}>
+              <option value="dinner">Men's dinner under AED 500</option>
+              <option value="office">Office separates</option>
+              <option value="modest">Modest family gathering</option>
+            </select>
+            <button disabled={!live} className="quiet" onClick={()=>controls.current({preset})}>Mock styling request</button>
+          </>}
           <button onClick={()=>stop.current()}>End call</button>
         </div>}
       </section>
       <section><h2>{real?"Gemini captions":"Sample captions"}</h2>
         <div role="log">{captions.length===0 && <p>Enable an audio or camera sample during the call to test the connection.</p>}
         {captions.map((text,i)=><p key={i}>{text}</p>)}</div>
+        {live && !real && <form onSubmit={async event=>{
+          event.preventDefault();
+          const text=String(new FormData(event.currentTarget).get("text"));
+          const path="/sessions/"+callId;
+          setProgress("Checking your request...");
+          try {
+            const state=await request(path);
+            const turnId=crypto.randomUUID();
+            const {runId}=await request(path+"/turns","POST",{turnId,text,baseVersion:state.snapshot.version||null});
+            const {lastTurn}= (await request(path)).snapshot;
+            if(lastTurn?.runId!==runId || !lastTurn.result) throw new Error();
+            if(lastTurn.result.status!=="clarification") setSpoken(lastTurn.result);
+            setProgress(lastTurn.result.reason || "Validated look ready below.");
+          } catch { setProgress("No new look was created. Check your request."); }
+        }}>
+          <label>Message the mock stylist
+            <input className="my-2 block w-full rounded-lg border p-2" name="text" required minLength={3} maxLength={300}
+              placeholder="Men's dinner with shoes under AED 500"/>
+          </label>
+          <button>Send request</button>
+        </form>}
+        {live && progress && <p role="status">{progress}</p>}
         {live && interrupted && <p>Interruption received</p>}
         {stats && <output>{stats}</output>}
       </section>

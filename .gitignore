@@ -19,3 +19,4 @@ apps/web/AGENTS.md
 *.pem
 *.key
 .next-lab/
+.next-test/

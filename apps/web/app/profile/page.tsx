@@ -39,6 +39,7 @@ export default function Profile() {
   const [bottomSize, setBottomSize] = useState("");
   const [shoeSize, setShoeSize] = useState("");
   const [status, setStatus] = useState("Loading profile…");
+  const [loaded,setLoaded]=useState(false);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -55,6 +56,7 @@ export default function Profile() {
         setTopSize(p.sizes.shirt || p.sizes.top || "");
         setBottomSize(p.sizes.trousers || p.sizes.skirt || p.sizes.bottom || "");
         setShoeSize(p.sizes.shoes || "");
+        setLoaded(true);
         setStatus("Ready");
       })
       .catch(() => { if (current) setStatus("Sign in again to load profile."); });
@@ -103,7 +105,8 @@ export default function Profile() {
       </section>
       <section>
         <h2>Style preferences</h2>
-        <form className="mt-4 grid max-w-xl gap-4" onSubmit={save}>
+        <form onSubmit={save}>
+          <fieldset disabled={!loaded || saving} className="mt-4 grid max-w-xl gap-4">
           <label className="grid gap-1">
             <span>Catalog section</span>
             <select
@@ -196,6 +199,7 @@ export default function Profile() {
               {status}
             </span>
           </div>
+          </fieldset>
         </form>
       </section>
     </main>

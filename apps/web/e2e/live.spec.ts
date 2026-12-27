@@ -17,6 +17,11 @@ test("synthetic studio call, captions, interruption and end", async ({page})=>{
   await click("Mock styling request");
   await expect(page.getByRole("log")).toContainText("under AED 500");
   await expect(page.getByRole("heading",{name:/Look 1/})).toContainText("457.00");
+  await expect(page.getByText(/Look 1 validated/)).toBeVisible();
+  await page.getByLabel("Message the mock stylist").fill("Men dinner with shoes under AED 457");
+  await click("Send request");
+  await expect(page.getByText(/No complete outfit/).first()).toBeVisible();
+  await expect(page.getByRole("heading",{name:/Look 1/})).toHaveCount(0);
   await click("Interrupt");
   await expect(page.getByText("Interruption received")).toBeVisible();
   await expect(page.getByRole("log")).toContainText("Camera sample received");

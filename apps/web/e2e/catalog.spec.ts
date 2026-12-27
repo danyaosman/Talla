@@ -34,9 +34,10 @@ test("research snapshot, saved sizes and strict budget",async ({page})=>{
   await page.getByLabel("Search catalog").fill("TALLA-W-009");
   await expect(page.locator("details article")).toContainText("Black Linen Abaya");
   await page.getByRole("link",{name:"My Style & Profile"}).click();
-  await expect(page.getByText("Ready",{exact:true})).toBeVisible();
+  await expect(page.getByLabel("Catalog section")).toBeEnabled();
   await page.getByLabel("Catalog section").selectOption("men");
   await page.getByLabel("Default budget").fill("457");
+  await expect(page.getByLabel("Catalog section")).toHaveValue("men");
   await page.getByRole("button",{name:"Save preferences"}).click();
   await expect(page.getByText("Profile saved for this session.")).toBeVisible();
   await page.getByRole("link",{name:"Studio"}).click();
