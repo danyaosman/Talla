@@ -32,3 +32,10 @@ Commit a revision, prior pointer and stale approval invalidation together agains
 Use one versioned reviewed JSON snapshot with exactly 20 distinct products at launch. Keep cardinality out of the schema. Product fields include internal and merchant IDs, merchant, brand, name, description, category, subcategory, tags, coverage, fit, source URL, verification timestamp, authorized image references and rights records for display and editing. Variants have stable IDs, productId, size, color, currency, priceMinor, stock status and verifiedAt. Count variants separately. Reject duplicates, missing rights, invalid money and stale or incomplete hard attributes. Label dated availability. Expose search and variant lookup through a Python interface for future feeds.
 
 Private objects live under users/{uid}/{purpose}/{assetId}. No image bytes in Firestore. Purge objects, children and derived previews on deletion, including references in summaries. Retain only sanitized metrics. Verify recursive cleanup and expire deletion receipts.
+
+
+## Local preview state
+
+One PreviewState per authenticated Session holds consent grants, the normalized private reference, current rank, job identifiers, in-memory idempotency map and private outputs. The parent session supplies UID and expiry. Job records bind request and parent IDs, provider, model, prompt version, photo, look version, rank, ordered garment metadata, variant IDs, asset hashes, states, UTC timestamps, elapsed milliseconds, dimensions, usage, estimated USD cost and sanitized errors when available. No signed URLs, original EXIF, face templates or transcripts are stored in these records.
+
+Lifecycle runs pending, validating, preparing, generating, finalizing and completed. Failed, cancelled and unknown are terminal outcomes. Discard removes the result even if the provider finishes late. Session and user reservations are synchronous within a single event loop. Real dispatch also needs an exclusive local paid slot. This emulator implementation does not offer process-crash recovery.

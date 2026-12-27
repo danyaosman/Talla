@@ -35,3 +35,8 @@ The founder authorized Day 4 development and local display of supplied catalog p
 ## Manual Chrome test - 27 December 2026
 
 The founder confirmed adult eligibility, region, paid project, review of Google processing and consent for their own voice and camera frames. One manually initiated 50-second Gemini Live session and at most one Director selection are approved. No retries, recording, other participants, deployment or image generation. This exception is isolated from the synthetic and mock modes. Review [Google terms](https://ai.google.dev/gemini-api/terms) and [abuse monitoring](https://ai.google.dev/gemini-api/docs/usage-policies) before any new approval.
+
+
+## Personalized preview checkpoint
+
+Use the existing single-process session for a private mock rehearsal. The mock echoes the reference without claiming image generation. No additional agent, page, payment or storage service. Keep paid image generation closed pending explicit approval, real access, suitable references, merchant rights and manual review. A changed look or replacement photo can consume the remaining session slot only on explicit confirmation. At most two attempts total, including at most one child of a completed original. See [review](TRY_ON.md).

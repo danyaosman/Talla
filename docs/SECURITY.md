@@ -10,3 +10,8 @@ The proposed pilot is restricted to invited adults pending eligibility and terms
 - Sandbox only. Derive all lines from the validated revision and reject client substitutions. Any price or variant change requires a new quote and approval. Show final merchant, variant, size, quantities, fees, total and mode. Bind approval to owner and canonical quote digest for five minutes. Invalidate on edits, cancellation, expiry, price or stock changes. Reverify before atomic single use. Reject verbal or model-generated authorization. Sandbox receipts must always identify simulation.
 - Post-championship billing uses hosted test checkout, verified webhook signatures over raw bytes, event deduplication and separate subscription records. Never store card details.
 - Label every preview “AI visualization. Actual fit, sizing and appearance may differ.” Preserve identity, skin tone and proportions. Reject body-shaming guidance and avoid demographic inference.
+
+
+## Local preview boundary
+
+The try-on slice accepts a single JPEG, PNG or static WebP. The configurable upload limit is capped at 8 MiB, 8192 pixels per side and 16 megapixels. Decode, correct orientation and strip metadata before normalization to JPEG with a maximum 2048-pixel long edge. Separate photo consent precedes server ingestion. Live consent grants no still image or editing permission. The local reference lasts only for the remaining 15-minute session. No permanent profile photo. Use reviewed, locally hashed garment PNGs only. Do not run the guest emulator with personal production data.

@@ -98,3 +98,16 @@ Only image_urls[0] from the source may supply a garment reference. The offline r
 ### Manual Chrome test
 
 Port 3013 uses loopback API 8013. GET /me exposes manual and spent. The manual /consents request uses policyVersion manual-1, provider gemini, scope live and explicit microphone and camera booleans. Browser permission is separate. Only enabled devices may stream after Start. Session-scoped media.set may pause and resume within the grant. Server limits are 2500 PCM packets, 50 JPEG frames (640 px longest edge), one session with a 50-second timeout and one Director selection. Credentials stay on the backend. No automatic retry or capture for image generation. End, disconnect and page exit stop tracks.
+
+
+## Studio try-on implementation
+
+All endpoints use the existing Firebase bearer and /v1 prefix. POST requests require Idempotency-Key. No upload or generation is initiated by a Live tool. prepare_preview emits preview.requested for user confirmation.
+
+- GET /sessions/{s} returns owner-only snapshot fields currentLook, version, rank, photoId, previewProvider and previews. DELETE /sessions clears the caller's temporary sessions on sign-out.
+- POST /sessions/{s}/looks takes outfitId, version, rank and optional replaceId. Switching ranks or swapping one eligible item commits a new validated version, invalidates preview permission and discards old results. The other IDs remain locked for a swap.
+- POST /consents uses policyVersion photo-1, sessionId, provider and scope photoUpload, capture or preview. For preview also supply assetIds containing the confirmed photo, outfitId, version and rank. DELETE /consents/{cid} revokes the grant and removes affected outputs.
+- POST /assets requires the Upload-Consent-Id header before reading the multipart body and the same uploadConsentId in the form alongside purpose reference and file. Returns 201 with assetId, contentType and expiry. GET /assets/{id} requires ownership and returns no-store JPEG. DELETE purges the reference and derived data, or discards a selected output.
+- POST /tryons accepts sessionId, outfitId, version, rank, photoId, consentId and optional regenerateOf. Returns 202 with jobId. Replay the same key and body to retrieve the existing attempt. Different keys cannot duplicate the same initial attempt. A regeneration needs fresh consent. GET /tryons/{id} polls actual events and resultAssetId. DELETE marks a discard and suppresses publication, without guaranteeing cancellation of external work.
+
+See [review and manual tests](TRY_ON.md).
