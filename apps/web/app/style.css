@@ -37,3 +37,14 @@ canvas[hidden] {display:none;}
 .photo-dot::after {content:"";height:6px;width:6px;border-radius:6px;background:#ffffffaa;transition:width .2s}
 .photo-dot[aria-current]::after {width:16px;background:white}
 .product-gallery :focus-visible {outline:2px solid #70283c;outline-offset:-2px;box-shadow:inset 0 0 0 4px white}
+
+.studio-pair > section {min-width:0; margin-bottom:0; padding:clamp(1rem,2vw,1.5rem)}
+.outfit-panel {display:flex;flex-direction:column;overflow-wrap:anywhere}
+.outfit-panel .product-gallery {margin-bottom:0}
+.outfit-panel article {margin-bottom:1rem}
+.outfit-panel .item-step {width:2.4rem;height:2.4rem;padding:0;font-size:1.2rem}
+.outfit-panel > [role=status] {flex:1}
+.transcript {margin-top:1.25rem;padding:1.25rem 1.5rem}
+.transcript [role=log] {max-height:10rem;overflow:auto;overscroll-behavior:contain}
+.transcript p {margin:.5rem 0;max-width:none;overflow-wrap:anywhere}
+@media(max-width:480px){.outfit-panel article {grid-template-columns:1fr}.outfit-panel .product-gallery {max-width:13rem;margin:auto}}

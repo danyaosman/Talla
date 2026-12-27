@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Styling, type Recommendation } from "./collection";
+import { OutfitPanel, Styling, type Recommendation } from "./collection";
+import { useDevices } from "./devices";
 import { api, request } from "./api";
 
 type Media = {mic:boolean; camera:boolean};
@@ -28,7 +29,11 @@ function sample(canvas: HTMLCanvasElement) {
 export default function Studio() {
   const [provider,setProvider]=useState("");
   const real=provider==="gemini";
-  useEffect(()=>{ void request("/me").then(r=>setProvider(r.provider)).catch(()=>setStatus("Sign in again")); },[]);
+  const devices=useDevices();
+  const [manual,setManual]=useState(false);
+  const [spent,setSpent]=useState(false);
+  const [seconds,setSeconds]=useState(50);
+  useEffect(()=>{ void request("/me").then(r=>{setManual(Boolean(r.manual));setSpent(Boolean(r.spent));setProvider(r.provider);}).catch(()=>setStatus("Sign in again")); },[]);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [status,setStatus] = useState("Ready");
   const [consent,setConsent] = useState(false);
@@ -39,7 +44,15 @@ export default function Studio() {
   const [progress,setProgress]=useState("");
   const [preset,setPreset]=useState("dinner");
   const [callId,setCallId]=useState("");
-  const [spoken,setSpoken]=useState<Recommendation|null>(null);
+  const [selection,select]=useState<{result:Recommendation|null;revision:number}>({result:null,revision:0});
+  function setSpoken(result:Recommendation|null) {
+    select(previous=>({result,revision:previous.revision+1}));
+  }
+  const transcript=useRef<HTMLDivElement>(null);
+  useEffect(()=>{
+    const el=transcript.current;
+    if(el) el.scrollTop=el.scrollHeight;
+  },[captions]);
   const stop = useRef<() => void>(()=>{});
   const controls = useRef<(value:Media | "interrupt" | {preset:string}) => void>(()=>{});
 
@@ -72,6 +85,7 @@ export default function Studio() {
       sources.clear();
     }
     const timers:number[]=[];
+    let stopRecording=()=>{};
     function send(type:string,payload:object={}) {
       if(ws?.readyState===WebSocket.OPEN) ws.send(JSON.stringify({type,payload,turnId:null}));
     }
@@ -81,6 +95,8 @@ export default function Studio() {
       timers.forEach(id=>window.clearInterval(id));
       send("session.end");
       ws?.close();
+      stopRecording();
+      if(manual) devices.release();
       void audio?.close();
       if(sid) void request("/sessions/"+sid,"DELETE").catch(()=>{});
       setCallId("");
@@ -102,6 +118,10 @@ export default function Studio() {
         interrupt();
         send("turn.interrupt");
       } else {
+        if(manual){
+          devices.setActive("mic",value.mic);
+          devices.setActive("camera",value.camera);
+        }
         flags=value;
         setMedia(value);
         send("media.set",value);
@@ -111,17 +131,24 @@ export default function Studio() {
       audio=new AudioContext();
       await audio.resume();
       if(ended) return;
+      if(manual){
+        stopRecording=await devices.prepare(packet=>{
+          if(!ended && flags.mic && ws?.readyState===WebSocket.OPEN && ws.bufferedAmount<16000) ws.send(packet);
+        });
+        if(ended){stopRecording();return;}
+      }
       const session=await request("/sessions","POST",{locale:"en",timezone:"Asia/Dubai",mode:"mixed"});
       sid=session.sessionId;
       if(ended) { await request("/sessions/"+sid,"DELETE"); return; }
-      const permission=await request("/consents","POST",{scope:"live",provider,sessionId:sid,policyVersion:"local-1"});
+      const permission=await request("/consents","POST",{scope:"live",provider,sessionId:sid,policyVersion:manual?"manual-1":"local-1",
+        ...(manual?{microphone:devices.enabled.mic,camera:devices.enabled.camera}:{})});
       if(ended) return;
       const {ticket}=await request("/sessions/"+sid+"/tickets","POST");
       if(ended) return;
       ws=new WebSocket(api.replace("http:","ws:")+"/sessions/"+sid+"/live");
       ws.binaryType="arraybuffer";
       ws.onopen=()=>ws?.send(JSON.stringify({type:"auth",ticket,liveConsentId:permission.consentId}));
-      ws.onclose=()=>finish("Connection closed. Start a new call.");
+      ws.onclose=()=>finish(manual?"Gemini connection closed.":"Connection closed. Start a new call.");
       ws.onmessage=event=>{
         if(ended) return;
         if(event.data instanceof ArrayBuffer){
@@ -146,13 +173,38 @@ export default function Studio() {
           setProgress(payload.count+" options shortlisted");
         if(type==="outfit.ready"){
           setSpoken(payload);
-          setProgress("Look "+payload.version+" validated. See your product cards below.");
+          setProgress("Look "+payload.version+" validated.");
         }
         if(type==="turn.failed") setProgress("No new look was created. Check your request.");
         if(type==="turn.completed" && payload.clarification) setProgress(payload.clarification);
+        if(manual && type==="session.ended"){finish("Test complete");return;}
         if(type==="session.started"){
           setStatus("Connected");
           setCallId(sid);
+          if(manual){
+            setSpent(true);
+            controls.current(devices.enabled);
+            const deadline=performance.now()+50000;
+            timers.push(window.setInterval(()=>{
+              setSeconds(Math.max(0,Math.ceil((deadline-performance.now())/1000)));
+              send("ping");
+              const v=devices.video.current, c=canvas.current;
+              if(!flags.camera || !v || !c || v.readyState<2 || !v.videoWidth) return;
+              const scale=Math.min(1,640/Math.max(v.videoWidth,v.videoHeight));
+              c.width=Math.round(v.videoWidth*scale);
+              c.height=Math.round(v.videoHeight*scale);
+              c.getContext("2d")?.drawImage(v,0,0,c.width,c.height);
+              c.toBlob(async blob=>{
+                if(!blob || blob.size>524288) return;
+                const packet=new Uint8Array(blob.size+1);
+                packet[0]=2;
+                packet.set(new Uint8Array(await blob.arrayBuffer()),1);
+                if(!ended && flags.camera && ws?.readyState===WebSocket.OPEN && ws.bufferedAmount<16000)
+                  ws.send(packet);
+              },"image/jpeg",0.75);
+            },1000));
+            return;
+          }
           const decode=(s:string)=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
           const clips:Uint8Array[]=real?payload.speech.map(decode):[];
           const picture=real?decode(payload.jpeg):null;
@@ -208,22 +260,35 @@ export default function Studio() {
   const live=status==="Connected";
   const busy=live || status==="Connecting";
   return <main>
-    <small>{real?"Gemini Live · Paid synthetic test":provider==="mock"?"Local preview · Mock provider":"Checking provider"}</small>
+    <small>{manual?"Gemini Live / Manual test":real?"Gemini Live · Paid synthetic test":provider==="mock"?"Local preview · Mock provider":"Checking provider"}</small>
     <h1>Personal Styling Studio</h1>
-    <div className="grid gap-5 md:grid-cols-[3fr_2fr]">
-      <section>
+    <div className="studio-pair grid gap-5 md:grid-cols-[1.15fr_1fr]">
+      <section aria-label="Styling call">
         <div className="relative mb-6 grid aspect-video place-items-center overflow-hidden rounded-2xl bg-[#502435] text-[#ffebcb]">
-          <canvas className="absolute w-full" hidden={!media.camera} width="480" height="270" ref={canvas}/>
-          {!media.camera && <div className="text-center"><h2>{live?"In session":"Studio preview"}</h2>Camera sample off</div>}
+          <canvas className="absolute w-full" hidden={manual || !media.camera} width="480" height="270" ref={canvas}/>
+          {manual && <video ref={devices.video} autoPlay playsInline muted
+            className="absolute h-full w-full object-contain" hidden={live?!media.camera:!devices.enabled.camera}/>}
+          {!(manual && !live ? devices.enabled.camera : media.camera) && <div className="text-center"><h2>{live?"In session":"Studio preview"}</h2>{manual?"Camera off":"Camera sample off"}</div>}
         </div>
         <div role="status">{status}</div>
-        {!busy ? <>
+        {manual && !busy && !spent && <div className="mt-3">
+          <div className="flex flex-wrap gap-2">
+            {(["mic","camera"] as const).map(kind=><button key={kind} disabled={devices.pending}
+              className="quiet" aria-pressed={devices.enabled[kind]}
+              onClick={()=>{setConsent(false);void devices.toggle(kind);}}>
+              {devices.enabled[kind]?"Disable":"Enable"} {kind==="mic"?"microphone":"camera"}
+            </button>)}
+          </div>
+          {devices.error && <p role="alert">{devices.error}</p>}
+          <p className="text-sm">Local preview only until you start. One paid call, 50 seconds, one outfit. Try asking for a men's dinner look with shoes under AED 500.</p>
+        </div>}
+        {manual && spent && !busy ? <p>Manual test allowance used.</p> : !busy ? <>
           <label className="my-5 flex items-start gap-3"><input className="mt-1.5" type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/>
-            {real?"I agree to send synthetic speech and a generated shape to Gemini Live for a paid test.":"I agree to stream generated test tones and frames to the local mock."} My microphone and camera stay off.</label>
-          <button disabled={!consent || !provider} onClick={start}>Start test call</button>
+            {manual?"I consent to sending enabled inputs to Gemini Live and my styling request to the Director. Google may retain content for abuse monitoring for 55 days.":real?"I agree to send synthetic speech and a generated shape to Gemini Live for a paid test.":"I agree to stream generated test tones and frames to the local mock."}{!manual && " My microphone and camera stay off."}</label>
+          <button disabled={!consent || !provider || (manual && (devices.pending || !devices.enabled.mic))} onClick={start}>{manual?"Start Gemini Live":"Start test call"}</button>
         </> : <div className="mt-4 flex flex-wrap gap-3">
-          <button disabled={!live} className="quiet" aria-pressed={media.mic} onClick={()=>controls.current({...media,mic:!media.mic})}>Audio sample</button>
-          <button disabled={!live} className="quiet" aria-pressed={media.camera} onClick={()=>controls.current({...media,camera:!media.camera})}>Camera sample</button>
+          <button disabled={!live} className="quiet" aria-pressed={media.mic} onClick={()=>controls.current({...media,mic:!media.mic})}>{manual?(media.mic?"Mute":"Unmute"):"Audio sample"}</button>
+          <button disabled={!live || (manual && !devices.enabled.camera)} className="quiet" aria-pressed={media.camera} onClick={()=>controls.current({...media,camera:!media.camera})}>{manual?(media.camera?"Pause camera":"Resume camera"):"Camera sample"}</button>
           <button disabled={!live} className="quiet" onClick={()=>controls.current("interrupt")}>Interrupt</button>
           {!real && <>
             <select aria-label="Sample occasion" value={preset} onChange={e=>setPreset(e.target.value)}>
@@ -233,12 +298,9 @@ export default function Studio() {
             </select>
             <button disabled={!live} className="quiet" onClick={()=>controls.current({preset})}>Mock styling request</button>
           </>}
+          {manual && <span>{seconds}s remaining</span>}
           <button onClick={()=>stop.current()}>End call</button>
         </div>}
-      </section>
-      <section><h2>{real?"Gemini captions":"Sample captions"}</h2>
-        <div role="log">{captions.length===0 && <p>Enable an audio or camera sample during the call to test the connection.</p>}
-        {captions.map((text,i)=><p key={i}>{text}</p>)}</div>
         {live && !real && <form onSubmit={async event=>{
           event.preventDefault();
           const text=String(new FormData(event.currentTarget).get("text"));
@@ -251,7 +313,7 @@ export default function Studio() {
             const {lastTurn}= (await request(path)).snapshot;
             if(lastTurn?.runId!==runId || !lastTurn.result) throw new Error();
             if(lastTurn.result.status!=="clarification") setSpoken(lastTurn.result);
-            setProgress(lastTurn.result.reason || "Validated look ready below.");
+            setProgress(lastTurn.result.reason || "Validated look ready.");
           } catch { setProgress("No new look was created. Check your request."); }
         }}>
           <label>Message the mock stylist
@@ -264,7 +326,12 @@ export default function Studio() {
         {live && interrupted && <p>Interruption received</p>}
         {stats && <output>{stats}</output>}
       </section>
+      <OutfitPanel key={selection.revision} result={selection.result}/>
     </div>
-    <Styling spoken={spoken}/>
+      <section className="transcript"><h2>{real?"Gemini captions":"Sample captions"}</h2>
+        <div role="log" ref={transcript}>{captions.length===0 && <p>{manual?"Your conversation will appear here during the call.":"Enable an audio or camera sample during the call to test the connection."}</p>}
+        {captions.map((text,i)=><p key={i}>{text}</p>)}</div>
+      </section>
+    <Styling onResult={setSpoken}/>
   </main>;
 }

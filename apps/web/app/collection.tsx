@@ -103,28 +103,74 @@ function Cards({items}:{items:Product[]}) {
   </div>;
 }
 
-export function Styling({spoken}:{spoken:Recommendation|null}) {
+export function OutfitPanel({result}:{result:Recommendation|null}) {
+  const [lookIndex,setLook]=useState(0);
+  const [index,setIndex]=useState(0);
+  const look=result?.outfits[lookIndex];
+  const item=look?.items[index];
+  return <section aria-label="Recommended outfit" className="outfit-panel">
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <h2>Recommended outfit</h2>
+      {result && result.outfits.length>1 && <select aria-label="Choose look" className="rounded-full border px-3 py-1 text-sm"
+        value={lookIndex} onChange={event=>{setLook(Number(event.target.value));setIndex(0);}}>
+        {result.outfits.map((o,i)=><option key={o.rank} value={i}>Look {o.rank}</option>)}
+      </select>}
+    </div>
+    {result && look && item ? <>
+      <h3 className="my-3 flex justify-between border-b border-[#e3d9cb] pb-2 font-serif text-xl">
+        Look {look.rank}<span>{money(look.total_minor)}</span>
+      </h3>
+      <article className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-center gap-4" aria-live="polite">
+        <Gallery key={item.product_id} item={item}/>
+        <div>
+          <small>{item.brand}</small>
+          <h4 className="my-2 font-serif text-xl leading-tight">{item.name}</h4>
+          <div>{money(item.price_minor)}</div>
+          <div className="my-2 text-sm">{item.primary_color} &middot; {item.material || "Material unknown"}</div>
+          <a className="text-sm underline" href={item.url} target="_blank" rel="noreferrer">{item.retailer} &nearr;</a>
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <button type="button" className="quiet item-step" aria-label="Previous item"
+              onClick={()=>setIndex((index+look.items.length-1)%look.items.length)}>&larr;</button>
+            <span className="text-sm">{index+1} / {look.items.length}</span>
+            <button type="button" className="quiet item-step" aria-label="Next item"
+              onClick={()=>setIndex((index+1)%look.items.length)}>&rarr;</button>
+          </div>
+        </div>
+      </article>
+      <div className="text-sm">{look.reason}</div>
+      <div className="mt-2 text-xs text-[#765c52]">{result.mode==="mock"?"Local ranking":"ADK Style Director"} &middot; {result.constraints.inclusive?"At most":"Under"} {money(result.constraints.budget)} &middot; Stock unverified</div>
+    </> : <div className="my-5 grid min-h-44 place-items-center rounded-2xl border border-dashed border-[#cfbca9] bg-[#faf5ed] px-5 text-center" role="status">
+      {result?.reason || "Ask the stylist or build a look below to see your outfit here."}
+    </div>}
+    <div className="mt-5 border-t border-[#e3d9cb] pt-4">
+      <button className="w-full" disabled aria-describedby="preview-note">Generate virtual try-on</button>
+      <div id="preview-note" className="mt-2 text-center text-xs">Requires an approved photo and garments cleared for editing.</div>
+    </div>
+  </section>;
+}
+
+export function Styling({onResult}:{onResult:(value:Recommendation|null)=>void}) {
   const [products,setProducts]=useState<Product[]>([]);
   const [loadError,setLoadError]=useState(false);
   const [filter,setFilter]=useState("");
   const [section,setSection]=useState("");
   const [category,setCategory]=useState("");
-  const [result,setResult]=useState<Recommendation|null>(null);
+
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
   useEffect(()=>{
     request("/catalog").then(data=>setProducts(data.items)).catch(()=>setLoadError(true));
   },[]);
-  useEffect(()=>{ if(spoken){setResult(spoken);setError("");} },[spoken]);
+
 
   async function submit(event:React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const fields = Object.fromEntries(new FormData(event.currentTarget));
     setBusy(true);
     setError("");
-    setResult(null);
+    onResult(null);
     try {
-      setResult(await request("/outfits/recommend","POST",{
+      onResult(await request("/outfits/recommend","POST",{
         prompt:fields.prompt,structure:fields.structure,gender:fields.gender||null,
         inclusive:fields.limit!=="under", shoes:fields.shoes?true:null,
         modest:fields.modest?true:null,budget_aed:fields.amount?Number(fields.amount):null
@@ -151,14 +197,6 @@ export function Styling({spoken}:{spoken:Recommendation|null}) {
       <button className="sm:col-span-2" disabled={busy}>{busy?"Finding looks…":"Get outfit recommendation"}</button>
     </form>
     {error && <p role="alert">{error}</p>}
-    {result && <div aria-live="polite">
-      <p className="text-sm">{result.mode==="mock"?"Local ranking · No AI call":"ADK Style Director"} · {result.constraints.gender} · {result.constraints.inclusive?"At most":"Under"} {money(result.constraints.budget)} · {result.feasible_count} eligible combinations</p>
-      {result.reason && <p role="status">{result.reason}</p>}
-      {result.outfits.map(o=><div key={o.rank} className="my-6">
-        <h3 className="flex justify-between font-serif text-2xl">Look {o.rank}<span>{money(o.total_minor)}</span></h3>
-        <p className="text-sm">{o.reason}</p><Cards items={o.items}/>
-      </div>)}
-    </div>}
     <details className="mt-6 border-t border-[#e2d6c6] pt-5">
       <summary className="cursor-pointer font-serif text-2xl">Browse the collection</summary>
       {loadError && <p role="alert">Catalog unavailable. Check the local API and snapshot files.</p>}

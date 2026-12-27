@@ -25,7 +25,7 @@ test("approved Gemini synthetic live run",async ({page})=>{
     const total=Number((await heading.innerText()).split("AED ")[1]);
     expect(total).toBeGreaterThan(0);
     expect(total).toBeLessThan(500);
-    await expect(page.locator('[aria-live="polite"] article')).toHaveCount(3);
+    await expect(page.getByText("1 / 3",{exact:true})).toBeVisible();
   }
   console.log(await page.locator("output").innerText());
   await click("End call");
