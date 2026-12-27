@@ -1,5 +1,10 @@
 # Personalized try-on · founder review
 
+## Current shopping milestone
+
+A preview-based add checks the current session, reference, rank and completed outfit revision. Shopping changes never trigger a new image. Neither source photos nor generated images are sent to Shopify. See [Shopify setup and acceptance](SHOPIFY_INTEGRATION.md).
+
+
 **Accept for local workflow review only.** The mock returns a normalized copy of the uploaded reference. It shows no change in clothing. The real integration has not produced an evaluated output. No paid calls, personal photographs, cloud deployment, commercial checkout or billing changes were used for this implementation.
 
 ## Run locally

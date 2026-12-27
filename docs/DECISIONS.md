@@ -1,5 +1,10 @@
 ﻿# Talla decision record
 
+## Current shopping milestone
+
+Decision: use actual pending Shopify dev-store orders behind a single authenticated confirmation. This replaces the simulated receipt for the shopping milestone and gives the founder an independently verifiable order. Alternatives were local-only receipts or live retail checkout. Consequences include app credentials, explicit development-store verification, Firestore reservations, pinned API compatibility and manual resolution of uncertain writes. Defer real payments, fulfillment, subscriptions, profile work and authorized multi-retailer purchasing. See [Shopify setup and acceptance](SHOPIFY_INTEGRATION.md).
+
+
 ## Founder-approved architecture changes — 26 December 2026
 
 These choices govern championship delivery. They supersede the older [review proposals](ARCHITECTURE_REVIEW.md) and historical instructions in the [PRD](PRD.md). Implementation still awaits final approval. Reasons and alternatives below record engineering trade-offs.

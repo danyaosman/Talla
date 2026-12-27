@@ -1,5 +1,10 @@
 ﻿# Two-agent contract
 
+## Current shopping milestone
+
+Live can call shopping_bag with action get, add, remove, update, replace, clear or quote. Optional items, exclude and owned arrays identify unambiguous catalog IDs or categories. size, quantity, cheaper and preview refine the action. Never supply prices, credentials or approval. Return missing-size options and distinguish catalog subtotal from the quoted sandbox total. A voice order request leads to on-screen confirmation. Director selection preserves locked positions. Only the backend submits orders. See [Shopify setup and acceptance](SHOPIFY_INTEGRATION.md).
+
+
 Google ADK orchestrates exactly two model-backed agents. Server code validates every tool argument and derives the principal from authentication.
 
 | Agent | Inputs | Responsibilities and tools | Outputs |

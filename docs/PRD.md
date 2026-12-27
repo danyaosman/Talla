@@ -1,5 +1,10 @@
 ﻿# Talla product requirements
 
+## Current shopping milestone
+
+The current Studio uses the 30-item UAE research snapshot for private development. Shopping targets a founder-approved Shopify development store. Only the authenticated user can confirm a sandbox order. My Style & Profile improvements are postponed. The original multi-retailer vision below remains a future goal. See [Shopify setup and acceptance](SHOPIFY_INTEGRATION.md).
+
+
 ## Championship scope approved 26 December 2026
 
 Use the [decision record](DECISIONS.md) and [13-day roadmap](ROADMAP.md) for delivery. The original brief below preserves long-term goals and historical instructions. Its agent count, page list, catalog size, sprint priorities, provider examples and schedule do not override this section. Implementation awaits final approval.

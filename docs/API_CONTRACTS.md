@@ -23,13 +23,14 @@ All paths below use /v1 except health. JSON uses camelCase, opaque IDs, UTC RFC 
 | GET /outfits/{o}/versions/{v} | immutable version | Look |
 | POST /tryons | sessionId, outfitId, version, photoId, consentId, optional regenerateOf | jobId, status, resultAssetId on completion (201) |
 | GET, DELETE /tryons/{j} | poll or cancel | status, optional resultAssetId or deletion |
-| POST /carts | outfitId, version | Quote |
-| GET, DELETE /carts/{c} | read or cancel | Quote or deletion |
-| POST /carts/{c}/approvals | digest, explicitConfirm=true, mode | approvalId, expiresAt |
-| POST /carts/{c}/checkout | approvalId, digest | orderId, status, mode |
-| GET /orders/{id} | owner only | receipt, status, mode |
+| GET /shopping | authenticated UID | current sandbox bag, quote or receipt |
+| POST /shopping/sessions/{sid} | Idempotency-Key, bagId, revision, outfitId, version and shopping_bag action | updated bag, optional quote |
+| POST /shopping/confirm | quoteId, digest, mode=sandbox, authenticated UI only | attempt or confirmed receipt |
+| POST /shopping/reconcile | owner, read Shopify only | pending status or receipt |
+| POST /shopping/new/{bagId} | owner of completed bag | fresh bag |
+| GET /shopping/receipts/{quoteId} | owner only | archived receipt |
 
-Look contains outfitId, version, title, explanation, items[], currency and totalMinor. Each item has source, ref, category, name, imageRef and for catalog items productId, variantId, brand, retailer, url, sizes, selectedSize, priceMinor, availability, verifiedAt and inventoryKind. Quote contains cartId, outfitId, version, purchasable lines with quantities, feesMinor, totalMinor, currency, mode, digest and expiresAt. Show unknown fees as unknown and block real approval until final. Sandbox uses explicit fixture fees.
+Look contains outfitId, version, title, explanation, items[], currency and totalMinor. Each item has source, ref, category, name, imageRef and for catalog items productId, variantId, brand, retailer, url, sizes, selectedSize, priceMinor, availability, verifiedAt and inventoryKind. Quote contains cartId, outfitId, version, purchasable lines with quantities, feesMinor, totalMinor, currency, mode, digest and expiresAt. Show unknown fees as unknown and block real approval until final. The shopping implementation returns bagId and Shopify-calculated costs in integer fils. See [shopping contracts](SHOPIFY_INTEGRATION.md).
 
 ## Side effects
 
@@ -37,7 +38,7 @@ Consent scopes are live, capture, photoUpload, preview and recording. Obtain exp
 
 The browser holds the preview request separately from WSS. A repeated key returns the same attempt (202 if pending). An explicit regeneration uses a new key and references a completed initial attempt for the same version. Permit one child only and enforce session and user limits atomically. Resolve a lost response via snapshot attempt IDs and status. Never silently retry unknown work.
 
-Only sandbox mode is accepted. Construct the entire quote from current server-side revision data. Reject client lines. Recheck price, size, variant, stock snapshot and amount at approval and checkout. Any change invalidates approval and requires a fresh quote and confirmation. A changed variant creates a revision. Consume approval once and return one simulated receipt per cart.
+Only sandbox mode is accepted. Construct the entire quote from current server-side revision data. Reject client lines. Recheck price, size, variant, stock snapshot and amount at approval and checkout. Any change invalidates approval and requires a fresh quote and confirmation. A changed variant creates a revision. Reserve approval once and return only the verified Shopify development-store receipt.
 
 Errors carry code, safeMessage, requestId, retryable and optional field names. Use 401 expired auth, 403 policy denial, 404 absent or foreign resource, 409 stale revision or changed quote, 422 invalid input, 429 quota with Retry-After, 503 provider unavailable and 504 timeout.
 

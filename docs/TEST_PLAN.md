@@ -1,5 +1,10 @@
 ﻿# Championship acceptance plan
 
+## Current shopping milestone
+
+Run tests/test_shopping.py with isolated fixtures. Cover cross-owner and stale approval denial, exact budgets, invalid variants, changed stock or pricing, duplicate and competing confirmations, timeout, pending-only receipt and payment guard. Manually verify a single founder-approved Shopify order against Admin before accepting the provider path. Never use a fixture screenshot as store evidence. See [Shopify setup and acceptance](SHOPIFY_INTEGRATION.md).
+
+
 No application tests have run. Use Pytest with fake providers and Firebase emulators for contracts, transactions and deterministic rules. Use Playwright with synthetic media for browser flows. Disable paid calls by default. Real tests require explicit enablement, approved budget, rights and applicable consent.
 
 | Test | Pass condition |

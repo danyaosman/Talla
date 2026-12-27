@@ -1,5 +1,10 @@
 ﻿# Championship rehearsal
 
+## Current shopping milestone
+
+Use the linked manual acceptance sequence. Request an outfit, optionally try it on, add selected items, resolve sizes and review. Only Confirm demo order can create a Shopify draft. Verify a pending order in the approved dev store. If unavailable, preserve the bag and report the blocker. See [Shopify setup and acceptance](SHOPIFY_INTEGRATION.md).
+
+
 ## Day 4 local rehearsal
 
 Sign in with a new guest, accept synthetic media and start a test call. Leave the dinner example selected and press **Mock styling request**. Check the Director result against the catalog cards, shoes and AED 457 total. Send "Men dinner with shoes under AED 457" through **Message the mock stylist**. The Studio should explain why there is no match. Try the office and modest examples with saved preferences. End the call.

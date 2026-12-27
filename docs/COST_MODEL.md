@@ -1,5 +1,10 @@
 ﻿# Cost envelope
 
+## Current shopping milestone
+
+Shopping CRUD and quote checks add Firestore emulator and Shopify Admin API calls. Store writes are explicit. Alternative garment requests can use the existing Director and live conversation retains its usual provider costs. Bag edits never trigger paid rendering. Respect Shopify throttling. No subscription, checkout charge or payment gateway is enabled. See [Shopify setup and acceptance](SHOPIFY_INTEGRATION.md).
+
+
 Illustrative USD estimate using published paid rates for [Live 1](https://ai.google.dev/gemini-api/docs/models/gemini-live-1), [Flash Lite](https://ai.google.dev/gemini-api/docs/models/gemini-3.1-flash-lite) and [Nano Banana 3](https://ai.google.dev/gemini-api/docs/models/gemini-nano-banana-3). Refresh the rate table before paid testing.
 
 | Example session | Calculation | USD |

@@ -1,5 +1,10 @@
 ﻿# Firestore and private storage
 
+## Current shopping milestone
+
+The emulator stores one active shopping state in tallaShopping/{uidDigest}. The state contains authenticated UID, session, bag ID and revision, line origins and validated variants, integer fils, confirmed sizes, owned exclusions, delivery keys, recent events, five-minute quote, approval time and draft ID. A missing size is an incomplete line. An unmapped line cannot be quoted. Firestore document update preconditions reserve the transition to submitting. The orders/{quoteId} subcollection stores receipts. shopifyStores/{domain}/products/{productId} stores mappings separately. Images and transcripts never enter shopping records. See [Shopify setup and acceptance](SHOPIFY_INTEGRATION.md).
+
+
 U means users/{uid}. Reject cross-owner references, expired records and inactive accounts. Server-only access. Use random IDs and UTC server timestamps. Check expiry on reads before asynchronous cleanup.
 
 | Collection | Fields and queries |
