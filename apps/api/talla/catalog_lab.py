@@ -206,20 +206,37 @@ def validate(found, q, choice):
     return total
 
 
-def relevance(found, ids, q):
-    score = 0
-    for ref in ids:
-        item = found[ref]
-        attrs = item["attributes"]
-        score += 3 * int(q.occasion in attrs.get("occasion_tags", []))
-        score += 2 * int(any(color.casefold() in attrs["primary_color"].casefold() for color in q.colors if color))
-        score += 2 * int(any(style.casefold() in attrs.get("style_tags", []) for style in q.styles))
-        score += 2 * int(attrs.get("fit") in q.fits)
-        score += 2 * int(any(x.casefold() in (attrs.get("material") or "").casefold()
-                             for x in q.preferred_materials))
-        if item["category"] in {"outerwear", "abaya"}:
-            score += 4 if q.prefer_layer else -4
-    return score
+WEIGHTS = dict(preference=20, occasion=20, color=15, fit=10, affordability=15, owned=20)
+
+
+def relevance(found: dict, ids: list[str], q: Request, weights: dict = WEIGHTS) -> float:
+    """Renormalize applicable signals. Day 4 has no confirmed inventory."""
+    attrs = [found[i]["attributes"] for i in ids]
+    signals = {"affordability": 1 - sum(price(found[i]) for i in ids) / q.budget}
+
+    def fraction(matches):
+        return sum(bool(matches(a)) for a in attrs) / len(attrs)
+
+    preferences = []
+    if q.styles:
+        preferences.append(fraction(lambda a: any(
+            x.casefold() in [tag.casefold() for tag in a.get("style_tags", [])] for x in q.styles)))
+    if q.preferred_materials:
+        preferences.append(fraction(lambda a: any(
+            x.casefold() in (a.get("material") or "").casefold() for x in q.preferred_materials)))
+    if q.prefer_layer:
+        preferences.append(any(found[i]["category"] in {"outerwear","abaya"} for i in ids))
+    if preferences:
+        signals["preference"] = sum(preferences) / len(preferences)
+    if q.occasion:
+        signals["occasion"] = fraction(lambda a: q.occasion in a.get("occasion_tags", []))
+    if q.colors:
+        signals["color"] = fraction(lambda a: any(
+            x.casefold() in a["primary_color"].casefold() for x in q.colors if x))
+    if q.fits:
+        signals["fit"] = fraction(lambda a: (a.get("fit") or "").casefold() in
+                                  [x.casefold() for x in q.fits])
+    return sum(weights[k]*v for k,v in signals.items()) / sum(weights[k] for k in signals)
 
 
 def bundles(found, q):

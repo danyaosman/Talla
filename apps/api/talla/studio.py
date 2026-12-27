@@ -31,6 +31,7 @@ class RecommendRequest(BaseModel):
     prompt: str = Field(min_length=3, max_length=300)
     gender: Literal["women", "men"] | None = None
     budget_aed: int | None = Field(default=None, ge=1, le=20000)
+    maxSpendMinor: int | None = Field(default=None, ge=1, le=2000000)
     inclusive: bool | None = None
     modest: bool | None = None
     shoes: bool | None = None
@@ -58,11 +59,13 @@ def interpret(body: RecommendRequest, profile: Profile) -> cat.Request:
     if len(amounts) > 1 or (not amounts and re.search(r"\b(?:under|below|less than|at most|up to|aed)\b", text)):
         raise HTTPException(422, "Specify one numeric limit such as under AED 500")
     amount = amounts[0] if amounts else None
-    budget = (body.budget_aed or profile.budget_aed) * 100
+    if body.maxSpendMinor and body.budget_aed:
+        raise HTTPException(422, "Use one budget")
+    budget = body.maxSpendMinor or (body.budget_aed or profile.budget_aed) * 100
     inclusive = body.inclusive
     if amount:
         spoken = int(Decimal(amount[2]) * 100)
-        if not 0 < spoken <= 2000000 or re.match(r"[.,]\d", text[amount.end():]) or (body.budget_aed and budget != spoken):
+        if not 0 < spoken <= 2000000 or re.match(r"[.,]\d", text[amount.end():]) or ((body.budget_aed or body.maxSpendMinor) and budget != spoken):
             raise HTTPException(422, "Use one positive budget")
         budget = spoken
         inclusive = amount[1] not in {"under", "below", "less than"}
@@ -149,11 +152,15 @@ def studio_routes(principal, model=None, profiles=None) -> APIRouter:
     return router
 
 
-async def style(body: RecommendRequest, profile: Profile, model=None) -> dict:
+async def style(body: RecommendRequest, profile: Profile, model=None, *, notify=None) -> dict:
     q = interpret(body, profile)
+    if notify:
+        await notify("tool.started", name="search_catalog", attempt=1)
     pool = cat.search(snapshot(), q)
     valid = cat.bundles(pool, q)
     shortlist = valid[:3]
+    if notify:
+        await notify("tool.completed", name="search_catalog", attempt=1, count=len(shortlist))
     mode = "adk" if model else "mock"
     response = dict(mode=mode, feasible_count=len(valid), shortlist_count=len(shortlist),
                     vto="blocked", outfits=[], constraints=q.model_dump(exclude={"prompt"}))
@@ -162,20 +169,30 @@ async def style(body: RecommendRequest, profile: Profile, model=None) -> dict:
 
     if model:
         ids = {i for b in shortlist for i in b["ids"]}
-        payload = dict(request=q.model_dump(), shortlisted_bundles=shortlist,
+        payload = dict(request=q.model_dump(include={"gender","budget","inclusive","shoes","occasion","structure","modest","required_categories","accessories"}), shortlisted_bundles=shortlist,
                        products=[director.project(i,pool[i]) for i in sorted(ids)])
         try:
+            if notify:
+                await notify("tool.started", name="select_bundle", attempt=1)
             raw = await asyncio.wait_for(director.choose(model, payload, {"usage":[]}), 10)
+            if notify:
+                await notify("tool.completed", name="select_bundle", attempt=1)
             choice = cat.Choice.model_validate_json(raw)
             if not any(set(choice.ids)==set(b["ids"]) for b in shortlist):
                 raise ValueError("Selection outside shortlist")
             cat.validate(pool, q, choice)
+        except ValueError as exc:
+            if notify:
+                await notify("validation.failed", attempt=1, violationCodes=["INVALID_SELECTION"])
+            raise HTTPException(503, "Invalid Director selection") from exc
         except Exception as exc:
+            if notify:
+                await notify("tool.failed", name="select_bundle", attempt=1, code="PROVIDER_FAILED")
             raise HTTPException(503, "Director failed or returned an invalid selection") from exc
         choices = [choice]
     else:
         choices = []
-        for b in shortlist:
+        for b in (shortlist[:1] if notify else shortlist):
             colors = ", ".join(pool[i]["attributes"]["primary_color"] for i in b["ids"])
             choices.append(cat.Choice(ids=b["ids"], reason=f"{colors}. Ranked locally by preferences and cost."))
 
@@ -184,4 +201,6 @@ async def style(body: RecommendRequest, profile: Profile, model=None) -> dict:
         response["outfits"].append(dict(rank=len(response["outfits"])+1,
             total_minor=total, total_aed=total/100, currency="AED", reason=choice.reason,
             items=[_public_item(pool[i]) for i in choice.ids]))
+    if notify:
+        await notify("validation.passed", attempt=1, violationCodes=[])
     return dict(response, status="ok")
