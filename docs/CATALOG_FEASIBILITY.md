@@ -1,5 +1,7 @@
 # UAE research snapshot feasibility — 26 December 2026
 
+See [27 December Studio readiness](STUDIO_READINESS.md) for updated results. Earlier findings below are historical.
+
 ## Post-credit retry ? supersedes initial results
 
 **No-go for Day 3.** Gemini reasoning now returns real structured results through ADK. The first post-payment B attempt still returned HTTP 402 at 3.328 seconds. The subsequent authorized run returned five responses. Each used one model call and deterministic search and validation. Prices are indexed AED snapshot sums, excluding delivery. Inventory is unverified.

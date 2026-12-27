@@ -68,3 +68,15 @@ Server JSON example
 | error | standard error fields |
 
 Sequence numbers apply within one connection. Allow null runId or turnId for session events. Deliver actual execution events only. When an HTTP operation runs on another instance, use its persisted status for the UI and label activity gaps. Never infer completion from elapsed time. No private reasoning, raw media or caption persistence.
+
+
+## Local rehearsal routes
+
+The current local adapters retain snake_case. The championship contract above remains the target. All four operations require Firebase authentication.
+
+- GET /v1/catalog returns research metadata including price_minor in fils. Invalid snapshots return 503.
+- GET and PUT /v1/profile read and replace preferences by UID in process memory.
+- POST /v1/outfits/recommend accepts prompt, optional gender, budget_aed, inclusive, structure, shoes, occasion and modest. Returns mode, constraints, feasible_count and up to three validated outfits with total_minor. Empty sets return unsatisfiable. The form uses local ranking.
+- The authenticated mock socket accepts style.sample and emits caption.delta and outfit.ready. The isolated Gemini fixture emits outfit.ready after Director validation. Neither flow creates a cart or approval.
+
+See [Studio readiness](STUDIO_READINESS.md).
