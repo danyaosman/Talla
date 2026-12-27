@@ -2,7 +2,7 @@
 
 ## Current shopping milestone
 
-Day 6 shopping activity and bag continuity, Day 8 bag, quote, approval and Shopify adapter, and Day 9 isolated checkout safety checks are implemented locally. The current milestone replaces the simulated receipt target with a genuine pending order on the approved Shopify development store. Store provisioning, live variant import, Shopify order verification, voice rehearsal, wider Day 9 security gates and hosted acceptance remain open. My Style & Profile improvements are postponed. The long-term authorized multi-retailer roadmap remains unchanged. See [Shopify setup and acceptance](SHOPIFY_INTEGRATION.md).
+Day 6 shopping activity and bag continuity, Day 8 bag, quote, approval and Shopify adapter, and Day 9 isolated checkout safety checks are implemented locally. The current milestone replaces the simulated receipt target with a genuine pending order on the approved Shopify development store. The founder imported the catalogue manually. Read-only matching targets 30 handles and 98 SKUs on API startup. Live mapping verification, Shopify order verification, voice rehearsal, wider Day 9 security gates and hosted acceptance remain open. My Style & Profile improvements are postponed. The long-term authorized multi-retailer roadmap remains unchanged. See [Shopify setup and acceptance](SHOPIFY_INTEGRATION.md).
 
 
 One founder with coding assistance, 13 days at eight hours. Estimate 92 planned hours and 12 contingency hours. Compared with the 88-hour review baseline allow four extra hours for profile inventory, recovery context, regeneration and provider configuration. This is an optimistic target assuming prepared rights-cleared assets, immediate access and a known demo device. Use the reserve early if a dependency fails.

@@ -4,7 +4,7 @@ Founder authorized one synthetic Gemini batch targeting USD 1. No billing change
 
 ## Configuration
 
-Create .env.feasibility beside README.md in a local editor. Save exactly one line, GEMINI_API_KEY followed by an equals sign and the private value. Never paste credentials into chat or frontend files. The backend reads this file only for opted-in tests. An existing GEMINI_API_KEY environment value takes precedence. No other dotenv file is required. Verify with git check-ignore -v .env.feasibility .feasibility/results.jsonl.
+Create .env beside README.md in a local editor. Save exactly one line, GEMINI_API_KEY followed by an equals sign and the private value. Never paste credentials into chat or frontend files. The backend reads this file only for opted-in tests. An existing GEMINI_API_KEY environment value takes precedence. No other dotenv file is required. Verify with git check-ignore -v .env .feasibility/results.jsonl.
 
 Use PowerShell from the repository root. Firebase Auth uses demo-talla at 127.0.0.1:9099. TALLA_LAB=1 isolates web and API on 3011 and 8011. Playwright sets NEXT_PUBLIC_LAB=1 for its web process. MODEL_MODE defaults to mock. External calls require both real mode and ALLOW_SYNTHETIC_PROBES=yes. LIVE_PROVIDER, REASONING_PROVIDER and IMAGE_PROVIDER default to gemini. LIVE_MODEL, REASONING_MODEL and IMAGE_MODEL must match the approved IDs below. The offline OpenAI selection adapter remains available without OPENAI_API_KEY.
 

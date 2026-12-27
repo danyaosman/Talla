@@ -2,6 +2,8 @@
 
 ## Current shopping milestone
 
+The founder manages the Shopify import. Match existing handles and SKUs read-only to avoid duplicate products or inventory resets. Retain images in Talla and refresh local mappings on personal API startup when explicitly enabled. Automated catalogue writes are out of scope.
+
 Decision: use actual pending Shopify dev-store orders behind a single authenticated confirmation. This replaces the simulated receipt for the shopping milestone and gives the founder an independently verifiable order. Alternatives were local-only receipts or live retail checkout. Consequences include app credentials, explicit development-store verification, Firestore reservations, pinned API compatibility and manual resolution of uncertain writes. Defer real payments, fulfillment, subscriptions, profile work and authorized multi-retailer purchasing. See [Shopify setup and acceptance](SHOPIFY_INTEGRATION.md).
 
 

@@ -36,7 +36,7 @@ def key() -> str:
         if os.getenv(name, "gemini") != "gemini":
             raise ValueError("Gemini-only batch")
     token = (os.getenv("GEMINI_API_KEY") or dotenv_values(
-        ROOT / ".env.feasibility", interpolate=False).get("GEMINI_API_KEY") or "").strip()
+        ROOT / ".env", interpolate=False).get("GEMINI_API_KEY") or "").strip()
     if not token or token in {"your_key_here", "..."}:
         raise RuntimeError("Missing Gemini credential")
     return token

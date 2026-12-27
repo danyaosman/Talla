@@ -5,9 +5,9 @@ This milestone authorizes local implementation. The catalog dry run and isolated
 ## Provision the private sandbox
 
 1. In the [Shopify Dev Dashboard](https://shopify.dev/docs/apps/build/stores/development-stores), create a **dev store** in the organization that owns the app. Use AED, an active test inventory location, no real customers, no fulfillment services, no automatic fulfillment and no email, integration or Flow automations. Do not use a live or transferable merchant store. The API checks the exact canonical myshopify.com domain, location, AED and ShopPlan.partnerDevelopment before writes. The founder must check the automation settings separately.
-2. [Create an app in the Dev Dashboard](https://shopify.dev/docs/apps/build/dev-dashboard/create-apps-using-dev-dashboard). Create and release an app version with **write_products, write_inventory, read_locations, write_draft_orders, read_orders**. The write scopes include corresponding reads. The installing account needs permissions to manage products, inventory and drafts and set payment terms. Confirm access to order fields for this private app. Install it only on this dev store. No payment, fulfillment, subscription or customer write scope is requested.
+2. [Create an app in the Dev Dashboard](https://shopify.dev/docs/apps/build/dev-dashboard/create-apps-using-dev-dashboard). Create and release an app version with **read_products, read_inventory, read_locations, write_draft_orders, read_orders**. The write scopes include corresponding reads. The installing account needs permissions to manage products, inventory and drafts and set payment terms. Confirm access to order fields for this private app. Install it only on this dev store. No payment, fulfillment, subscription or customer write scope is requested.
 3. Find the store's canonical domain under Settings / Domains. Open the test location in Settings / Locations and use the numeric ID in the admin location URL as the suffix of gid://shopify/Location/123456789. Replace the example with the real numeric ID. Copy Client ID and Client secret from the app settings, never a legacy admin token.
-4. Append the keys in [the example](../.env.example) to the existing ignored **.env.feasibility** in the repository root. Preserve GEMINI_API_KEY. Set SHOPIFY_STORE_DOMAIN to the bare lowercase myshopify.com host without a path. Set SHOPIFY_CLIENT_ID, SHOPIFY_CLIENT_SECRET and SHOPIFY_LOCATION_ID. Keep SHOPIFY_MODE=sandbox, SHOPIFY_API_VERSION=2026-10 and SHOPIFY_ALLOW_REAL_PAYMENTS=false. Only after reviewing this store set SHOPIFY_APPROVED_DEV_STORE=true and SHOPIFY_ENABLED=true. Environment variables override file values. Restart the API after changing settings.
+4. Append the keys in [the example](../.env.example) to the existing ignored **.env** in the repository root. Preserve GEMINI_API_KEY. Set SHOPIFY_STORE_DOMAIN to the bare lowercase myshopify.com host without a path. Set SHOPIFY_CLIENT_ID, SHOPIFY_CLIENT_SECRET and SHOPIFY_LOCATION_ID. Keep SHOPIFY_MODE=sandbox, SHOPIFY_API_VERSION=2026-10 and SHOPIFY_ALLOW_REAL_PAYMENTS=false. Only after reviewing this store set SHOPIFY_APPROVED_DEV_STORE=true and SHOPIFY_ENABLED=true. Environment variables override file values. Restart the API after changing settings.
 5. The backend exchanges credentials on the approved host for a [client credentials token](https://shopify.dev/docs/apps/build/authentication-authorization/access-tokens/client-credentials-grant). It caches that token in memory and renews before expiry. A 401 or 403 discards its validity. A new user action is required after failure. No credentials go to the browser, Firestore, Live or Director. Requests have timeouts, redirects disabled and no automatic mutation retry.
 
 ## Run locally
@@ -20,23 +20,19 @@ From the repository root use three separate PowerShell terminals. Stop any older
 
 Open http://127.0.0.1:3014. Auth uses 9099, Firestore 8086, FastAPI 8015. The [emulator launcher](../scripts/local-firebase.ps1) imports previous exports and exports on graceful shutdown. Use Ctrl+C and wait for export before restarting. Keep .firebase private. An abrupt shutdown can lose emulator records. Before resuming after a crash or restoring an older export, compare outstanding quote tags with Shopify Admin. Do not repeat a possibly successful order. Local emulators are intended for a trusted loopback machine. The backend alone uses the Firestore Admin client. Browser access is denied by the rules. Signing out removes the local anonymous identity and active styling sessions. It does not delete store orders or historical shopping records. Keep the same guest until verification is complete.
 
-## Import
+## Connect the imported catalogue
 
-The validated source is data/catalog/talla_catalog.json joined to talla_catalog_sources.json and checked against talla_outfit_examples.json. The script never modifies those files. Preview counts without Shopify access from the repository root:
+Start Firestore first. The personal API launcher refreshes mappings when the sandbox flags are enabled. Restart it after credential changes. For app_not_installed install the released app matching the client ID on the configured store. A refresh warning means the Studio can start but shopping needs attention.
 
-```powershell
-$env:PYTHONPATH='apps/api'; .\.venv\Scripts\python.exe -m talla.shop_catalog
-```
-
-After approval and with Firestore running, replace the example hostname with the exact configured development store. This command writes products and resets test inventory. Never run it during checkout.
+Without --map the matcher works offline. To compare the original CSV and refresh mappings manually run
 
 ```powershell
-$env:PYTHONPATH='apps/api'; .\.venv\Scripts\python.exe -m talla.shop_catalog --apply your-store.myshopify.com
+$env:PYTHONPATH='apps/api'; .\.venv\Scripts\python.exe -m talla.shop_catalog --csv "$HOME/Downloads/talla_shopify_import.csv" --map
 ```
 
-Expect a per-product report and a final product and variant count. A dry run currently plans 30 products and 129 size/color combinations. Source sizes marked unavailable are excluded. Missing variants use explicitly synthetic size options. **All** inventory is sandbox-only. Each SKU receives 10 units at the configured location, tracked with overselling denied. Products are non-shipping, non-taxable test records. No retailer imagery is sent. Names have a sandbox prefix, vendor is Talla sandbox, and source URL, retailer and Talla ID are metafields. These records do not imply reseller status.
+The Python matcher reads [product variants](https://shopify.dev/docs/api/admin-graphql/latest/queries/productVariants) in pages for 30 handles and 98 SKUs. It checks unique SKUs, Size and Color, AED prices, active sandbox tags, tracked available inventory and disabled overselling. It never modifies products, stock or images. Imported physical items may be taxable and require shipping. Use a manual test location with automations disabled. Test inventory is independent of retailer availability. Missing source sizes use Sandbox - Unspecified.
 
-[productSet](https://shopify.dev/docs/api/admin-graphql/2026-10/mutations/productSet) runs synchronously. The importer matches a saved product GID or deterministic Talla handle and requires both ownership tags before updating. Existing variant GIDs are matched by stable product, color and size SKU. Unknown SKUs stop the update. Inspect the last product after a partial failure before rerunning. The mapping under shopifyStores/{domain}/products/{productId} holds shop and location, source digest, sync time and variants with GIDs, SKU, size origin, color, price in fils, currency and reported inventory. A changed source digest requires another sync.
+Local Firestore stores shop, location, source digest, sync time, product and variant GIDs, SKU, size, color, price and stock under shopifyStores/{domain}/products/{productId}. Review mismatches before use. Rebuild old bags after changing the import. Quotes and confirmation recheck live data.
 
 ## Conversation, bag and approval
 
