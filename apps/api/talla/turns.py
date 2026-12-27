@@ -58,7 +58,14 @@ class Turns:
         try:
             async with asyncio.timeout(12):
                 await event("agent.started", name="style_director", attempt=1)
-                result = await style(request, profile, model or LocalDirector(), notify=event)
+                try:
+                    if "dinner" in request.prompt.casefold() and request.shoes is False:
+                        raise HTTPException(422, "Dinner looks include shoes. Choose a different occasion?")
+                    result = await style(request, profile, model or LocalDirector(), notify=event)
+                except HTTPException as exc:
+                    if exc.status_code != 422:
+                        raise
+                    result = dict(status="clarification", reason=exc.detail, outfits=[])
                 if model is None:
                     result["mode"] = "mock"
                 if not active() or self.version != base or self.running != run:

@@ -3,7 +3,7 @@ import os
 from uuid import uuid4
 
 from .live import routes
-from .studio import Profile, RecommendRequest, style, studio_routes
+from .studio import Profile, studio_routes
 
 import firebase_admin
 from firebase_admin import auth
@@ -15,6 +15,8 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 ORIGIN = "http://127.0.0.1:3011" if os.getenv("TALLA_LAB") == "1" else "http://127.0.0.1:3000"
+if os.getenv("STUDIO_TEST") == "1":
+    ORIGIN = "http://127.0.0.1:3012"
 if (os.getenv("APP_ENV", "development") not in ("development", "test")
         or os.environ.setdefault("FIREBASE_AUTH_EMULATOR_HOST", "127.0.0.1:9099") != "127.0.0.1:9099"):
     raise RuntimeError("Day 2 supports local emulators and mock media only")
@@ -69,9 +71,5 @@ def me(uid: str = Depends(principal)) -> dict:
 profiles: dict[str, Profile] = {}
 
 
-async def sample_style(uid: str, prompt: str) -> dict:
-    return await style(RecommendRequest(prompt=prompt), profiles.get(uid, Profile()))
-
-
-app.include_router(routes(principal, ORIGIN, provider, transport, sample_style))
+app.include_router(routes(principal, ORIGIN, provider, transport, profiles))
 app.include_router(studio_routes(principal, profiles=profiles))

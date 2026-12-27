@@ -40,6 +40,16 @@ def test_consent_and_one_use(client):
             other.send_json(msg)
             with pytest.raises(WebSocketDisconnect):
                 other.receive_json()
+        ws.send_json({"type":"style.sample", "turnId":"first"})
+        events = [ws.receive_json() for _ in range(10)]
+        ready = next(e for e in events if e["type"] == "outfit.ready")
+        assert ready["turnId"] == "first" and ready["runId"]
+        assert ready["payload"]["outfits"][0]["total_minor"] < 50000
+        assert events[-1]["type"] == "turn.completed"
+        assert ws.receive_json()["type"] == "caption.delta"
+        ws.send_json({"type":"style.sample", "turnId":"first"})
+        ws.send_json({"type":"ping"})
+        assert ws.receive_json()["type"] == "pong"
         assert client.delete("/v1/consents/" + consent).status_code == 204
         ws.send_json({"type": "ping"})
         with pytest.raises(WebSocketDisconnect):
@@ -72,3 +82,30 @@ def test_media_rejected_before_enabling_and_expired_ticket(client, monkeypatch):
             with pytest.raises(WebSocketDisconnect) as rejected:
                 ws.receive_json()
             assert rejected.value.code == 1008
+
+
+def test_authenticated_adk_turn(client):
+    from uuid import uuid4
+    headers = {"Idempotency-Key": str(uuid4())}
+    sid = client.post("/v1/sessions", headers=headers, json=dict(
+        locale="en", timezone="Asia/Dubai", mode="mixed")).json()["sessionId"]
+    path = "/v1/sessions/" + sid
+    body = dict(turnId="request", text="Men dinner with shoes under AED 500", baseVersion=None)
+    response = client.post(path+"/turns", json=body, headers=headers)
+    assert response.status_code == 202
+    assert client.post(path+"/turns", json=body, headers=headers).json() == response.json()
+    snap = client.get(path).json()["snapshot"]
+    assert snap["lastTurn"]["runId"] == response.json()["runId"]
+    assert snap["version"] == 1 and snap["currentLook"]["mode"] == "mock"
+    assert snap["currentLook"]["outfits"][0]["total_minor"] == 45700
+    headers["Idempotency-Key"] = str(uuid4())
+    body.update(turnId="next", text="Men dinner with shoes under AED 457")
+    assert client.post(path+"/turns", json=body, headers=headers).status_code == 409
+    body.update(baseVersion=1)
+    assert client.post(path+"/turns", json=body, headers=headers).status_code == 202
+    snap = client.get(path).json()["snapshot"]
+    assert snap["lastTurn"]["result"]["status"] == "unsatisfiable"
+    assert snap["currentLook"]["version"] == 1
+    app.dependency_overrides[principal] = lambda: "stranger"
+    assert client.get(path).status_code == 404
+    assert client.post(path+"/turns", json=body, headers=headers).status_code == 404

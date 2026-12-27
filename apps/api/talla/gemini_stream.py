@@ -9,6 +9,9 @@ from datetime import datetime, UTC
 from time import monotonic
 
 from fastapi import WebSocket
+from pydantic import BaseModel, ConfigDict, Field
+from typing import Literal
+from .studio import RecommendRequest
 from google.genai import types
 from PIL import Image, ImageDraw
 
@@ -33,7 +36,7 @@ def fixtures():
 
 def style_tool() -> types.Tool:
     return types.Tool(function_declarations=[types.FunctionDeclaration(
-        name="recommend_outfit",
+        name="submit_request",
         description="Select a research outfit for the spoken request. Convert dirhams into integer fils.",
         parameters=types.Schema(type="OBJECT", properties={
             "section": types.Schema(type="STRING", enum=["men", "women"]),
@@ -44,19 +47,52 @@ def style_tool() -> types.Tool:
         }, required=["section","budget_fils","inclusive","shoes","occasion"]))])
 
 
-async def delegate_sample(args: dict, api) -> dict:
-    from .studio import Profile, RecommendRequest, style
-    from .catalog_director import Gemini
+class SpokenRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    section: Literal["men", "women"]
+    budget_fils: int = Field(gt=0, le=2000000)
+    inclusive: bool
+    shoes: bool
+    occasion: Literal["office", "dinner", "summer"]
 
-    expected = dict(section="men", budget_fils=50000, inclusive=False, shoes=True, occasion="dinner")
-    if args != expected or any(type(args[k]) is not type(v) for k,v in expected.items()):
+    def request(self) -> RecommendRequest:
+        return RecommendRequest(prompt=self.occasion, gender=self.section,
+                                maxSpendMinor=self.budget_fils, inclusive=self.inclusive,
+                                shoes=self.shoes)
+
+
+def check_fixture(args: dict) -> RecommendRequest:
+    # Check the transcript-independent ground truth for voice5.wav before spending.
+    patch = SpokenRequest.model_validate(args)
+    if patch != SpokenRequest(section="men", budget_fils=50000, inclusive=False,
+                              shoes=True, occasion="dinner"):
         raise ValueError("Spoken constraints differ from the approved fixture")
-    request = RecommendRequest(prompt=args["occasion"], gender=args["section"],
-                               budget_aed=args["budget_fils"] // 100,
-                               inclusive=args["inclusive"], shoes=args["shoes"])
-    lab.reserve("style-adk")
-    model = Gemini(model=lab.MODELS["REASONING_MODEL"], client=api, use_interactions_api=False)
-    return await style(request, Profile(), model)
+    return patch.request()
+
+
+async def deliver_selection(session, call, api, state, emit, active) -> None:
+    from .catalog_director import Gemini
+    if not active() or call.id in state.turns.seen:
+        return
+    try:
+        request = check_fixture(call.args)
+        lab.reserve("style-adk")
+        model = Gemini(model=lab.MODELS["REASONING_MODEL"], client=api, use_interactions_api=False)
+    except (ValueError, RuntimeError, OSError):
+        await emit("turn.failed", turn_id=call.id, status="failed", code="REQUEST_REJECTED")
+        result = {"status":"rejected", "outfits":[]}
+    else:
+        result = await state.turns.submit_request(
+            call.id, request, state.profile(), emit, active, model=model)
+    if not active() or result is None:
+        return
+    response = {"status":result["status"], "reason":result.get("reason"),
+                "stock":"unverified", "looks":[
+                    {"total_aed": look["total_aed"], "reason":look["reason"],
+                     "products":[i["name"] for i in look["items"]]}
+                    for look in result["outfits"]]}
+    await session.send_tool_response(function_responses=[
+        types.FunctionResponse(id=call.id, name=call.name, response=response)])
 
 
 async def bridge(ws: WebSocket, sid: str, generation: str, active):
@@ -76,14 +112,28 @@ async def bridge(ws: WebSocket, sid: str, generation: str, active):
     mic = camera = False
     lock = asyncio.Lock()
 
-    async def emit(event, **data):
+    selection = None
+    submitted = set()
+
+    def interrupt_selection():
+        if selection and not selection.done():
+            selection.cancel()
+
+    async def emit(event, *, run_id=None, turn_id=None, **data):
         nonlocal seq
         async with lock:
             seq += 1
             await ws.send_json(dict(v=1, type=event, seq=seq, generationId=generation,
-                                    sessionId=sid, runId=None, turnId=None,
+                                    sessionId=sid, runId=run_id, turnId=turn_id,
                                     at=datetime.now(UTC).isoformat(),
                                     payload=data))
+
+    async def submit(session, call):
+        try:
+            await deliver_selection(session, call, api, ws.state, emit, active)
+        except Exception:
+            if active():
+                await emit("turn.failed", turn_id=call.id, status="failed", code="DELIVERY_FAILED")
 
     async def upstream(session):
         nonlocal mic, camera, count, frames, last_voice, pending, last_frame, terminated
@@ -105,6 +155,7 @@ async def bridge(ws: WebSocket, sid: str, generation: str, active):
                         terminated = True
                         return
                     case "turn.interrupt":
+                        interrupt_selection()
                         await emit("audio.end", interrupted=True)
                     case "ping":
                         await emit("pong", audioPackets=count, cameraFrames=frames)
@@ -131,7 +182,7 @@ async def bridge(ws: WebSocket, sid: str, generation: str, active):
                 raise ValueError("Unapproved media")
 
     async def downstream(session):
-        nonlocal handle, output, tools, pending, interrupted
+        nonlocal handle, output, tools, pending, interrupted, selection
         playing = False
         while active():
             async for event in session.receive():
@@ -142,21 +193,21 @@ async def bridge(ws: WebSocket, sid: str, generation: str, active):
                     handle = update.new_handle if update.resumable else None
                 if event.usage_metadata:
                     lab.record("usage", start, usage=event.usage_metadata.model_dump(mode="json"))
+                cancellation = getattr(event, "tool_call_cancellation", None)
+                if cancellation and submitted.intersection(cancellation.ids or []):
+                    interrupt_selection()
                 if event.tool_call:
                     for call in event.tool_call.function_calls or []:
-                        if phase == "style" and not tools and call.name == "recommend_outfit":
+                        if phase == "style" and call.name == "submit_request":
+                            if not call.id:
+                                raise ValueError("Missing tool ID")
+                            if call.id in submitted:
+                                continue
+                            if tools:
+                                raise ValueError("Synthetic selection limit")
                             tools += 1
-                            result = await delegate_sample(call.args, api)
-                            if not active():
-                                return
-                            await emit("outfit.ready", **result)
-                            await session.send_tool_response(function_responses=[
-                                types.FunctionResponse(id=call.id, name=call.name, response={
-                                    "status": result["status"],
-                                    "looks": [{"total_aed": look["total_aed"], "reason": look["reason"],
-                                               "products": [i["name"] for i in look["items"]]}
-                                              for look in result["outfits"]]})])
-                            lab.record("style_result_sent", start)
+                            submitted.add(call.id)
+                            selection = asyncio.create_task(submit(session, call))
                             continue
                         if phase == "style" or tools or call.name != "check_connection" or call.args:
                             raise ValueError("Tool rejected")
@@ -168,6 +219,7 @@ async def bridge(ws: WebSocket, sid: str, generation: str, active):
                 if not content:
                     continue
                 if content.interrupted:
+                    interrupt_selection()
                     interrupted = True
                     lab.record("interrupted", start)
                     await emit("audio.end", interrupted=True)
@@ -211,8 +263,8 @@ async def bridge(ws: WebSocket, sid: str, generation: str, active):
                 if phase == "style":
                     reservation = "style-live"
                     cfg.tools = [style_tool()]
-                    cfg.system_instruction = ("Call recommend_outfit once for the spoken request. "
-                                              "Explain only the returned research look. Stock is unverified.")
+                    cfg.system_instruction = ("Call submit_request once for the spoken request. "
+                                              "Use only returned products and totals. State stock is unverified. On failure or no match ask for clarification and never invent items.")
                 if phase == "smoke" and os.getenv("LAB_TOPUP_SMOKE") in ("1","2"):
                     reservation = "catalog-smoke-topup"
                 slot = int(os.environ["LAB_TOPUP_SMOKE"]) - 1 if reservation == "catalog-smoke-topup" else 0
@@ -236,6 +288,8 @@ async def bridge(ws: WebSocket, sid: str, generation: str, active):
                         if not handle:
                             raise RuntimeError("No resume handle")
                     finally:
+                        if selection:
+                            tasks.append(selection)
                         for task in tasks:
                             task.cancel()
                         await asyncio.gather(*tasks, return_exceptions=True)

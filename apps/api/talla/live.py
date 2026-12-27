@@ -4,12 +4,14 @@ import json
 import math
 import secrets
 import struct
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from .turns import Turns
+from .studio import Profile, RecommendRequest
 from datetime import UTC, datetime, timedelta
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Response, WebSocket
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 from starlette.websockets import WebSocketDisconnect
 
 
@@ -28,6 +30,13 @@ class Start(BaseModel):
     mode: Literal["mixed"]
 
 
+class TextTurn(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    turnId: str = Field(min_length=1, max_length=100)
+    text: str = Field(min_length=3, max_length=300)
+    baseVersion: int | None = Field(ge=0)
+
+
 class Consent(BaseModel):
     model_config = ConfigDict(extra="forbid")
     sessionId: str
@@ -44,6 +53,7 @@ class Session:
     ticket: str = ""
     deadline: datetime | None = None
     generation: str = ""
+    turns: Turns = field(default_factory=Turns)
 
 
 Key = Annotated[str, Header(alias="Idempotency-Key", min_length=1, max_length=128)]
@@ -53,8 +63,9 @@ TONE = b"\x03" + b"".join(
 )
 
 
-def routes(principal, origin: str, provider="mock", transport=None, sample_style=None) -> APIRouter:
+def routes(principal, origin: str, provider="mock", transport=None, profiles=None) -> APIRouter:
     router = APIRouter(prefix="/v1")
+    profiles = {} if profiles is None else profiles
     sessions: dict[str, Session] = {}
     replies: dict[tuple, tuple] = {}
 
@@ -87,6 +98,34 @@ def routes(principal, origin: str, provider="mock", transport=None, sample_style
             return {"sessionId": sid, "snapshot": {"status": "new"},
                     "expiresAt": sessions[sid].expires}
         return once(uid, "start", key, body, create)
+
+    @router.get("/sessions/{sid}")
+    async def snapshot(sid: str, uid: str = Depends(principal)) -> dict:
+        session = owned(sid, uid)
+        return dict(sessionId=sid, expiresAt=session.expires, snapshot=dict(
+            currentLook=session.turns.current, version=session.turns.version,
+            lastTurn=session.turns.last))
+
+    @router.post("/sessions/{sid}/turns", status_code=202)
+    async def submit(sid: str, body: TextTurn, key: Key, uid: str = Depends(principal)) -> dict:
+        session = owned(sid, uid)
+        turns = session.turns
+        if provider != "mock":
+            raise HTTPException(403, "Synthetic audio only in provider tests")
+        def begin() -> dict:
+            if body.turnId in turns.seen or turns.running or body.baseVersion != (turns.version or None):
+                raise HTTPException(409, "Refresh the current look")
+            return {"runId":identifier()}
+
+        reply = once(uid, ("turn", sid), key, body, begin)
+        if body.turnId not in turns.seen:
+            async def no_socket_event(*args, **kwargs) -> None:
+                pass
+            await turns.submit_request(body.turnId, RecommendRequest(prompt=body.text),
+                                       profiles.get(uid, Profile()), no_socket_event,
+                                       lambda: sessions.get(sid) is session and session.expires > now(),
+                                       run_id=reply["runId"])
+        return reply
 
     @router.post("/consents", status_code=201)
     async def grant(body: Consent, key: Key, uid: str = Depends(principal)):
@@ -140,8 +179,8 @@ def routes(principal, origin: str, provider="mock", transport=None, sample_style
                 return await ws.close(1008)
             s.ticket = ""
             generation = s.generation = identifier()
-            if provider == "mock" and sample_style:
-                ws.state.recommend = lambda prompt: sample_style(s.uid, prompt)
+            ws.state.turns = s.turns
+            ws.state.profile = lambda: profiles.get(s.uid, Profile())
             await (transport or stream)(ws, sid, generation, lambda: (
                 sessions.get(sid) is s and s.expires > now()
                 and s.generation == generation and s.consent == auth["liveConsentId"]
@@ -159,11 +198,11 @@ async def stream(ws: WebSocket, sid: str, generation: str, active) -> None:
     mic = camera = False
     last_frame = 0.0
 
-    async def emit(name: str, **payload):
+    async def emit(kind: str, *, run_id=None, turn_id=None, **payload):
         nonlocal seq
         seq += 1
-        await ws.send_json(dict(v=1, type=name, seq=seq, generationId=generation,
-                                sessionId=sid, runId=None, turnId=None,
+        await ws.send_json(dict(v=1, type=kind, seq=seq, generationId=generation,
+                                sessionId=sid, runId=run_id, turnId=turn_id,
                                 at=now().isoformat(), payload=payload))
 
     await emit("session.started", status="mock")
@@ -208,12 +247,25 @@ async def stream(ws: WebSocket, sid: str, generation: str, active) -> None:
             mic, camera = payload["mic"], payload["camera"]
             if type(mic) is not bool or type(camera) is not bool:
                 break
-        elif kind == "style.sample" and hasattr(ws.state, "recommend"):
-            prompt = "Men's dinner with shoes under AED 500"
+        elif kind == "style.sample":
+            presets = {"dinner": "Men's dinner with shoes under AED 500",
+                       "office": "Office separates",
+                       "modest": "Modest family gathering with a layer"}
+            preset = control.get("payload", {}).get("preset", "dinner")
+            prompt = presets[preset]
+            turn = control.get("turnId") or identifier()
+            if not isinstance(turn, str) or len(turn) > 100:
+                break
+            if turn in ws.state.turns.seen:
+                continue
             await emit("caption.delta", speaker="Mock request", text=prompt, final=True)
-            result = await ws.state.recommend(prompt)
-            if active():
-                await emit("outfit.ready", **result)
+            result = await ws.state.turns.submit_request(
+                turn, RecommendRequest(prompt=prompt), ws.state.profile(), emit, active)
+            if active() and result and result["outfits"]:
+                look = result["outfits"][0]
+                names = ", ".join(i["name"] for i in look["items"])
+                await emit("caption.delta", speaker="Mock stylist",
+                           text=f"{names}. AED {look['total_minor']/100:.2f}. Stock unverified.", final=True)
         elif kind == "turn.interrupt":
             await emit("audio.end", speaker="Mock stylist", interrupted=True)
         elif kind == "ping":

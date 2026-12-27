@@ -72,6 +72,15 @@ def interpret(body: RecommendRequest, profile: Profile) -> cat.Request:
     def mentions(pattern: str) -> bool:
         return bool(re.search(r"\b(?:" + pattern + r")\b", text))
 
+    if (mentions("men|man") and mentions("women|woman")) or (
+        body.gender == "men" and mentions("women|woman")) or (
+        body.gender == "women" and mentions("men|man")):
+        raise HTTPException(422, "Which collection should I use?")
+    if mentions("dinner") and mentions("without shoes|no shoes"):
+        raise HTTPException(422, "Dinner looks include shoes. Would you like a different occasion?")
+    if mentions("owned|own|already have|my own") and not mentions("handbag|bag"):
+        raise HTTPException(422, "Owned items require confirmation. Please request a catalog look.")
+    own_bag = mentions("handbag|bag") and mentions("owned|own|already have|my own")
     occasion = body.occasion or next((tag for pattern,tag in [
         ("office|work|business", "office"), ("dinner|evening","evening"),
         ("summer|heat|hot","summer"), ("smart casual","smart casual"),
@@ -88,7 +97,8 @@ def interpret(body: RecommendRequest, profile: Profile) -> cat.Request:
         inclusive=True if inclusive is None else inclusive, shoes=shoes,
         modest=body.modest if body.modest is not None else profile.modest or mentions("modest"),
         required_categories=[k for k in ("shirt","trousers","skirt","jeans") if mentions(k)],
-        accessories=[k for k in ("handbag","belt") if mentions(k)],
+        accessories=(["handbag"] if mentions("handbag|bag") and not own_bag else [])
+                    + (["belt"] if mentions("belt") else []),
         structure=structure, occasion=occasion, prefer_layer=mentions("layer|blazer|abaya"),
         sizes=profile.sizes, colors=profile.colors, fits=profile.fits, styles=profile.styles,
         preferred_materials=profile.preferred_materials + (["linen","cotton"] if occasion=="summer" else []))
