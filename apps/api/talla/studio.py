@@ -49,12 +49,15 @@ def snapshot() -> dict:
 
 def interpret(body: RecommendRequest, profile: Profile) -> cat.Request:
     text = body.prompt.casefold()
-    amount = re.search(r"\b(under|below|less than|at most|up to|max(?:imum)?)\s*(?:aed\s*)?(\d+(?:\.\d{1,2})?)\b", text)
+    amounts = list(re.finditer(r"\b(under|below|less than|at most|up to|max(?:imum)?)\s*(?:aed\s*)?(\d+(?:\.\d{1,2})?)\b", text))
+    if len(amounts) > 1 or (not amounts and re.search(r"\b(?:under|below|less than|at most|up to|aed)\b", text)):
+        raise HTTPException(422, "Specify one numeric limit such as under AED 500")
+    amount = amounts[0] if amounts else None
     budget = (body.budget_aed or profile.budget_aed) * 100
     inclusive = body.inclusive
     if amount:
         spoken = int(Decimal(amount[2]) * 100)
-        if not spoken or (body.budget_aed and budget != spoken):
+        if not 0 < spoken <= 2000000 or re.match(r"[.,]\d", text[amount.end():]) or (body.budget_aed and budget != spoken):
             raise HTTPException(422, "Use one positive budget")
         budget = spoken
         inclusive = amount[1] not in {"under", "below", "less than"}

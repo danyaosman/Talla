@@ -107,3 +107,9 @@ def test_unknown_size_and_prompt_budget():
     assert client.post(url,json={"prompt":prompt,"budget_aed":700}).status_code == 422
     assert client.put("/v1/profile",json={"sizes":{"shoes":"not listed"}}).status_code == 200
     assert client.post(url,json={"prompt":prompt}).json()["status"] == "unsatisfiable"
+
+
+def test_ambiguous_limits_fail_closed():
+    client = make_client()
+    for prompt in ("under 500 or under 600", "under AED 499.999", "under five hundred"):
+        assert client.post("/v1/outfits/recommend",json={"prompt":prompt}).status_code == 422

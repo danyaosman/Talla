@@ -20,7 +20,12 @@ test("approved Gemini synthetic live run",async ({page})=>{
   }
   if(process.env.CATALOG_LIVE==="style"){
     await expect(page.getByText(/ADK Style Director/)).toBeVisible();
-    await expect(page.getByRole("heading",{name:/Look 1/})).toContainText("457.00");
+    const heading=page.getByRole("heading",{name:/Look 1/});
+    await expect(heading).toBeVisible();
+    const total=Number((await heading.innerText()).split("AED ")[1]);
+    expect(total).toBeGreaterThan(0);
+    expect(total).toBeLessThan(500);
+    await expect(page.locator('[aria-live="polite"] article')).toHaveCount(3);
   }
   console.log(await page.locator("output").innerText());
   await click("End call");
