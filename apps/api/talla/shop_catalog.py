@@ -1,8 +1,11 @@
-"""Deterministic private sandbox variant plan and explicit development-store sync."""
+"""Match existing imported variants. Shopify reads only, local Firestore writes."""
 import argparse
 import hashlib
 import json
 import os
+import re
+import csv
+from pathlib import Path
 from datetime import UTC, datetime
 from functools import lru_cache
 
@@ -10,7 +13,7 @@ from fastapi import HTTPException
 from google.auth.credentials import AnonymousCredentials
 from google.cloud import firestore
 
-from .shopify import Shopify, TAG, require, fils
+from .shopify import Shopify, require, fils
 from .studio import cat, snapshot
 
 
@@ -26,100 +29,115 @@ def digest(data: object) -> str:
 
 
 def sizes(product: dict) -> list[str]:
-    if product["variants"]:
-        return list(dict.fromkeys(cat.labels(product)))
-    if product["category"]=="shoes":
-        return list(map(str,range(36,42) if product["gender"]=="women" else range(39,46)))
-    return ["One size"] if product["category"] in ("accessory","handbag","belt") else ["S","M","L","XL"]
+    # Imported test stock is independent of observed retailer availability.
+    return list(dict.fromkeys(v["size"] for v in product["variants"])) or ["Sandbox - Unspecified"]
 
 
 def variants(p: dict) -> list[dict]:
-    color = p["attributes"]["primary_color"]
-    ref = p["product_id"]
-    return [dict(product=ref,key=ref+"-"+digest([color,size])[:12],size=size,color=color,
-                 sandboxSize=not bool(p["variants"]),price=cat.price(p),currency="AED") for size in sizes(p)]
+    color=p["attributes"]["primary_color"]
+    ref=p["product_id"]
+    return [dict(product=ref,key=ref+"-"+re.sub("[^A-Z0-9]+","-",size.upper()).strip("-"),
+                 size=size,color=color,sandboxSize=not bool(p["variants"]),
+                 price=cat.price(p),currency="AED") for size in sizes(p)]
 
 
 def mapping_ref(domain: str, ref: str):
     return database().collection("shopifyStores").document(domain).collection("products").document(ref)
 
 
-def product_input(p: dict, location: str, previous: dict | None) -> dict:
-    rows = variants(p)
-    ref = p["product_id"]
-    require(rows and len(rows)<=100 and len({v["key"] for v in rows})==len(rows),"Check sizes for "+ref)
-    options = [{"name":name,"values":[{"name":s} for s in dict.fromkeys(v[name.lower()] for v in rows)]}
-               for name in ("Size","Color")]
-    ids = {v["sku"]:v["id"] for v in previous["variants"]["nodes"]} if previous else {}
-    require(set(ids)<=set(v["key"] for v in rows),"Unrecognized or removed SKU on "+ref+". Review before syncing.")
-    inputs = []
-    for v in rows:
-        price = v["price"]
-        variant = dict(price=f"{price//100}.{price%100:02}",sku=v["key"],taxable=False,
-                       inventoryPolicy="DENY",inventoryItem=dict(tracked=True,requiresShipping=False),
-                       inventoryQuantities=[dict(locationId=location,name="available",quantity=10)],
-                       optionValues=[dict(optionName=n,name=v[n.lower()]) for n in ("Size","Color")])
-        if v["key"] in ids:
-            variant["id"] = ids[v["key"]]
-        inputs.append(variant)
-    return dict(title="[Talla sandbox] "+p["name"],handle=ref.lower(),tags=[TAG,ref],status="ACTIVE",
-                vendor="Talla sandbox",productOptions=options,variants=inputs,
-                metafields=[dict(namespace="talla",key=k,type="single_line_text_field",value=value)
-                            for k,value in (("source",p["commerce"]["product_url"]),("retailer",p["retailer"]),
-                                            ("product_id",ref))])
+def expected(catalog: dict, source: Path | None=None) -> dict:
+    plan={v["key"]:v for p in catalog.values() for v in variants(p)}
+    if source:
+        with source.open(encoding="utf-8-sig",newline="") as csv_file:
+            rows=list(csv.DictReader(csv_file))
+        require(len(rows)==len(plan) and {r["SKU"] for r in rows}==set(plan),"CSV SKU mismatch.")
+        for row in rows:
+            v=plan[row["SKU"]]
+            require(row["URL handle"]==v["product"].lower() and row["Option1 value"]==v["size"]
+                    and row["Option2 value"]==v["color"] and fils(row["Price"])==v["price"]
+                    and row["Fulfillment service"]=="manual", "CSV mismatch for "+v["key"])
+    return plan
 
 
-def sync_one(shop: Shopify, p: dict) -> dict:
-    ref = p["product_id"]
-    store = shop.verify()
-    doc = mapping_ref(shop.domain,ref)
-    saved = doc.get(timeout=4,retry=None).to_dict()
-    lookup = {"id":saved["id"]} if saved else {"handle":ref.lower()}
-    previous = shop.graphql("""query($key:ProductIdentifierInput!){productByIdentifier(identifier:$key){
-       id tags variants(first:100){nodes{id sku}}}}""",key=lookup)["productByIdentifier"]
-    require(not saved or (previous and saved["store"]==store),"Mapped product or store changed.")
-    require(not previous or {TAG,ref}<=set(previous["tags"]),"Refusing to change unrelated product.")
-    data = product_input(p,shop.location,previous)
-    result = shop.graphql("""mutation($key:ProductSetIdentifiers!,$input:ProductSetInput!){
-      productSet(identifier:$key,input:$input,synchronous:true){userErrors{field}
-        product{id variants(first:100){nodes{id sku price inventoryQuantity}}}}}""",
-      key=lookup,input=data)["productSet"]["product"]
-    actual = {v["sku"]:v for v in result["variants"]["nodes"]}
-    rows = variants(p)
-    require(set(actual)=={v["key"] for v in rows},"Incomplete variant sync.")
-    for v in rows:
-        a = actual[v["key"]]
-        require(fils(a["price"])==v["price"],"Incorrect price after sync.")
-        v.update(gid=a["id"],productGid=result["id"],inventory=a["inventoryQuantity"],sku=v["key"])
-    record = dict(id=result["id"],store=store,location=shop.location,version=digest(p),
-                  synced=datetime.now(UTC).isoformat(),variants=rows)
-    doc.set(record,retry=None,timeout=5)
-    return dict(product=ref,id=result["id"],variants=len(rows),operation="updated" if previous else "created")
+QUERY="""query($loc:ID!,$after:String){
+  productVariants(first:50,query:"sku:TALLA-*",after:$after){
+    pageInfo{hasNextPage endCursor}
+    nodes{id sku price inventoryPolicy selectedOptions{name value}
+      product{id handle status tags}
+      inventoryItem{tracked requiresShipping inventoryLevel(locationId:$loc){
+        quantities(names:["available"]){quantity}}}
+    }
+  }
+}"""
+
+
+def sync(shop: Shopify, catalog: dict, plan: dict) -> int:
+    store=shop.verify()
+    print("Approved AED development store and active manual location verified.",flush=True)
+    shop.permissions()
+    print("Required access scopes verified.",flush=True)
+    found: dict[str,list]={}
+    cursor=None
+    while True:
+        page=shop.graphql(QUERY,loc=shop.location,after=cursor)["productVariants"]
+        for row in page["nodes"]:
+            sku=row["sku"] or ""
+            if sku.startswith("TALLA-"):
+                found.setdefault(sku,[]).append(row)
+        if not page["pageInfo"]["hasNextPage"]:
+            break
+        cursor=page["pageInfo"]["endCursor"]
+        require(cursor,"Incomplete Shopify pagination.")
+    missing=[]
+    mapped={}
+    for sku,v in plan.items():
+        options=found.get(sku,[])
+        if len(options)!=1:
+            missing.append((sku,"missing" if not options else "duplicate SKU"))
+            continue
+        row=options[0]
+        try:
+            inventory=shop.validate_variant(row,v)
+            require(fils(row["price"])==v["price"],"price mismatch")
+            product=row["product"]["id"]
+            mapped.setdefault(v["product"],[]).append(dict(**v,sku=sku,inventory=inventory,
+                        gid=row["id"],productGid=product,requiresShipping=row["inventoryItem"]["requiresShipping"]))
+        except HTTPException as e:
+            missing.append((sku,e.detail))
+    extra=sorted(set(found)-set(plan))
+    print("Unmatched:",missing,"Extra SKUs:",extra,flush=True)
+    require(mapped,"No verified matches. Check store, scopes and imported SKUs.")
+    batch=database().batch()
+    for ref,p in catalog.items():
+        rows=mapped.get(ref,[])
+        doc=mapping_ref(shop.domain,ref)
+        if not rows:
+            batch.delete(doc)
+            continue
+        require(len({r["productGid"] for r in rows})==1,"Conflicting product mapping.")
+        batch.set(doc,dict(id=rows[0]["productGid"],store=store,location=shop.location,version=digest(p),
+                     synced=datetime.now(UTC).isoformat(),variants=rows))
+    batch.commit(retry=None,timeout=12)
+    qty=[r["inventory"] for rows in mapped.values() for r in rows]
+    print(f"Mapped {len(mapped)} products and {len(qty)} variants. Stock range {min(qty)} to {max(qty)}.")
+    return int(bool(missing or extra))
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--apply",metavar="APPROVED.myshopify.com")
-    args = parser.parse_args()
-    shop = Shopify()
-    data = snapshot()
-    count = sum(len(product_input(p,"plan",None)["variants"]) for p in data.values())
-    print(f"Validated {len(data)} products, {count} sandbox variants.")
-    if not args.apply:
-        return
-    shop.configured()
-    require(args.apply==shop.domain,"Store must match configured development store.")
-    report = []
-    for p in data.values():
-        try:
-            result = sync_one(shop,p)
-        except Exception as e:
-            result = dict(product=p["product_id"],error=e.detail if isinstance(e,HTTPException) else type(e).__name__)
-        print(json.dumps(result),flush=True)
-        report.append(result)
-        if "error" in result:
-            raise SystemExit("Stopped. Inspect the last product and mapping before manually resuming.")
-    print("Synchronized",len(report),"products and",count,"variants.")
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--map",action="store_true",help="Read Shopify and refresh local GID mappings")
+    parser.add_argument("--startup",action="store_true",help="Refresh only if sandbox integration is explicitly enabled")
+    parser.add_argument("--csv",type=Path,help="Check the original import file locally")
+    args=parser.parse_args()
+    try:
+        catalog=snapshot()
+        plan=expected(catalog,args.csv)
+        print(f"Validated {len(catalog)} products, {len(plan)} sandbox variants.",flush=True)
+        shop=Shopify()
+        if args.map or (args.startup and shop.enabled):
+            raise SystemExit(sync(shop,catalog,plan))
+    except HTTPException as exc:
+        raise SystemExit(exc.detail) from None
 
 
 if __name__=="__main__":

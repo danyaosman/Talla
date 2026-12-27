@@ -155,7 +155,7 @@ section .policy[open] p{max-width:70ch;margin:1rem 0}
 .bag-costs .total{margin:.6rem 0}
 .look-actions{flex-wrap:wrap}
 .piece-price{gap:.28rem}
-@media(max-width:520px){.look-actions button{font-size:.74rem;padding:.4rem .48rem}.bag-toggle{padding:.35rem}.bag-toggle svg{display:none}}
+@media(max-width:520px){.look-actions button{font-size:.74rem;padding:.4rem .48rem}.bag-toggle{padding:.35rem}.bag-toggle svg{width:16px;height:16px}}
 
 @media(min-width:1200px){
   .studio:has(.bag){margin-right:max(0px,calc(410px - (100vw - 1280px)/2))}

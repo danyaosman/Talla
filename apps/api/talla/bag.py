@@ -21,7 +21,7 @@ class Action(BaseModel):
     items: list[str] = Field(default_factory=list,max_length=10)
     exclude: list[str] = Field(default_factory=list,max_length=10)
     owned: list[str] = Field(default_factory=list,max_length=10)
-    size: str | None = Field(default=None,min_length=1,max_length=20)
+    size: str | None = Field(default=None,min_length=1,max_length=32)
     quantity: int | None = Field(default=None,ge=1,le=10)
     preview: bool = False
     cheaper: bool = False

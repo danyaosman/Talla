@@ -11,7 +11,7 @@ from pydantic import ValidationError
 
 from talla import bag, checkout
 from talla.shopify import Shopify,TAG,fils
-from talla.shop_catalog import product_input
+from talla.shop_catalog import expected
 from talla.studio import Profile,RecommendRequest,style
 
 
@@ -58,9 +58,8 @@ def test_catalog_and_fils():
     assert fils("1.01")==101
     with pytest.raises(HTTPException):
         fils("0.001")
-    plan=[product_input(p,"here",None) for p in bag.snapshot().values()]
-    assert len(plan)==30 and sum(len(p["variants"]) for p in plan)==129
-    assert all("files" not in p and all(not v["inventoryItem"]["requiresShipping"] for v in p["variants"]) for p in plan)
+    plan=expected(bag.snapshot())
+    assert len({v["product"] for v in plan.values()})==30 and len(plan)==98
     q=bag.cat.Request(prompt="test",gender="men",budget=50000,inclusive=False)
     assert not bag.budget_ok(50000,[],q) and bag.budget_ok(49999,[],q)
     q.inclusive=True
@@ -202,7 +201,12 @@ def test_receipt_requires_matching_unpaid_order(prepared,outcome):
 def test_mapping_and_non_integer_money():
     with pytest.raises(HTTPException):
         fils("-0.01")
-    for p in bag.snapshot().values():
-        plan=product_input(p,"location",None)
-        previous={"variants":{"nodes":[{"sku":v["sku"],"id":v["sku"]} for v in plan["variants"]]}}
-        assert all(v["sku"]==v["id"] for v in product_input(p,"location",previous)["variants"])
+    line=expected(bag.snapshot())["TALLA-M-003-S"]
+    row=dict(sku=line["key"],inventoryPolicy="DENY",
+             product=dict(handle="talla-m-003",status="ACTIVE",tags=["sandbox-only","sandbox-inventory"]),
+             selectedOptions=[dict(name="Size",value="S"),dict(name="Color",value=line["color"])],
+             inventoryItem=dict(tracked=True,inventoryLevel=dict(quantities=[dict(quantity=3)])))
+    assert Shopify.validate_variant(row,line)==3
+    for change in (dict(size="M"),dict(quantity=4),dict(product="TALLA-M-004")):
+        with pytest.raises(HTTPException):
+            Shopify.validate_variant(row,line|change)

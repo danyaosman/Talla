@@ -128,7 +128,7 @@ export function useShopping(result:Recommendation|null,restore:(r:Recommendation
               <button className="quiet" disabled={frozen||!result} onClick={()=>edit("remove",i.product)}>Remove</button>
               <button className="quiet" disabled={frozen||!result} onClick={()=>edit("replace",i.product)}>Replace</button>
             </div>
-            <div className="caption">{i.sandboxSize?"Test sizes":"Catalog sizes"} &middot; {i.availability}</div>
+            <div className="caption">{i.sandboxSize?"Test size only":"Catalog sizes"} &middot; {i.availability}</div>
           </>}
         </div>
       </article>)}
