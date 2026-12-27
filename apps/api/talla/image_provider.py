@@ -67,27 +67,40 @@ class NanoBanana:
             raise HTTPException(422,"Unsupported reference combination or input size.")
         config = types.GenerateContentConfig(response_modalities=["IMAGE"],
             image_config=types.ImageConfig(image_size="1K",aspect_ratio="2:3"),
-            candidate_count=1,max_output_tokens=4096)
+            candidate_count=1,
+            http_options=types.HttpOptions(timeout=150000, retry_options=types.HttpRetryOptions(attempts=1)))
+        start, rid = monotonic(), uuid4().hex
         try:
-            async with lab.client().aio as api:
-                start, rid = monotonic(), uuid4().hex
+            client = lab.client()
+            async with client.aio as api:
                 lab.record("image_dispatch",start,request=rid,model=self.model)
                 result = await api.models.generate_content(model=self.model,contents=content,config=config)
         except Exception as exc:
+            lab.record("image_error",start,request=rid,**lab.diagnostic(exc))
             code = getattr(exc,"code",None)
+            if isinstance(exc,TimeoutError) or "timeout" in type(exc).__name__.lower():
+                raise TimeoutError from exc
             if code==429:
                 zero = "limit: 0" in str(exc).lower()
                 raise HTTPException(429,"No model quota." if zero else "Provider rate limit reached.") from exc
-            if code in (400,401,402,403,404):
-                raise HTTPException(503,"Image model access or request denied.") from exc
-            raise
+            reasons = {400:"Google rejected the reference images or generation settings.",
+                       401:"Google rejected the API key.",402:"Check Google billing credits.",
+                       403:"Google denied access to this image model.",404:"Image model unavailable.",
+                       503:"Google image generation is temporarily unavailable."}
+            if isinstance(code,int):
+                raise HTTPException(502,f"Gemini {code}. "+reasons.get(code,"Image generation failed.")) from exc
+            raise HTTPException(502,"Gemini connection failed ("+type(exc).__name__+"). The request may have been billed.") from exc
+        finishes = [getattr(c.finish_reason,"value",None) for c in result.candidates or []]
+        lab.record("image_response",start,request=rid,finish=finishes)
         if getattr(getattr(result,"prompt_feedback",None),"block_reason",None) or any(
             any(term in str(c.finish_reason) for term in ("SAFETY","PROHIBITED","BLOCKLIST"))
             for c in result.candidates or []):
             raise HTTPException(403,"Image provider safety rejection.")
-        outputs = [p.inline_data for p in result.parts or [] if p.inline_data and not p.thought]
+        parts = [p for c in result.candidates or [] for p in getattr(c.content,"parts",None) or []]
+        outputs = [p.inline_data for p in (parts or result.parts or [])
+                   if p.inline_data and not p.thought and (p.inline_data.mime_type or "").startswith("image/")]
         if len(outputs)!=1 or not outputs[0].data:
-            raise HTTPException(502,"Image provider returned no usable preview.")
+            raise HTTPException(502,"Gemini returned no single usable image ("+str(next(iter(finishes),None) or "empty response")+").")
         usage = result.usage_metadata
         counts = {key:getattr(usage,key,None) or 0 for key in
                   ("prompt_token_count","thoughts_token_count","candidates_token_count","total_token_count")}

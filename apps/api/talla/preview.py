@@ -170,7 +170,7 @@ async def read_photo(request: Request, consent: str) -> bytes:
 
 
 class PreviewService:
-    def __init__(self, provider, *, timeout: float = 60):
+    def __init__(self, provider, *, timeout: float = 165):
         self.provider = provider
         self.timeout = timeout
         self.usage: dict[str,list[float]] = {}
@@ -188,6 +188,8 @@ class PreviewService:
         same = [j for j in state.jobs.values() if j.body.photoId == body.photoId and (j.body.outfitId,j.body.version,j.body.rank) ==
                 (body.outfitId,body.version,body.rank)]
         if lab.personal():
+            if any(j.body.consentId == body.consentId for j in state.jobs.values()):
+                raise HTTPException(409,"This image request was already submitted.")
             if same and (same[-1].info["status"] not in ("failed","cancelled","completed","unknown")
                          or same[-1].body.consentId == body.consentId):
                 raise HTTPException(409,"Wait for the current preview and confirm again.")
@@ -238,6 +240,8 @@ class PreviewService:
                 job.mark("finalizing",usage=usage,estimatedUsd=cost)
                 output,dimensions = await asyncio.to_thread(clean_image,data,mime,output=True)
                 if self.provider.name=="gemini":
+                    if output == session.preview.photo:
+                        raise HTTPException(502,"Gemini returned the original photograph.")
                     fresh = await asyncio.to_thread(self.provider.references,job.garments)
                     if tuple(i[0] for i in fresh) != job.assets:
                         raise HTTPException(403,"Garment authorization changed.")
@@ -250,12 +254,15 @@ class PreviewService:
         except TimeoutError:
             job.mark("unknown",code="TIMEOUT",message="Timed out. The provider may still charge. No retry was sent.")
         except HTTPException as exc:
-            message = "Invalid preview image." if exc.status_code in (413,422) else exc.detail
+            message = exc.detail
             job.mark("failed",code=str(exc.status_code),message=message)
-        except Exception:
-            job.mark("unknown",code="UNCONFIRMED",message="Provider outcome unknown. Do not resubmit.")
+        except Exception as exc:
+            job.mark("unknown",code="UNCONFIRMED",message="Preview interrupted during "+job.info["status"]+
+                     " ("+type(exc).__name__+"). Check usage before starting again.")
         finally:
             job.info["latencyMs"] = round((monotonic()-start)*1000)
+            if self.provider.name=="gemini":
+                lab.record("preview_finished",start,events=job.info["events"],code=job.info.get("code"))
 
 def mount(router: APIRouter, principal, sessions, owned, service: PreviewService) -> None:
     def find(uid: str, ref: str):
