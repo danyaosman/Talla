@@ -15,7 +15,9 @@ export function Gate({children}: {children: React.ReactNode}) {
     setError("");
     try {
       await signInAnonymously(localAuth());
-      setUid((await request("/me")).profile.uid);
+      const me=await request("/me");
+      if(!me.personal || me.provider!=="gemini")throw Error("Gemini unavailable");
+      setUid(me.profile.uid);
     } catch {
       setError("Check the local Auth emulator and API, then try again.");
     } finally { setBusy(false); }
@@ -36,10 +38,10 @@ export function Gate({children}: {children: React.ReactNode}) {
       </nav>}
     </header>
     {uid ? children : <main className="welcome">
-      <small>Private preview · Local emulator</small>
+      <small>Your private fitting room</small>
       <h1>Personal Styling Studio</h1>
-      <p>Explore the studio with a temporary guest account and synthetic media.</p>
-      <button disabled={busy} onClick={enter}>{busy ? "Signing in…" : "Sign in as demo guest"}</button>
+      <p>Speak with your stylist, explore the collection and try on a look.</p>
+      <button disabled={busy} onClick={enter}>{busy ? "Signing in…" : "Enter Studio"}</button>
       {error && <p role="alert">{error}</p>}
     </main>}
   </div>;

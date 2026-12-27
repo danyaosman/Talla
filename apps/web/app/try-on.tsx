@@ -5,7 +5,7 @@ import {privateRequest,request} from "./api";
 import type {Recommendation} from "./collection";
 
 type Job={jobId:string;outfitId:string;version:number;rank:number;photoId:string;
-  status:string;message?:string;resultAssetId?:string;provider:string;events:string[]};
+  status:string;message?:string;resultAssetId?:string;provider:string;estimatedUsd?:number;events:string[]};
 const stages:Record<string,string>={pending:"Request received",validating:"Checking outfit",
   preparing:"Preparing references",generating:"Processing preview",finalizing:"Checking output",
   completed:"Preview ready",failed:"Preview unavailable",cancelled:"Discarded",unknown:"Outcome unknown"};
@@ -46,7 +46,7 @@ export default function TryOn({result,rank,video,close}:{result:Recommendation;r
   const box=useRef<HTMLDivElement>(null);
   const {sessionId,outfitId,version}=result;
   const binding={sessionId,outfitId,version,rank};
-  const mock=provider==="mock";
+
   const look=result.outfits.find(o=>o.rank===rank)!;
 
   useEffect(()=>{
@@ -56,9 +56,15 @@ export default function TryOn({result,rank,video,close}:{result:Recommendation;r
     request("/sessions/"+sessionId).then(({snapshot:s,expiresAt})=>{
       if(!active)return;
       if(s.version!==version || s.rank!==rank) throw Error("Outfit changed. Select a fresh look.");
-      expiry=window.setTimeout(()=>{
+      expiry=window.setTimeout(async()=>{
+        try{
+          const updated=await request("/sessions/"+sessionId);
+          if(!active)return;
+          if(Date.parse(updated.expiresAt)>Date.now()){reload(n=>n+1);return;}
+        }catch{if(!active)return;}
         setExpired(true);setPhoto("");setCamera(false);setDraft(undefined);setJob(undefined);
       },Math.max(0,Date.parse(expiresAt)-Date.now()));
+      if(s.previewProvider!=="gemini")throw Error("Gemini image generation unavailable.");
       setProvider(s.previewProvider);
       setPhoto(s.photoId||"");
       setUsed(s.previews.length);
@@ -78,7 +84,11 @@ export default function TryOn({result,rank,video,close}:{result:Recommendation;r
     let active=true,owned:MediaStream|undefined;
     const el=feed.current;
     async function open(){
-      const shared=video?.srcObject instanceof MediaStream && !video.hidden ? video.srcObject:null;
+      const shared=video?.srcObject instanceof MediaStream ? video.srcObject:null;
+      if(shared && (video?.hidden || !shared.getVideoTracks().some(t=>t.enabled && t.readyState==="live"))){
+        if(active){setCamera(false);setError("Resume your call camera first or upload a full-body photograph.");}
+        return;
+      }
       const stream=shared || await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1600}},audio:false});
       if(!shared)owned=stream;
       if(!active){owned?.getTracks().forEach(t=>t.stop());return;}
@@ -104,7 +114,7 @@ export default function TryOn({result,rank,video,close}:{result:Recommendation;r
   }
   function capture(){
     const v=feed.current;
-    if(!v?.videoWidth){setError("Wait for the camera preview.");return;}
+    if(!v?.videoWidth || !(v.srcObject instanceof MediaStream) || !v.srcObject.getVideoTracks().some(t=>t.enabled && t.readyState==="live")){setError("Wait for the camera preview.");return;}
     const c=document.createElement("canvas");
     c.width=v.videoWidth;c.height=v.videoHeight;
     c.getContext("2d")?.drawImage(v,0,0);
@@ -134,7 +144,7 @@ export default function TryOn({result,rank,video,close}:{result:Recommendation;r
     setConsent(false);
     try{
       const next=await request("/tryons","POST",{...binding,photoId:photo,consentId,
-        regenerateOf:job?.status==="completed"?job.jobId:null});
+        regenerateOf:job?.jobId??null});
       setJob(next);setUsed(n=>n+1);setCompare(false);
     }catch(e){
       if(e instanceof TypeError)setOffline(true);
@@ -145,7 +155,7 @@ export default function TryOn({result,rank,video,close}:{result:Recommendation;r
   if(expired)return <p role="status">Session expired. Request a new look.</p>;
   return <div ref={box} className="tryon">
     <h3 className="font-serif text-2xl">Try it on</h3>
-    {provider && <p>{mock?"Simulation only. This rehearsal returns your original photo unchanged. No images go to Gemini.":"Gemini image editing. Only reviewed garment references can be used."}</p>}
+    {provider && <p>Nano Banana &middot; {used} session requests{job?.estimatedUsd!==undefined && <> &middot; Last estimate US${job.estimatedUsd.toFixed(4)}</>}</p>}
     {!done && <p>Stand naturally in good light against a plain background. Show your face and full body without obstructions. JPEG, PNG or WebP up to 8 MiB.</p>}
     {error && <p role="alert">{error}</p>}
     {offline && <button onClick={()=>{setOffline(false);reload(n=>n+1);}}>Check existing request</button>}
@@ -158,17 +168,17 @@ export default function TryOn({result,rank,video,close}:{result:Recommendation;r
       <h4>Look {rank} &middot; AED {(look.total_minor/100).toFixed(2)}</h4>
       <div className={compare?"grid grid-cols-2 gap-2":""}>
         {compare && <figure><figcaption>Before</figcaption><Photo key={photo} id={photo} alt="Before"/></figure>}
-        <figure><figcaption>{mock?"Simulated result":"After"}</figcaption>
+        <figure><figcaption>After</figcaption>
           <Photo key={done} id={done} alt="Outfit preview"/></figure>
       </div>
       <button className="quiet" onClick={()=>setCompare(!compare)}>{compare?"Show result":"Compare before and after"}</button>
-      <p>{mock?"Simulated preview. No garments were rendered.":"AI-generated styling preview. Actual fit and garment appearance may vary."}</p>
+      <p>AI-generated styling preview. Actual fit and garment appearance may vary.</p>
       {look.items.map(i=><a className="block underline" key={i.product_id} href={i.url} target="_blank" rel="noreferrer">View {i.name} at {i.retailer}</a>)}
     </div>}
     {photo && !draft && !done && <Photo key={photo} id={photo} alt="Confirmed reference"/>}
     {camera && <div>
       <video ref={feed} autoPlay muted playsInline/>
-      <p>Capture one still for local review. Nothing uploads until you confirm.</p>
+      <p>Capture one still for local review. Nothing uploads until you confirm. If only your upper body is visible, step back or upload a full-body photo.</p>
       <button onClick={capture}>Capture photograph</button>
       <button className="quiet" onClick={()=>setCamera(false)}>Close camera</button>
     </div>}
@@ -192,11 +202,10 @@ export default function TryOn({result,rank,video,close}:{result:Recommendation;r
       await request("/assets/"+photo,"DELETE");
       setPhoto("");setDraft(undefined);setJob(undefined);setConsent(false);setCompare(false);setOffline(false);
     })}>Delete reference and previews</button>}
-    {photo && !draft && !camera && !running(job) && !offline && (used>=2 ?
-      <p>Session preview allowance used.</p> : (!job || done) && <div>
+    {photo && !draft && !camera && !running(job) && provider && !offline && (<div>
         <label><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/>
-          {mock?" Use my confirmed reference for this local simulation.":" Send my confirmed photo and approved garments for this look to Google Gemini for a paid preview."}</label>
-        <button disabled={!consent || busy} onClick={()=>act(generate)}>{done?"Regenerate once":mock?"Generate simulated preview":"Generate preview"}</button>
+           Send my confirmed full-body photo and selected garment images to Google Gemini for one paid preview.</label>
+        <button disabled={!consent || busy} onClick={()=>act(generate)}>{job?"Generate again":"Generate preview"}</button>
       </div>)}
     <button className="quiet" onClick={close}>Return to styling</button>
   </div>;

@@ -1,4 +1,4 @@
-import {useCallback,useEffect,useRef,useState} from "react";
+import {useCallback,useEffect,useRef} from "react";
 
 type Input = "mic" | "camera";
 
@@ -6,15 +6,11 @@ export function useDevices(){
   const video=useRef<HTMLVideoElement>(null);
   const streams=useRef<Partial<Record<Input,MediaStream>>>({});
   const generation=useRef(0);
-  const [pending,setPending]=useState(false);
-  const [error,setError]=useState("");
-  const [enabled,setEnabled]=useState({mic:false,camera:false});
   const release=useCallback(()=>{
     generation.current++;
     for(const stream of Object.values(streams.current)) stream.getTracks().forEach(t=>t.stop());
     streams.current={};
     if(video.current) video.current.srcObject=null;
-    setEnabled({mic:false,camera:false});
   },[]);
   useEffect(()=>{
     window.addEventListener("pagehide",release);
@@ -26,32 +22,16 @@ export function useDevices(){
     };
   },[release]);
 
-  async function toggle(kind:Input){
-    setError("");
-    const previous=streams.current[kind];
-    if(previous){
-      previous.getTracks().forEach(t=>t.stop());
-      delete streams.current[kind];
-      if(kind==="camera" && video.current) video.current.srcObject=null;
-      setEnabled(v=>({...v,[kind]:false}));
-      return;
-    }
+  async function acquire(){
     const id=generation.current;
-    setPending(true);
-    try{
-      const stream=await navigator.mediaDevices.getUserMedia(kind==="mic"?
-        {audio:{channelCount:1,echoCancellation:true,noiseSuppression:true}}:
-        {video:{width:{ideal:640},height:{ideal:480},facingMode:"user"}});
-      if(generation.current!==id){stream.getTracks().forEach(t=>t.stop());return;}
-      streams.current[kind]=stream;
-      if(kind==="camera" && video.current) video.current.srcObject=stream;
-      stream.getTracks()[0].onended=()=>{
-        if(streams.current[kind]===stream) void toggle(kind);
-      };
-      setEnabled(v=>({...v,[kind]:true}));
-    }catch{
-      setError("Device unavailable. Check Chrome site permissions and close other apps using it.");
-    }finally{setPending(false);}
+    const stream=await navigator.mediaDevices.getUserMedia({
+      audio:{channelCount:1,echoCancellation:true,noiseSuppression:true},
+      video:{width:{ideal:1280},height:{ideal:960},facingMode:"user"}
+    });
+    if(id!==generation.current){stream.getTracks().forEach(t=>t.stop());return;}
+    streams.current.mic=new MediaStream(stream.getAudioTracks());
+    streams.current.camera=new MediaStream(stream.getVideoTracks());
+    if(video.current)video.current.srcObject=streams.current.camera;
   }
 
   async function prepare(send:(data:Uint8Array<ArrayBuffer>)=>void){
@@ -72,5 +52,5 @@ export function useDevices(){
   function setActive(kind:Input, active:boolean){
     streams.current[kind]?.getTracks().forEach(t=>t.enabled=active);
   }
-  return {video,enabled,error,pending,prepare,toggle,release,setActive};
+  return {video,acquire,prepare,release,setActive};
 }

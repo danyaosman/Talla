@@ -94,13 +94,12 @@ export default function Profile() {
 
   return (
     <main>
-      <small>Local preview · Guest account</small>
+      <small>Personal styling</small>
       <h1>My Style &amp; Profile</h1>
       <section>
         <h2>Privacy</h2>
         <p>
-          This preview uses synthetic media and a UAE research snapshot. No personal photos
-          or recordings are saved, and no unverified retailer images are sent to external models.
+          Live audio and video go to Google during a call. The Studio keeps confirmed photographs in session memory. Sending a photo to Gemini for a preview requires separate consent.
         </p>
       </section>
       <section>

@@ -168,7 +168,7 @@ export function OutfitPanel({result,onChange,intent,video}:{result:Recommendatio
         </div>
       </article>
       <div className="text-sm">{look.reason}</div>
-      <div className="mt-2 text-xs text-[#765c52]">{result.mode==="mock"?"Local ranking":"ADK Style Director"} &middot; {result.constraints.inclusive?"At most":"Under"} {money(result.constraints.budget)} &middot; Stock unverified</div>
+      <div className="mt-2 text-xs text-[#765c52]">Style Director &middot; {result.constraints.inclusive?"At most":"Under"} {money(result.constraints.budget)} &middot; Stock unverified</div>
     </> : <div className="my-5 grid min-h-44 place-items-center rounded-2xl border border-dashed border-[#cfbca9] bg-[#faf5ed] px-5 text-center" role="status">
       {result?.reason || "Ask the stylist or build a look below to see your outfit here."}
     </div>}
@@ -208,18 +208,20 @@ export function Styling({onResult,prepare}:{onResult:(value:Recommendation|null)
     setError("");
     // Keep the validated look visible until a replacement is available.
     try {
-      onResult(await request("/outfits/recommend","POST",{
+      const next=await request("/outfits/recommend","POST",{
         prompt:fields.prompt,structure:fields.structure,gender:fields.gender||null,
         inclusive:fields.limit!=="under", shoes:fields.shoes?true:null,
         modest:fields.modest?true:null,budget_aed:fields.amount?Number(fields.amount):null
-      }));
-    } catch { setError("Could not create a look. Check the budget and try again."); }
+      });
+      if(next.outfits.length)onResult(next);
+      else setError(next.reason || "No matching outfit in this collection.");
+    } catch(e) { setError(e instanceof Error?e.message:"Could not create a look."); }
     finally { setBusy(false); }
   }
   const visible = products.filter(p=>(!section || p.gender===section) && (!category || p.category===category)
     && [p.product_id,p.name,p.material,p.primary_color,p.retailer,p.brand].join(" ").toLowerCase().includes(filter.toLowerCase().trim()));
   return <section className="collection">
-    <small>UAE research snapshot · {products.length} listings</small>
+    <small>UAE collection · {products.length} listings</small>
     <h2 className="mt-2">Build a look</h2>
     <p className="text-sm">Snapshot prices and sizes. Stock is unverified. Swipe or use the arrows to browse photos. Select a look to open the try-on panel.</p>
     <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
