@@ -78,7 +78,7 @@ export function Gate({children}: {children: React.ReactNode}) {
     try{localStorage.removeItem(receipt(uid));}finally{await signOut(localAuth());}
   }
   return <div className="mx-auto max-w-7xl px-4 md:px-7 pb-12">
-    <header className="flex flex-wrap items-center justify-between gap-3 py-3">
+    <header className="flex flex-wrap items-center justify-between gap-3 py-[7px]">
       <Link href="/" className="brand-home">
         <Image src="/brand/logo.png" alt={process.env.NEXT_PUBLIC_APP_NAME || "Talla"}
           width={156} height={52} unoptimized loading="eager"/>
