@@ -60,3 +60,50 @@ def test_profile_isolated_per_user_and_applied_to_recommendations():
     assert ref.status_code == 200
     assert ref.json()["status"] == "unsatisfiable"
     assert ref.json()["outfits"] == []
+
+
+def test_director_sample(monkeypatch):
+    import asyncio
+    import json
+    import pytest
+    from fastapi import HTTPException
+    from talla import catalog_director, gemini_stream, lab
+
+    slots = []
+    monkeypatch.setattr(lab, "reserve", slots.append)
+    monkeypatch.setattr(catalog_director, "Gemini", lambda **kwargs: object())
+    args = dict(section="men", budget_fils=50000, inclusive=False, shoes=True, occasion="dinner")
+    assert gemini_stream.style_tool().function_declarations[0].name == "recommend_outfit"
+    with pytest.raises(ValueError):
+        asyncio.run(gemini_stream.delegate_sample({**args, "inclusive": True}, None))
+    assert slots == []
+
+    async def choose(model, payload, row):
+        shortlist = payload["shortlisted_bundles"]
+        assert 1 <= len(shortlist) <= 3
+        assert all(b["total_fils"] < 50000 for b in shortlist)
+        return json.dumps(dict(ids=shortlist[0]["ids"], reason="Test selection"))
+
+    monkeypatch.setattr(catalog_director, "choose", choose)
+    result = asyncio.run(gemini_stream.delegate_sample(args, None))
+    assert slots == ["style-adk"]
+    assert result["mode"] == "adk"
+    assert result["outfits"][0]["total_minor"] == 45700
+
+    async def fake(model, payload, row):
+        return json.dumps(dict(ids=["FAKE"], reason="Bad selection"))
+
+    monkeypatch.setattr(catalog_director, "choose", fake)
+    with pytest.raises(HTTPException) as error:
+        asyncio.run(gemini_stream.delegate_sample(args, None))
+    assert error.value.status_code == 503
+
+
+def test_unknown_size_and_prompt_budget():
+    client = make_client()
+    url = "/v1/outfits/recommend"
+    prompt = "Men dinner with shoes under AED 457.01"
+    assert client.post(url,json={"prompt":prompt}).json()["outfits"][0]["total_minor"] == 45700
+    assert client.post(url,json={"prompt":prompt,"budget_aed":700}).status_code == 422
+    assert client.put("/v1/profile",json={"sizes":{"shoes":"not listed"}}).status_code == 200
+    assert client.post(url,json={"prompt":prompt}).json()["status"] == "unsatisfiable"

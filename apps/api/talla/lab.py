@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[3]
 OUT = ROOT / ".feasibility"
 MODELS = {"LIVE_MODEL": "gemini-live-1", "REASONING_MODEL": "gemini-3.1-flash-lite",
           "IMAGE_MODEL": "gemini-nano-banana-3"}
-LIMITS = {"live-path-probe": 1, "image": 3, "director": 1, "live": 1, "resume": 1, "catalog-smoke": 1, "catalog-smoke-topup": 2, "catalog-long": 1, "catalog-adk": 10}
+LIMITS = {"style-live": 1, "style-adk": 1, "live-path-probe": 1, "image": 3, "director": 1, "live": 1, "resume": 1, "catalog-smoke": 1, "catalog-smoke-topup": 2, "catalog-long": 1, "catalog-adk": 10}
 
 
 def mode() -> str:

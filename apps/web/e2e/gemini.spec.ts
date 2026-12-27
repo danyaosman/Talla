@@ -7,16 +7,20 @@ test("approved Gemini synthetic live run",async ({page})=>{
   const click=(name:string)=>page.getByRole("button",{name}).click();
   await click("Sign in as demo guest");
   await expect(page.getByText(/Paid synthetic test/)).toBeVisible({timeout:20000});
-  await page.getByRole("checkbox").check();
+  await page.getByRole("checkbox",{name:/I agree/}).check();
   await click("Start test call");
   await expect(page.getByText("Connected",{exact:true})).toBeVisible({timeout:20000});
   await click("Camera sample");
   await click("Audio sample");
   const start=Date.now();
   await expect(page.getByText("Connected",{exact:true})).toBeVisible();
-  while(Date.now()-start<(process.env.CATALOG_LIVE==="smoke"?40000:245000)){
+  while(Date.now()-start<(["smoke","style"].includes(process.env.CATALOG_LIVE??"")?40000:245000)){
     await page.waitForTimeout(5000);
     await expect(page.getByText("Connected",{exact:true})).toBeVisible();
+  }
+  if(process.env.CATALOG_LIVE==="style"){
+    await expect(page.getByText(/ADK Style Director/)).toBeVisible();
+    await expect(page.getByRole("heading",{name:/Look 1/})).toContainText("457.00");
   }
   console.log(await page.locator("output").innerText());
   await click("End call");

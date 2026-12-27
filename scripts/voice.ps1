@@ -8,7 +8,8 @@ $lines = @(
  "Stop. Say only hello.",
  "What word did I ask you to remember?",
  "What color and shape are visible now?",
- "Please repeat the remembered word."
+ "Please repeat the remembered word.",
+ "Please recommend a men's dinner outfit with shoes under five hundred dirhams."
 )
 try {
   for ($i=0; $i -lt $lines.Length; $i++) {

@@ -18,7 +18,7 @@ from .probes import live_config, check_connection
 
 def fixtures():
     speech = []
-    for i in range(5):
+    for i in ([5] if os.getenv("CATALOG_LIVE") == "style" else range(5)):
         with wave.open(str(lab.OUT / f"voice{i}.wav")) as wav:
             if (wav.getframerate(), wav.getsampwidth(), wav.getnchannels()) != (16000, 2, 1):
                 raise ValueError("Unexpected audio format")
@@ -29,6 +29,34 @@ def fixtures():
     frame = io.BytesIO()
     im.save(frame, format="JPEG")
     return speech, frame.getvalue()
+
+
+def style_tool() -> types.Tool:
+    return types.Tool(function_declarations=[types.FunctionDeclaration(
+        name="recommend_outfit",
+        description="Select a research outfit for the spoken request. Convert dirhams into integer fils.",
+        parameters=types.Schema(type="OBJECT", properties={
+            "section": types.Schema(type="STRING", enum=["men", "women"]),
+            "budget_fils": types.Schema(type="INTEGER"),
+            "inclusive": types.Schema(type="BOOLEAN", description="False for under"),
+            "shoes": types.Schema(type="BOOLEAN"),
+            "occasion": types.Schema(type="STRING", enum=["office", "dinner", "summer"]),
+        }, required=["section","budget_fils","inclusive","shoes","occasion"]))])
+
+
+async def delegate_sample(args: dict, api) -> dict:
+    from .studio import Profile, RecommendRequest, style
+    from .catalog_director import Gemini
+
+    expected = dict(section="men", budget_fils=50000, inclusive=False, shoes=True, occasion="dinner")
+    if args != expected or any(type(args[k]) is not type(v) for k,v in expected.items()):
+        raise ValueError("Spoken constraints differ from the approved fixture")
+    request = RecommendRequest(prompt=args["occasion"], gender=args["section"],
+                               budget_aed=args["budget_fils"] // 100,
+                               inclusive=args["inclusive"], shoes=args["shoes"])
+    lab.reserve("style-adk")
+    model = Gemini(model=lab.MODELS["REASONING_MODEL"], client=api, use_interactions_api=False)
+    return await style(request, Profile(), model)
 
 
 async def bridge(ws: WebSocket, sid: str, generation: str, active):
@@ -116,7 +144,21 @@ async def bridge(ws: WebSocket, sid: str, generation: str, active):
                     lab.record("usage", start, usage=event.usage_metadata.model_dump(mode="json"))
                 if event.tool_call:
                     for call in event.tool_call.function_calls or []:
-                        if tools or call.name != "check_connection" or call.args:
+                        if phase == "style" and not tools and call.name == "recommend_outfit":
+                            tools += 1
+                            result = await delegate_sample(call.args, api)
+                            if not active():
+                                return
+                            await emit("outfit.ready", **result)
+                            await session.send_tool_response(function_responses=[
+                                types.FunctionResponse(id=call.id, name=call.name, response={
+                                    "status": result["status"],
+                                    "looks": [{"total_aed": look["total_aed"], "reason": look["reason"],
+                                               "products": [i["name"] for i in look["items"]]}
+                                              for look in result["outfits"]]})])
+                            lab.record("style_result_sent", start)
+                            continue
+                        if phase == "style" or tools or call.name != "check_connection" or call.args:
                             raise ValueError("Tool rejected")
                         tools += 1
                         await session.send_tool_response(function_responses=[
@@ -155,7 +197,7 @@ async def bridge(ws: WebSocket, sid: str, generation: str, active):
         api = lab.client()
         if phase == "long" and not (lab.OUT / "catalog" / "smoke-passed").exists():
             raise ValueError("Smoke gate closed")
-        async with asyncio.timeout(50 if phase == "smoke" else 270), api.aio as client:
+        async with asyncio.timeout(50 if phase in ("smoke","style") else 270), api.aio as client:
             first = 1 if phase or os.getenv("LAB_RECONNECT") == "1" else 0
             for attempt in range(first, 2):
                 cfg = live_config()
@@ -166,6 +208,11 @@ async def bridge(ws: WebSocket, sid: str, generation: str, active):
                 cfg.session_resumption = types.SessionResumptionConfig(handle=handle)
                 cfg.system_instruction = "Use check_connection only on request. Answer briefly in English."
                 reservation = "catalog-" + phase if phase else ("resume" if attempt else "live")
+                if phase == "style":
+                    reservation = "style-live"
+                    cfg.tools = [style_tool()]
+                    cfg.system_instruction = ("Call recommend_outfit once for the spoken request. "
+                                              "Explain only the returned research look. Stock is unverified.")
                 if phase == "smoke" and os.getenv("LAB_TOPUP_SMOKE") in ("1","2"):
                     reservation = "catalog-smoke-topup"
                 slot = int(os.environ["LAB_TOPUP_SMOKE"]) - 1 if reservation == "catalog-smoke-topup" else 0
