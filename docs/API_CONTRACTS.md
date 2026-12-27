@@ -83,6 +83,6 @@ See [Studio readiness](STUDIO_READINESS.md).
 
 ### Product images
 
-Join talla_catalog_sources.json to talla_catalog.json by product_id. The source image_urls array defines gallery order. Restart the API after editing the snapshot. Catalog and outfit cards receive image_count and a display-only image_urls array. The latter stays empty until source image_permission and product images.image_reuse_permission are both verified against documented rights.
+Join talla_catalog_sources.json to talla_catalog.json by product_id. The source image_urls array defines gallery order. The API checks JSON modification times on each catalog read and refreshes the merged snapshot after edits. Catalog and outfit cards receive image_count and a display-only image_urls array. The latter stays empty until source image_permission and product images.image_reuse_permission are both verified against documented rights.
 
 Only image_urls[0] from the source may supply a garment reference. The offline resolver requires a reviewed manifest, verified editing rights and a per-product approval containing source_url and sha256 for the exact local PNG. Reordering the first URL invalidates the prior approval. No fallback to another slide. The browser never selects a model reference. The synthetic image experiment remains separate.

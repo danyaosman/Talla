@@ -10,6 +10,35 @@ def make_client(uid: str = "user-a") -> TestClient:
     return TestClient(app)
 
 
+def test_saved_gallery_updates_by_id_without_csv(tmp_path, monkeypatch):
+    import json
+    import os
+    import shutil
+    from talla import lab
+
+    folder = tmp_path / "data/catalog"
+    folder.mkdir(parents=True)
+    for path in (lab.ROOT / "data/catalog").glob("*.json"):
+        shutil.copyfile(path, folder / path.name)
+    monkeypatch.setattr(lab, "ROOT", tmp_path)
+    client = make_client()
+    path = folder / "talla_catalog_sources.json"
+    raw = json.loads(path.read_text("utf-8-sig"))
+    raw["sources"].reverse()
+    entry = raw["sources"][0]
+
+    def count():
+        items = client.get("/v1/catalog").json()["items"]
+        return next(p["image_count"] for p in items if p["product_id"] == entry["product_id"])
+
+    before = count()
+    stamp = path.stat().st_mtime_ns + 2_000_000_000
+    entry["image_urls"].append("https://example.org/new.jpg")
+    path.write_text(json.dumps(raw))
+    os.utime(path, ns=(stamp, stamp))
+    assert count() == before + 1
+
+
 def test_catalog_reports_research_snapshot_and_zero_authorized():
     client = make_client()
     res = client.get("/v1/catalog")

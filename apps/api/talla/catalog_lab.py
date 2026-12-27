@@ -1,5 +1,4 @@
 """Read-only UAE snapshot adapter for the bounded lab only."""
-import csv
 import json
 from decimal import Decimal
 from pathlib import Path
@@ -48,18 +47,16 @@ def read(folder: Path):
 
     raw = load("catalog")
     items = {p["product_id"]: p for p in raw["products"]}
-    sources = load("catalog_sources")["sources"]
+    provenance = load("catalog_sources")
+    sources = provenance["sources"]
     source = {s["product_id"]: s for s in sources}
-    with (folder / "talla_catalog.csv").open(encoding="utf-8-sig") as f:
-        rows = list(csv.DictReader(f))
-    export = {r["product_id"]: r for r in rows}
-    check(raw["market"] == "AE" and raw["currency"] == "AED", "market")
+    check(raw["market"] == provenance["market"] == "AE" and raw["currency"] == "AED", "market")
     check(len(items) == len(raw["products"]) == raw["product_count"] == 30, "product IDs")
-    check(len(rows) == len(sources) == 30 and items.keys() == export.keys() == source.keys(), "sources")
+    check(len(sources) == 30 and items.keys() == source.keys(), "sources")
     check(len({p["commerce"]["product_url"] for p in items.values()}) == 30, "duplicate URL")
     manifest = []
     for ref, p in items.items():
-        s, r, a, im = source[ref], export[ref], p["attributes"], p["images"]
+        s, a, im = source[ref], p["attributes"], p["images"]
         url = p["commerce"]["product_url"]
         images = s["image_urls"]
         check(isinstance(images, list) and all(isinstance(u, str) and valid_url(u)
@@ -72,17 +69,15 @@ def read(folder: Path):
             and im["image_reuse_permission"] == "verified") else []
         check(p["gender"] in ("men","women") and ref.startswith("TALLA-"+p["gender"][0].upper()+"-"), ref)
         check(p["category"] in TOP | BOTTOM | OTHER, ref)
-        check(type(price(p)) is int and price(p) > 0 and p["pricing"]["currency"] == r["currency"] == "AED", ref)
-        check(int(r["price_minor"]) == price(p) == Decimal(r["price_aed"])*100, ref)
-        check(all(r[k] == p[k] for k in ("gender","category","retailer","name")), ref)
-        check(a["primary_color"] and a["primary_color"] == r["primary_color"], ref)
-        check((a["material"] or "") == r["material"], ref)
-        check(url == s["product_url"] == r["product_url"] and valid_url(url), ref)
+        check(type(price(p)) is int and price(p) > 0 and p["pricing"]["currency"] == "AED", ref)
+        check(p["name"] and p["retailer"] == s["retailer"] and a["primary_color"], ref)
+        check(a["material"] is None or isinstance(a["material"], str), ref)
+        check(url == s["product_url"] and valid_url(url), ref)
         check(p["commerce"]["availability"] in {"unknown","observed_low_stock","observed_some_sizes_available"}, ref)
         for v in p["variants"]:
             check(v["size"] and v["retailer_size_label"] and v["color"], ref)
             check(v["availability"] in {"unknown","observed_unavailable","observed_low_stock","observed_delivery_offer"}, ref)
-        check(im["virtual_try_on_suitability"] == r["virtual_try_on_status"], ref)
+        check(im["virtual_try_on_suitability"], ref)
         manifest.append(dict(product_id=ref, retailer=p["retailer"], name=p["name"], product_url=url,
                              image_url=im["primary_image_url"], image_urls=images,
                              local_path=None, dimensions=None, image_format="image/jpeg" if previous == primary and HEAD.get(ref)==200 else None,

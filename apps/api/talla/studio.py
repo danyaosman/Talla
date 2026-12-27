@@ -38,13 +38,18 @@ class RecommendRequest(BaseModel):
     occasion: str = Field(default="", max_length=40)
 
 
-@lru_cache(maxsize=1)
 def snapshot() -> dict:
     try:
-        items, _, _ = cat.read(lab.ROOT / "data" / "catalog")
-        return items
+        folder = lab.ROOT / "data" / "catalog"
+        names = ("catalog", "catalog_sources", "outfit_examples")
+        return _snapshot(tuple((folder / f"talla_{name}.json").stat().st_mtime_ns for name in names))
     except (OSError, ValueError, KeyError, TypeError) as error:
         raise HTTPException(503, "Research catalog unavailable or invalid") from error
+
+
+@lru_cache(maxsize=1)
+def _snapshot(revision: tuple[int, ...]) -> dict:
+    return cat.read(lab.ROOT / "data" / "catalog")[0]
 
 
 def interpret(body: RecommendRequest, profile: Profile) -> cat.Request:

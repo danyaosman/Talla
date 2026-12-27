@@ -2,7 +2,7 @@
 
 Day 3A passes locally. Day 3B and real Day 4 acceptance remain open. Keep the 20-product gate.
 
-Keep talla_catalog.json, talla_catalog.csv, talla_catalog_sources.json and talla_outfit_examples.json together in data/catalog. These founder-supplied files remain untracked. Restart the API after replacing the snapshot. Examples serve as cross-checks only.
+Keep talla_catalog.json, talla_catalog_sources.json and talla_outfit_examples.json together in data/catalog. These founder-supplied files remain untracked. Refresh Studio after saving changes. Examples serve as cross-checks only.
 
 Sign in as guest, search TALLA-W-009 and save the men's section with AED 457 in My Style & Profile. Request “Dinner with shoes” in Studio. At most admits AED 457 and Under refuses it. Mock styling request during a call uses a scripted request under AED 500 without speech recognition.
 
