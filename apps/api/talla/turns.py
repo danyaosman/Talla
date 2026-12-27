@@ -30,6 +30,7 @@ class LocalDirector(BaseLlm):
 
 @dataclass
 class Turns:
+    on_commit: Callable | None = None
     version: int = 0
     current: dict | None = None
     last: dict | None = None
@@ -74,6 +75,8 @@ class Turns:
                 if elapsed >= 12000:
                     raise TimeoutError
                 if result["outfits"]:
+                    if self.on_commit:
+                        self.on_commit()
                     self.version += 1
                     result.update(outfitId=uuid4().hex, version=self.version)
                     self.current = result

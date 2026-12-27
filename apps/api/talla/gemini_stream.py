@@ -209,12 +209,25 @@ async def bridge(ws: WebSocket, sid: str, generation: str, active):
                     interrupt_selection()
                 if event.tool_call:
                     for call in event.tool_call.function_calls or []:
+                        if manual and call.name == "prepare_preview":
+                            if not call.id or call.id in submitted:
+                                continue
+                            if tools >= 8:
+                                raise ValueError("Tool limit")
+                            tools += 1
+                            submitted.add(call.id)
+                            status = "confirmation_required" if ws.state.turns.current else "select_outfit_first"
+                            await emit("preview.requested", action=(call.args or {}).get("action","preview"),
+                                       status=status)
+                            await session.send_tool_response(function_responses=[
+                                types.FunctionResponse(id=call.id,name=call.name,response={"status":status})])
+                            continue
                         if phase in ("style","manual") and call.name == "submit_request":
                             if not call.id:
                                 raise ValueError("Missing tool ID")
                             if call.id in submitted:
                                 continue
-                            if tools:
+                            if selection is not None or tools>=8:
                                 if not manual or tools >= 8:
                                     raise ValueError("Tool limit")
                                 tools += 1
@@ -284,13 +297,20 @@ async def bridge(ws: WebSocket, sid: str, generation: str, active):
                     cfg.system_instruction = ("Call submit_request once for the spoken request. "
                                               "Use only returned products and totals. State stock is unverified. On failure or no match ask for clarification and never invent items.")
                 if manual:
+                    cfg.tools[0].function_declarations.append(types.FunctionDeclaration(
+                        name="prepare_preview",description="Open confirmation for a try-on or garment change.",
+                        parameters=types.Schema(type="OBJECT",properties={
+                            "action":types.Schema(type="STRING",enum=["preview","top","bottom","outerwear","shoes"])
+                        },required=["action"])))
                     cfg.system_instruction = (
                         "You are Talla, a personal stylist. Talk naturally in concise English. "
                         "Discuss what you see when asked. Do not identify people. For an outfit, "
                         "clarify section (men or women), occasion (dinner, summer or office) and AED budget "
                         "if missing. Call submit_request only once. Under means exclusive, at most inclusive. "
                         "Convert AED to fils by multiplying by 100. Dinner includes shoes. Present only "
-                        "returned items and total. Stock is unverified. Never purchase or claim a try-on.")
+                        "returned items and total. For a try-on or change use prepare_preview; if no look exists "
+                        "select an outfit first. Ask the user to confirm in Studio. Never say a preview was generated. "
+                        " Stock is unverified. Never purchase or claim a try-on.")
                 if phase == "smoke" and os.getenv("LAB_TOPUP_SMOKE") in ("1","2"):
                     reservation = "catalog-smoke-topup"
                 slot = int(os.environ["LAB_TOPUP_SMOKE"]) - 1 if reservation == "catalog-smoke-topup" else 0

@@ -131,7 +131,7 @@ def _public_item(item: dict) -> dict:
     }
 
 
-def studio_routes(principal, model=None, profiles=None) -> APIRouter:
+def studio_routes(principal, model=None, profiles=None, sessions=None) -> APIRouter:
     router = APIRouter(prefix="/v1")
     profiles = {} if profiles is None else profiles
 
@@ -157,17 +157,39 @@ def studio_routes(principal, model=None, profiles=None) -> APIRouter:
 
     @router.post("/outfits/recommend")
     async def recommend(body: RecommendRequest, uid: str = Depends(principal)) -> dict:
-        return await style(body, profiles.get(uid, Profile()), model)
+        result = await style(body, profiles.get(uid, Profile()), model)
+        if sessions is not None and result["outfits"]:
+            from .live import identifier, now, new_session
+            sid = next((k for k,s in sessions.items() if s.uid==uid and s.expires>now()),None)
+            if not sid:
+                sid = identifier()
+                sessions[sid] = new_session(sessions,sid,uid)
+            session = sessions[sid]
+            session.preview.invalidate()
+            session.turns.version += 1
+            result.update(sessionId=sid,outfitId=identifier(),version=session.turns.version)
+            session.turns.current = result
+        return result
 
     return router
 
 
 async def style(body: RecommendRequest, profile: Profile, model=None, *, notify=None) -> dict:
-    q = interpret(body, profile)
+    return await select_look(interpret(body,profile),model,notify=notify)
+
+
+async def select_look(q: cat.Request, model=None, *, notify=None, locked=(), swap=None) -> dict:
     if notify:
         await notify("tool.started", name="search_catalog", attempt=1)
     pool = cat.search(snapshot(), q)
     valid = cat.bundles(pool, q)
+    if swap:
+        old,role = swap
+        valid = [b for b in valid if set(locked) <= set(b["ids"]) and old not in b["ids"]
+                 and len(b["ids"])==len(locked)+1
+                 and any(cat.group(pool[i])==role for i in b["ids"] if i not in locked)]
+        if not valid:
+            raise HTTPException(409,"No replacement keeps the other pieces and your constraints.")
     shortlist = valid[:3]
     if notify:
         await notify("tool.completed", name="search_catalog", attempt=1, count=len(shortlist))

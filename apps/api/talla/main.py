@@ -44,7 +44,7 @@ app = FastAPI()
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "testserver"])
 app.add_middleware(CORSMiddleware, allow_origins=[ORIGIN],
                    allow_methods=["GET", "POST", "PUT", "DELETE"],
-                   allow_headers=["Authorization", "Content-Type", "Idempotency-Key"])
+                   allow_headers=["Upload-Consent-Id", "Authorization", "Content-Type", "Idempotency-Key"])
 
 
 @app.exception_handler(HTTPException)
@@ -78,5 +78,6 @@ def me(uid: str = Depends(principal)) -> dict:
 profiles: dict[str, Profile] = {}
 
 
-app.include_router(routes(principal, ORIGIN, provider, transport, profiles, manual=manual))
-app.include_router(studio_routes(principal, profiles=profiles))
+sessions: dict = {}
+app.include_router(routes(principal, ORIGIN, provider, transport, profiles, manual=manual,sessions=sessions))
+app.include_router(studio_routes(principal, profiles=profiles,sessions=sessions))
