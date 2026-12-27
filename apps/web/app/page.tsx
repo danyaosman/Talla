@@ -7,11 +7,27 @@ import { api, request } from "./api";
 
 type Media = {mic:boolean; camera:boolean};
 
+function Control({kind,on=false,disabled,label,click,loading=false}:{
+  kind:"mic"|"phone"|"camera";on?:boolean;disabled:boolean;label:string;click:()=>void;loading?:boolean
+}){
+  return <button type="button" className={"control "+kind} disabled={disabled}
+    aria-label={label} title={label} aria-pressed={kind==="phone"?undefined:on} onClick={click}>
+    {loading?<span className="spinner"/>:<svg viewBox="0 0 24 24" aria-hidden="true">
+      {kind==="mic"?<path d="M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0ZM5 10v1a7 7 0 0 0 14 0v-1M12 18v4m-4 0h8"/>:
+       kind==="camera"?<path d="M4 6h10q2 0 2 2v8q0 2-2 2H4q-2 0-2-2V8q0-2 2-2ZM16 10l6-4v12l-6-4"/>:
+       on?<path d="M2 11Q12 3 22 11v5l-5 1-2-5a14 14 0 0 0-6 0l-2 5-5-1Z"/>:
+       <path d="M3 3h5l2 5-3 2q2 5 7 7l2-3 5 2v5C11 22 2 13 3 3Z"/>}
+      {!on && kind!=="phone" && <path d="M2 2l20 20" strokeWidth="2.5"/>}
+    </svg>}
+  </button>;
+}
+
 export default function Studio() {
   const devices=useDevices();
   const canvas = useRef<HTMLCanvasElement>(null);
   const [status,setStatus] = useState("Ready");
-  const [consent,setConsent] = useState(false);
+  const starting=useRef(false);
+  const [available,setAvailable]=useState<Media>({mic:false,camera:false});
   const [media,setMedia] = useState<Media>({mic:false,camera:false});
   const [captions,setCaptions] = useState<string[]>([]);
 
@@ -49,7 +65,7 @@ export default function Studio() {
     if(el) el.scrollTop=el.scrollHeight;
   },[captions]);
   const stop = useRef<() => void>(()=>{});
-  const controls = useRef<(value:Media | "interrupt") => void>(()=>{});
+  const controls = useRef<(value:Media) => void>(()=>{});
 
   useEffect(()=>{
     const leave = () => stop.current();
@@ -63,7 +79,8 @@ export default function Studio() {
   },[]);
 
   async function start() {
-    if (!consent || status === "Connecting" || status === "Connected") return;
+    if(starting.current)return;
+    starting.current=true;
     setStatus("Connecting");
     setCaptions([]);
 
@@ -90,39 +107,43 @@ export default function Studio() {
       timers.forEach(id=>window.clearInterval(id));
       send("session.end");
       ws?.close();
+      interrupt();
       stopRecording();
       devices.release();
       void audio?.close();
       if(liveGrant) void request("/consents/"+liveGrant,"DELETE").catch(()=>{});
 
       setProgress("");
-      setConsent(false);
+      starting.current=false;
+      setAvailable({mic:false,camera:false});
       setStatus(message);
       setMedia({mic:false,camera:false});
 
       controls.current=()=>{};
     }
+    let connected=false;
+    function sync(){
+      if(ended)return;
+      const inputs=devices.available();
+      setAvailable(inputs);
+      if(!inputs.camera && !inputs.mic){finish("Allow microphone or camera access to start a call.");return;}
+      if(!connected)return;
+      flags=devices.state();
+      setMedia(flags);
+      send("media.set",flags);
+    }
     stop.current=()=>finish();
     controls.current=value=>{
-      if(value==="interrupt"){
-        play=false;
-        interrupt();
-        send("turn.interrupt");
-      } else {
-        {
-          devices.setActive("mic",value.mic);
-          devices.setActive("camera",value.camera);
-        }
-        flags=value;
-        setMedia(value);
-        send("media.set",value);
-      }
+      if(value.mic!==flags.mic)devices.setActive("mic",value.mic);
+      if(value.camera!==flags.camera)devices.setActive("camera",value.camera);
+      sync();
     };
     try {
       audio=new AudioContext();
       await audio.resume();
       if(ended) return;
-      await devices.acquire();
+      const inputs=await devices.acquire(()=>{if(connected)sync();});
+      if(!ended)sync();
       if(ended)return;
       {
         stopRecording=await devices.prepare(packet=>{
@@ -141,7 +162,7 @@ export default function Studio() {
       if(!sid && !ended) sid=(await request("/sessions","POST",{locale:"en",timezone:"Asia/Dubai",mode:"mixed"})).sessionId;
       if(ended)return;
       const permission=await request("/consents","POST",{scope:"live",provider:"gemini",sessionId:sid,
-        policyVersion:"manual-1",microphone:true,camera:true});
+        policyVersion:"manual-1",microphone:inputs.mic,camera:inputs.camera});
       liveGrant=permission.consentId;
       if(ended){await request("/consents/"+liveGrant,"DELETE");return;}
       const {ticket}=await request("/sessions/"+sid+"/tickets","POST");
@@ -188,7 +209,8 @@ export default function Studio() {
         if(type==="session.ended"){finish("Gemini Live session ended.");return;}
         if(type==="session.started" && payload.status==="real"){
           setStatus("Connected");
-          controls.current({mic:true,camera:true});
+          connected=true;
+          sync();
             timers.push(window.setInterval(()=>{
               send("ping");
               const v=devices.video.current, c=canvas.current;
@@ -223,29 +245,29 @@ export default function Studio() {
 
   const live=status==="Connected";
   const busy=live || status==="Connecting";
-  return <main>
-    <small>Gemini Live</small>
+  return <main className="studio">
     <h1>Personal Styling Studio</h1>
-    <div className="studio-pair grid gap-5 md:grid-cols-[1.15fr_1fr]">
+    <div className="studio-pair grid gap-4 md:grid-cols-[.95fr_1.05fr]">
       <section aria-label="Styling call">
-        <div className="relative mb-6 grid aspect-video place-items-center overflow-hidden rounded-2xl bg-[#502435] text-[#ffebcb]">
+        <div className="video relative grid aspect-video place-items-center overflow-hidden rounded-2xl">
           <canvas hidden ref={canvas}/>
           <video ref={devices.video} autoPlay playsInline muted
             className="absolute h-full w-full object-contain" hidden={!media.camera}/>
-          {!media.camera && <div className="text-center"><h2>{live?"Camera paused":"Your private fitting room"}</h2></div>}
+          {!media.camera && <h2>{live?"Camera off":busy?"Connecting...":"Your private fitting room"}</h2>}
+          <span className="call-status" role="status">{status}</span>
         </div>
+        <div className="controls">
+          <Control kind="mic" disabled={!live||!available.mic} on={media.mic}
+            label={media.mic?"Mute microphone":"Unmute microphone"} click={()=>controls.current({...media,mic:!media.mic})}/>
+          <Control kind="phone" disabled={false} loading={busy&&!live} on={live}
+            label={live?"End call":busy?"Cancel connection":"Start call"} click={()=>busy?stop.current():void start()}/>
+          <Control kind="camera" disabled={!live||!available.camera} on={media.camera}
+            label={media.camera?"Turn camera off":"Turn camera on"} click={()=>controls.current({...media,camera:!media.camera})}/>
+        </div>
+        {!busy && <div className="hint">Start a paid call to share your microphone and camera with Google Gemini Live.</div>}
+        {live && (!available.mic||!available.camera) && <div className="hint" role="status">
+          {available.mic?"Camera":"Microphone"} unavailable. Check site permissions before your next call.</div>}
         <div ref={setReferenceSlot}/>
-        <div role="status">{status}</div>
-        {!busy ? <>
-          <label className="my-5 flex items-start gap-3"><input className="mt-1.5" type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/>
-            I agree to send my voice and camera frames to Gemini Live and styling requests to the Style Director. Paid usage applies. Still photos require separate consent.</label>
-          <button disabled={!consent} onClick={start}>Start Call</button>
-        </> : <div className="mt-4 flex flex-wrap gap-3">
-          <button disabled={!live} className="quiet" aria-pressed={media.mic} onClick={()=>controls.current({...media,mic:!media.mic})}>{media.mic?"Mute":"Unmute"}</button>
-          <button disabled={!live} className="quiet" aria-pressed={media.camera} onClick={()=>controls.current({...media,camera:!media.camera})}>{media.camera?"Pause camera":"Resume camera"}</button>
-          <button disabled={!live} className="quiet" onClick={()=>controls.current("interrupt")}>Interrupt</button>
-          <button onClick={()=>stop.current()}>End call</button>
-        </div>}
         {progress && <p role="status">{progress}</p>}
         {live && interrupted && <p>Interrupted</p>}
       </section>

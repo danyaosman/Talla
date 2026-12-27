@@ -36,7 +36,7 @@ export default function TryOn({result,rank,video,slot,close}:{result:Recommendat
   const [busy,setBusy]=useState("Checking session");
   const [error,setError]=useState("");
   const [offline,setOffline]=useState(false);
-  const [consent,agree]=useState(false);
+
   const [loaded,show]=useState("");
   const [compare,setCompare]=useState(false);
   const [refresh,reload]=useState(0);
@@ -93,7 +93,7 @@ export default function TryOn({result,rank,video,slot,close}:{result:Recommendat
     return new Promise<Blob>((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(Error("Capture failed.")),"image/jpeg",.95));
   }
   async function submit(source:"capture"|"photoUpload"|"reuse",file?:File){
-    if(!consent || lock.current || waiting || offline)return;
+    if(lock.current || waiting || offline)return;
     lock.current=true;setError("");setCompare(false);
     let id=photo;
     try{
@@ -139,33 +139,31 @@ export default function TryOn({result,rank,video,slot,close}:{result:Recommendat
       {offline?<button onClick={()=>reload(n=>n+1)}>Check existing request</button>:waiting?
         running(job) && job && !busy && <button className="quiet" onClick={()=>discard("/tryons/"+job.jobId)}>Cancel preview</button>:
         <>
-          <div>Use a clear full-body photo. Each selection starts one paid preview.</div>
-          <label className="my-2 flex items-start gap-2"><input className="mt-1" type="checkbox" checked={consent}
-            onChange={e=>agree(e.target.checked)}/>I agree to keep my photo in this session and send it with this outfit to Google Gemini each time I choose an image or reuse it.</label>
+          <div className="mb-2">Capture, select or reuse a full-body photo to store it for this session and send it to Google Gemini for one paid try-on.</div>
           <div className="grid grid-cols-2 gap-2">
-            <button disabled={!consent} onClick={()=>submit("capture")}>
+            <button onClick={()=>submit("capture")}>
               <svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/></svg>Capture from call</button>
-            <button disabled={!consent} onClick={()=>picker.current?.click()}>
+            <button onClick={()=>picker.current?.click()}>
               <svg viewBox="0 0 24 24"><path d="M13 4H3v17h18V11M3 18l6-6 4 4 3-3 5 5M19 2v8m-4-4h8"/><circle cx="8" cy="8" r="1"/></svg>Upload image</button>
             <input hidden ref={picker} type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>{
               const file=e.target.files?.[0];e.target.value="";if(file)void submit("photoUpload",file);
             }}/>
           </div>
           {photo && <div className="flex flex-wrap gap-2 mt-2">
-            <button disabled={!consent} onClick={()=>submit("reuse")}>Reuse photo &amp; generate</button>
-            <button className="quiet" onClick={()=>{agree(false);void discard("/assets/"+photo);}}>Delete photo &amp; previews</button>
+            <button onClick={()=>submit("reuse")}>Reuse photo &amp; generate</button>
+            <button className="quiet" onClick={()=>{void discard("/assets/"+photo);}}>Delete photo &amp; previews</button>
           </div>}
           <button className="mt-2 quiet" onClick={close}>Close</button>
         </>}
     </div>,slot)}
     {done && job && <div className="tryon">
-      <h3 className="font-serif text-xl">Your look &middot; AED {(look.total_minor/100).toFixed(2)}</h3>
+
       <div className={compare?"grid grid-cols-2 gap-2":""}>
         {compare && <figure><figcaption>Before</figcaption><Photo key={photo} id={photo} alt="Original"/></figure>}
         <figure><figcaption>Generated preview</figcaption><Photo key={done} id={done} alt="Outfit preview" onReady={()=>show(done)}/></figure>
       </div>
-      <div>AI visualization. Fit and garment appearance may vary.</div>
-      {job.estimatedUsd!==undefined && <div>Estimated US${job.estimatedUsd.toFixed(4)}</div>}
+      <div className="caption">AI preview &middot; Actual fit may vary.</div>
+      {job.estimatedUsd!==undefined && <div className="caption">Estimated US${job.estimatedUsd.toFixed(4)}</div>}
       <button onClick={()=>setCompare(!compare)}>{compare?"Show preview":"Compare"}</button>
       <button className="quiet" disabled={waiting} onClick={()=>discard("/tryons/"+job.jobId)}>Discard preview</button>
     </div>}

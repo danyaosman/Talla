@@ -22,16 +22,33 @@ export function useDevices(){
     };
   },[release]);
 
-  async function acquire(){
+  function state(){
+    const enabled=(key:Input)=>{
+      const track=streams.current[key]?.getTracks()[0];
+      return !!track && track.readyState==="live" && track.enabled && !track.muted;
+    };
+    return {mic:enabled("mic"),camera:enabled("camera")};
+  }
+  function available(){
+    const live=(key:Input)=>streams.current[key]?.getTracks()[0]?.readyState==="live";
+    return {mic:live("mic"),camera:live("camera")};
+  }
+  async function acquire(changed:()=>void){
     const id=generation.current;
-    const stream=await navigator.mediaDevices.getUserMedia({
-      audio:{channelCount:1,echoCancellation:true,noiseSuppression:true},
-      video:{width:{ideal:1280},height:{ideal:960},facingMode:"user"}
-    });
-    if(id!==generation.current){stream.getTracks().forEach(t=>t.stop());return;}
-    streams.current.mic=new MediaStream(stream.getAudioTracks());
-    streams.current.camera=new MediaStream(stream.getVideoTracks());
-    if(video.current)video.current.srcObject=streams.current.camera;
+    for(const kind of ["mic","camera"] as const){
+      if(generation.current!==id)break;
+      try{
+        const stream=await navigator.mediaDevices.getUserMedia(kind==="mic"?
+          {audio:{channelCount:1,echoCancellation:true,noiseSuppression:true}}:
+          {video:{width:{ideal:1280},height:{ideal:960},facingMode:"user"}});
+        if(generation.current!==id){stream.getTracks().forEach(t=>t.stop());break;}
+        streams.current[kind]=stream;
+        if(kind==="camera" && video.current)video.current.srcObject=stream;
+        const track=stream.getTracks()[0];
+        track.onended=track.onmute=track.onunmute=()=>{if(generation.current===id)changed();};
+      }catch{continue;}
+    }
+    return available();
   }
 
   async function prepare(send:(data:Uint8Array<ArrayBuffer>)=>void){
@@ -52,5 +69,5 @@ export function useDevices(){
   function setActive(kind:Input, active:boolean){
     streams.current[kind]?.getTracks().forEach(t=>t.enabled=active);
   }
-  return {video,acquire,prepare,release,setActive};
+  return {video,state,available,acquire,prepare,release,setActive};
 }

@@ -40,7 +40,7 @@ function Gallery({item}:{item:Product}) {
     if(el) el.scrollTo({left:next*el.clientWidth});
   }
 
-  return <div className="product-gallery relative mb-4 aspect-[3/4] w-full overflow-hidden rounded-xl bg-[#f6f2ec]"
+  return <div className="product-gallery relative mb-4 aspect-[3/4] w-full overflow-hidden rounded-xl bg-surface"
     role="group" aria-label={item.name+" photos"} aria-roledescription={multiple?"carousel":undefined}
     onKeyDown={event=>{
       if(!multiple || !["ArrowLeft","ArrowRight"].includes(event.key)) return;
@@ -68,7 +68,7 @@ function Gallery({item}:{item:Product}) {
           <path d={step<0?"M15 5l-7 7 7 7":"M9 5l7 7-7 7"} strokeLinecap="round" strokeLinejoin="round"/>
         </svg>
       </button>)}
-      <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 rounded-full bg-black/45 px-1 backdrop-blur-sm">
+      <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 rounded-full bg-ink/60 px-1 backdrop-blur-sm">
         {urls.map((_,i)=><button key={i} type="button" className="photo-dot"
           aria-label={"Go to photo "+(i+1)} aria-current={index===i?"true":undefined}
           onClick={()=>goTo(i)}/>)}
@@ -78,21 +78,21 @@ function Gallery({item}:{item:Product}) {
 }
 
 function Card({item}:{item:Product}) {
-  return <article className="flex min-w-0 flex-col rounded-2xl border border-[#e2d6c6] bg-white p-4">
+  return <article className="flex min-w-0 flex-col rounded-2xl border border-line bg-surface p-4">
     <Gallery item={item}/>
-    <div className="flex items-center justify-between gap-2 text-xs text-[#745a55]">
+    <div className="flex items-center justify-between gap-2 text-xs text-muted">
       <span>{item.brand} · {item.category}</span>
       <span className="shrink-0 font-semibold">{money(item.price_minor)}</span>
     </div>
     <h3 className="my-3 font-serif text-xl leading-tight">{item.name}</h3>
     <div className="flex items-center gap-2 text-sm">
-      <span aria-hidden className="inline-block size-4 rounded-full border border-black/20"
-        style={{background:palette[item.primary_color.toLowerCase()] || "#ddd"}}/>
+      <span aria-hidden className="inline-block size-4 rounded-full border border-line"
+        style={{background:palette[item.primary_color.toLowerCase()] || "var(--secondary)"}}/>
       {item.primary_color}
     </div>
     <div className="my-2 text-sm">{item.material || "Material unknown"}</div>
     <div className="mb-4 text-xs">Listed sizes · {item.sizes.join(" / ") || "Unknown"}</div>
-    <footer className="mt-auto flex flex-wrap justify-between gap-2 border-t border-[#eee7dd] pt-3 text-xs">
+    <footer className="mt-auto flex flex-wrap justify-between gap-2 border-t border-line pt-3 text-xs">
       <span>{item.product_id}</span>
       <a className="underline" href={item.url} target="_blank" rel="noreferrer">{item.retailer} ↗</a>
     </footer>
@@ -122,7 +122,12 @@ export function OutfitPanel({result,onChange,intent,video,slot}:{result:Recommen
     }catch(e){setMessage(e instanceof Error?e.message:"No replacement available.");}
     finally{setChanging(false);}
   }
+  const strip=useRef<HTMLDivElement>(null);
   const [index,setIndex]=useState(0);
+  useEffect(()=>{
+    const row=strip.current,card=row?.children[index];
+    if(row && card instanceof HTMLElement)row.scrollLeft=card.offsetLeft;
+  },[index]);
   const look=result?.outfits[lookIndex];
   const item=look?.items[index];
   useEffect(()=>{
@@ -136,53 +141,48 @@ export function OutfitPanel({result,onChange,intent,video,slot}:{result:Recommen
         (intent.action==="bottom" && ["trousers","jeans","skirt"].includes(i.category)));
     if(role<0){setMessage("That piece is not in this look.");return;}
     setIndex(role);
-    setMessage("Confirm the swap using Replace this item. Other garments stay locked.");
+    setMessage("Select Replace on the highlighted piece to keep the others.");
   },[intent,look]);
   return <section aria-label="Recommended outfit" className="outfit-panel">
     <div className="flex flex-wrap items-center justify-between gap-2">
       <h2>Recommended outfit</h2>
+      {look && <span className="total">{money(look.total_minor)}</span>}
       {result && result.outfits.length>1 && <select aria-label="Choose look" className="rounded-full border px-3 py-1 text-sm"
         disabled={changing} value={lookIndex} onChange={event=>void change(Number(event.target.value)+1)}>
         {result.outfits.map((o,i)=><option key={o.rank} value={i}>Look {o.rank}</option>)}
       </select>}
     </div>
     {result && look && item ? <>
-      <h3 className="my-3 flex justify-between border-b border-[#e3d9cb] pb-2 font-serif text-xl">
-        Look {look.rank}<span>{money(look.total_minor)}</span>
-      </h3>
-      <article className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-center gap-4" aria-live="polite">
-        <Gallery key={item.product_id} item={item}/>
-        <div>
-          <small>{item.brand}</small>
-          <h4 className="my-2 font-serif text-xl leading-tight">{item.name}</h4>
-          <div>{money(item.price_minor)}</div>
-          <div className="my-2 text-sm">{item.primary_color} &middot; {item.material || "Material unknown"}</div>
-          <a className="text-sm underline" href={item.url} target="_blank" rel="noreferrer">{item.retailer} &#8599;</a>
-          <div className="mt-4 flex flex-wrap items-center gap-2">
-            <button type="button" className="quiet item-step" aria-label="Previous item"
-              onClick={()=>setIndex((index+look.items.length-1)%look.items.length)}>&larr;</button>
-            <span className="text-sm">{index+1} / {look.items.length}</span>
-            <button type="button" className="quiet item-step" aria-label="Next item"
-              onClick={()=>setIndex((index+1)%look.items.length)}>&rarr;</button>
+      <div className="look-strip" ref={strip}>
+        {look.items.map((piece,i)=><article key={piece.product_id} className={i===index?"chosen":""}>
+          <Gallery item={piece}/>
+          <div className="piece-copy">
+            <a href={piece.url} target="_blank" rel="noreferrer">{piece.retailer} &#8599;</a>
+            <h3>{piece.name}</h3>
+            <div className="piece-price">{money(piece.price_minor)}
+              <button className="quiet" disabled={changing} aria-label={"Replace "+piece.name}
+                onClick={()=>{setIndex(i);void change(look.rank,piece.product_id);}}>Replace</button>
+            </div>
           </div>
-        </div>
-      </article>
-      <div className="text-sm">{look.reason}</div>
-      <div className="mt-2 text-xs text-[#765c52]">Style Director &middot; {result.constraints.inclusive?"At most":"Under"} {money(result.constraints.budget)} &middot; Stock unverified</div>
-    </> : <div className="my-5 grid min-h-44 place-items-center rounded-2xl border border-dashed border-[#cfbca9] bg-[#faf5ed] px-5 text-center" role="status">
-      {result?.reason || "Ask the stylist or build a look below to see your outfit here."}
+        </article>)}
+      </div>
+      <div className="look-actions">
+        <button className="quiet item-step" aria-label="Previous item" onClick={()=>setIndex((index+look.items.length-1)%look.items.length)}>&larr;</button>
+        <span>{index+1} / {look.items.length}</span>
+        <button className="quiet item-step" aria-label="Next item" onClick={()=>setIndex((index+1)%look.items.length)}>&rarr;</button>
+        {!open && <button className="ml-auto" disabled={changing} onClick={()=>setOpen(true)}>Try it on</button>}
+      </div>
+      <details className="look-note"><summary>Outfit details</summary>
+        <p>{look.reason}</p>
+        {look.items.map(piece=><p key={piece.product_id}>{piece.brand} &middot; {piece.name} &middot; {piece.primary_color} &middot; {piece.material||"Material unknown"}</p>)}
+        {result.constraints.inclusive?"At most":"Under"} {money(result.constraints.budget)} &middot; Stock unverified
+      </details>
+    </> : <div className="empty-look" role="status">
+      {result?.reason || "Ask your stylist for a look or choose your preferences below."}
     </div>}
-    <div className="mt-5 border-t border-[#e3d9cb] pt-4">
-      {message && <p role="status">{message}</p>}
-      {result && item && look ? <>
-        <div className="flex flex-wrap gap-2">
-          {!open && <button disabled={changing} onClick={()=>setOpen(true)}>Try it on</button>}
-          <button className="quiet" disabled={changing} onClick={()=>void change(look.rank,item.product_id)}>
-            {changing?"Checking alternatives...":"Replace this item"}</button>
-        </div>
-        {open && <TryOn slot={slot} result={result} rank={look.rank} video={video} close={()=>setOpen(false)}/>}
-      </> : <p className="text-sm">Choose a look to try it on.</p>}
-    </div>
+    {changing && <div role="status">Checking alternatives...</div>}
+    {message && <div role="status">{message}</div>}
+    {open && result && look && <TryOn slot={slot} result={result} rank={look.rank} video={video} close={()=>setOpen(false)}/>}
   </section>;
 }
 
@@ -237,7 +237,7 @@ export function Styling({onResult,prepare}:{onResult:(value:Recommendation|null)
       <button className="sm:col-span-2" disabled={busy}>{busy?"Finding looks…":"Get outfit recommendation"}</button>
     </form>
     {error && <p role="alert">{error}</p>}
-    <details className="mt-6 border-t border-[#e2d6c6] pt-5">
+    <details className="mt-6 border-t border-line pt-5">
       <summary className="cursor-pointer font-serif text-2xl">Browse the collection</summary>
       {loadError && <p role="alert">Catalog unavailable. Check the local API and snapshot files.</p>}
       <div className="my-4 grid gap-3 sm:grid-cols-3">
