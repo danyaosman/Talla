@@ -53,7 +53,7 @@ TONE = b"\x03" + b"".join(
 )
 
 
-def routes(principal, origin: str, provider="mock", transport=None) -> APIRouter:
+def routes(principal, origin: str, provider="mock", transport=None, sample_style=None) -> APIRouter:
     router = APIRouter(prefix="/v1")
     sessions: dict[str, Session] = {}
     replies: dict[tuple, tuple] = {}
@@ -140,6 +140,8 @@ def routes(principal, origin: str, provider="mock", transport=None) -> APIRouter
                 return await ws.close(1008)
             s.ticket = ""
             generation = s.generation = identifier()
+            if provider == "mock" and sample_style:
+                ws.state.recommend = lambda prompt: sample_style(s.uid, prompt)
             await (transport or stream)(ws, sid, generation, lambda: (
                 sessions.get(sid) is s and s.expires > now()
                 and s.generation == generation and s.consent == auth["liveConsentId"]
@@ -206,6 +208,12 @@ async def stream(ws: WebSocket, sid: str, generation: str, active) -> None:
             mic, camera = payload["mic"], payload["camera"]
             if type(mic) is not bool or type(camera) is not bool:
                 break
+        elif kind == "style.sample" and hasattr(ws.state, "recommend"):
+            prompt = "Men's dinner with shoes under AED 500"
+            await emit("caption.delta", speaker="Mock request", text=prompt, final=True)
+            result = await ws.state.recommend(prompt)
+            if active():
+                await emit("outfit.ready", **result)
         elif kind == "turn.interrupt":
             await emit("audio.end", speaker="Mock stylist", interrupted=True)
         elif kind == "ping":

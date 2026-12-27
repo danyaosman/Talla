@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Styling, type Recommendation } from "./collection";
 import { api, request } from "./api";
 
 type Media = {mic:boolean; camera:boolean};
@@ -35,53 +36,9 @@ export default function Studio() {
   const [captions,setCaptions] = useState<string[]>([]);
   const [stats,setStats] = useState("");
   const [interrupted,setInterrupted] = useState(false);
-  const [prompt,setPrompt] = useState("Smart casual Dubai outfit");
-  const [budgetAed,setBudgetAed] = useState("");
-  const [includeShoes,setIncludeShoes] = useState(false);
-  const [outfitResult,setOutfitResult] = useState<{
-    mode: string;
-    status: string;
-    reason?: string;
-    feasible_count?: number;
-    vto: string;
-    outfits: Array<{
-      rank: number;
-      total_aed: number;
-      currency: string;
-      reason: string;
-      items: Array<{
-        product_id: string;
-        name: string;
-        category: string;
-        price_aed: number;
-        primary_color: string;
-        material: string | null;
-        sizes: string[];
-        authorizationStatus: string;
-        vto: string;
-      }>;
-    }>;
-  } | null>(null);
-  const [outfitBusy,setOutfitBusy] = useState(false);
-  const [outfitError,setOutfitError] = useState("");
+  const [spoken,setSpoken]=useState<Recommendation|null>(null);
   const stop = useRef<() => void>(()=>{});
-  const controls = useRef<(value:Media | "interrupt") => void>(()=>{});
-
-  async function recommend(e: React.FormEvent) {
-    e.preventDefault();
-    setOutfitBusy(true);
-    setOutfitError("");
-    try {
-      const body: Record<string, unknown> = { prompt, shoes: includeShoes };
-      if (budgetAed.trim()) body.budget_aed = Number(budgetAed);
-      const data = await request("/outfits/recommend", "POST", body);
-      setOutfitResult(data);
-    } catch {
-      setOutfitError("Could not generate outfit recommendation.");
-    } finally {
-      setOutfitBusy(false);
-    }
-  }
+  const controls = useRef<(value:Media | "interrupt" | "sample") => void>(()=>{});
 
   useEffect(()=>{
     const leave = () => stop.current();
@@ -131,6 +88,7 @@ export default function Studio() {
     }
     stop.current=()=>finish();
     controls.current=value=>{
+      if(value==="sample") return send("style.sample");
       if(value==="interrupt"){
         play=false;
         interrupt();
@@ -175,6 +133,7 @@ export default function Studio() {
           return;
         }
         const {type,payload}=JSON.parse(event.data);
+        if(type==="outfit.ready") setSpoken(payload);
         if(type==="session.started"){
           setStatus("Connected");
           const decode=(s:string)=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -249,6 +208,7 @@ export default function Studio() {
           <button disabled={!live} className="quiet" aria-pressed={media.mic} onClick={()=>controls.current({...media,mic:!media.mic})}>Audio sample</button>
           <button disabled={!live} className="quiet" aria-pressed={media.camera} onClick={()=>controls.current({...media,camera:!media.camera})}>Camera sample</button>
           <button disabled={!live} className="quiet" onClick={()=>controls.current("interrupt")}>Interrupt</button>
+          {!real && <button disabled={!live} className="quiet" onClick={()=>controls.current("sample")}>Mock styling request</button>}
           <button onClick={()=>stop.current()}>End call</button>
         </div>}
       </section>
@@ -259,74 +219,6 @@ export default function Studio() {
         {stats && <output>{stats}</output>}
       </section>
     </div>
-    <section className="mt-5">
-      <small>Reduced demo subset · Mock deterministic bundle filter · VTO blocked</small>
-      <h2 className="mt-1">Outfit recommendations</h2>
-      <form className="mt-4 flex flex-wrap items-end gap-3" onSubmit={recommend}>
-        <label className="grid min-w-[240px] flex-1 gap-1">
-          <span>Styling request</span>
-          <input
-            type="text"
-            className="rounded-lg border border-[#d6c8b6] bg-white px-3 py-2"
-            value={prompt}
-            onChange={e=>setPrompt(e.target.value)}
-            minLength={3}
-            required
-          />
-        </label>
-        <label className="grid w-36 gap-1">
-          <span>Budget (AED)</span>
-          <input
-            type="number"
-            min={1}
-            max={20000}
-            placeholder="Profile"
-            className="rounded-lg border border-[#d6c8b6] bg-white px-3 py-2"
-            value={budgetAed}
-            onChange={e=>setBudgetAed(e.target.value)}
-          />
-        </label>
-        <label className="flex items-center gap-2 pb-2">
-          <input type="checkbox" checked={includeShoes} onChange={e=>setIncludeShoes(e.target.checked)}/>
-          <span>Include shoes</span>
-        </label>
-        <button type="submit" disabled={outfitBusy || !provider}>
-          {outfitBusy ? "Filtering…" : "Get outfit recommendation"}
-        </button>
-      </form>
-      {outfitError && <p role="alert">{outfitError}</p>}
-      {outfitResult && outfitResult.status === "unsatisfiable" && (
-        <p role="status" className="mt-4">{outfitResult.reason}</p>
-      )}
-      {outfitResult && outfitResult.outfits.length > 0 && (
-        <div className="mt-5 grid gap-4 md:grid-cols-2">
-          {outfitResult.outfits.map(outfit => (
-            <article key={outfit.rank} className="rounded-2xl border border-[#e3d9cb] bg-[#faf7f1] p-4">
-              <div className="flex items-baseline justify-between gap-2">
-                <h3 className="font-serif text-xl">Look {outfit.rank}</h3>
-                <span className="text-sm font-semibold">{outfit.currency} {outfit.total_aed.toFixed(2)}</span>
-              </div>
-              <p className="mt-1 mb-3 text-sm text-[#6b564e]">{outfit.reason}</p>
-              <ul className="grid gap-2">
-                {outfit.items.map(item => (
-                  <li key={item.product_id} className="rounded-xl border border-[#e3d9cb] bg-white p-3 text-sm">
-                    <div className="flex justify-between gap-2">
-                      <strong>{item.name}</strong>
-                      <span>AED {item.price_aed.toFixed(2)}</span>
-                    </div>
-                    <div className="mt-1 text-xs text-[#6b564e]">
-                      {item.category} · {item.primary_color} · material: {item.material ?? "unknown"} · sizes: {item.sizes.join(", ") || "unknown"}
-                    </div>
-                    <div className="mt-1 text-xs uppercase tracking-wider text-[#80384a]">
-                      Placeholder only · VTO {item.vto}
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </article>
-          ))}
-        </div>
-      )}
-    </section>
+    <Styling spoken={spoken}/>
   </main>;
 }

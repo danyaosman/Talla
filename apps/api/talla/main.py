@@ -3,7 +3,7 @@ import os
 from uuid import uuid4
 
 from .live import routes
-from .studio import studio_routes
+from .studio import Profile, RecommendRequest, style, studio_routes
 
 import firebase_admin
 from firebase_admin import auth
@@ -66,5 +66,12 @@ def me(uid: str = Depends(principal)) -> dict:
     return {"profile": {"uid": uid}, "revision": 0, "usage": {}, "provider": provider}
 
 
-app.include_router(routes(principal, ORIGIN, provider, transport))
-app.include_router(studio_routes(principal))
+profiles: dict[str, Profile] = {}
+
+
+async def sample_style(uid: str, prompt: str) -> dict:
+    return await style(RecommendRequest(prompt=prompt), profiles.get(uid, Profile()))
+
+
+app.include_router(routes(principal, ORIGIN, provider, transport, sample_style))
+app.include_router(studio_routes(principal, profiles=profiles))

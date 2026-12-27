@@ -9,6 +9,7 @@ type ProfileData = {
   modest: boolean;
   colors: string[];
   fits: string[];
+  styles: string[];
   preferred_materials: string[];
   sizes: Record<string, string>;
 };
@@ -19,6 +20,7 @@ const EMPTY: ProfileData = {
   modest: false,
   colors: [],
   fits: [],
+  styles: [],
   preferred_materials: [],
   sizes: {},
 };
@@ -31,6 +33,8 @@ export default function Profile() {
   const [profile, setProfile] = useState<ProfileData>(EMPTY);
   const [colorsText, setColorsText] = useState("");
   const [materialsText, setMaterialsText] = useState("");
+  const [styles,setStyles]=useState("");
+  const [fits,setFits]=useState("");
   const [topSize, setTopSize] = useState("");
   const [bottomSize, setBottomSize] = useState("");
   const [shoeSize, setShoeSize] = useState("");
@@ -42,6 +46,8 @@ export default function Profile() {
       .then(data => {
         const p: ProfileData = data.profile;
         setProfile(p);
+        setStyles(p.styles.join(", "));
+        setFits(p.fits.join(", "));
         setColorsText(p.colors.join(", "));
         setMaterialsText(p.preferred_materials.join(", "));
         setTopSize(p.sizes.shirt || p.sizes.top || "");
@@ -57,15 +63,16 @@ export default function Profile() {
     setSaving(true);
     setStatus("Saving…");
     const sizes: Record<string, string> = {};
-    if (topSize.trim()) sizes.shirt = topSize.trim();
-    if (bottomSize.trim()) sizes.trousers = bottomSize.trim();
+    if (topSize.trim()) sizes.top = topSize.trim();
+    if (bottomSize.trim()) sizes.bottom = bottomSize.trim();
     if (shoeSize.trim()) sizes.shoes = shoeSize.trim();
     const body: ProfileData = {
       gender: profile.gender,
       budget_aed: Number(profile.budget_aed),
       modest: profile.modest,
       colors: parseList(colorsText),
-      fits: profile.fits,
+      fits: parseList(fits),
+      styles: parseList(styles),
       preferred_materials: parseList(materialsText),
       sizes,
     };
@@ -87,7 +94,7 @@ export default function Profile() {
       <section>
         <h2>Privacy</h2>
         <p>
-          This preview uses synthetic media and placeholder catalog items only. No personal photos
+          This preview uses synthetic media and a UAE research snapshot. No personal photos
           or recordings are saved, and no unverified retailer images are sent to external models.
         </p>
       </section>
@@ -144,6 +151,8 @@ export default function Profile() {
               onChange={e => setMaterialsText(e.target.value)}
             />
           </label>
+          <label>Preferred styles<input className="block w-full border rounded-lg p-3" placeholder="casual, office" value={styles} onChange={e=>setStyles(e.target.value)}/></label>
+          <label>Preferred fits<input className="block w-full border rounded-lg p-3" placeholder="slim, regular" value={fits} onChange={e=>setFits(e.target.value)}/></label>
           <div className="grid gap-3 sm:grid-cols-3">
             <label className="grid gap-1">
               <span>Top / shirt size</span>
@@ -156,7 +165,7 @@ export default function Profile() {
               />
             </label>
             <label className="grid gap-1">
-              <span>Trousers size</span>
+              <span>Bottom size</span>
               <input
                 type="text"
                 placeholder="40"

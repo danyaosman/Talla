@@ -9,11 +9,14 @@ test("synthetic studio call, captions, interruption and end", async ({page})=>{
   const click = (name:string)=>page.getByRole("button",{name}).click();
   await click("Sign in as demo guest");
   await expect(page.getByRole("button",{name:"Start test call"})).toBeDisabled({timeout:15000});
-  await page.getByRole("checkbox").check();
+  await page.getByRole("checkbox",{name:/I agree/}).check();
   await click("Start test call");
   await click("Audio sample");
   await click("Camera sample");
   await expect(page.getByRole("log")).toContainText("Audio sample received");
+  await click("Mock styling request");
+  await expect(page.getByRole("log")).toContainText("under AED 500");
+  await expect(page.getByRole("heading",{name:/Look 1/})).toContainText("457.00");
   await click("Interrupt");
   await expect(page.getByText("Interruption received")).toBeVisible();
   await expect(page.getByRole("log")).toContainText("Camera sample received");
