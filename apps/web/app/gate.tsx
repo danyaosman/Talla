@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { onAuthStateChanged, signInAnonymously, signOut } from "firebase/auth";
@@ -78,7 +79,10 @@ export function Gate({children}: {children: React.ReactNode}) {
   }
   return <div className="mx-auto max-w-7xl px-4 md:px-7 pb-12">
     <header className="flex flex-wrap items-center justify-between gap-3 py-3">
-      <strong>{process.env.NEXT_PUBLIC_APP_NAME || "Talla"}</strong>
+      <Link href="/" className="brand-home">
+        <Image src="/brand/logo.png" alt={process.env.NEXT_PUBLIC_APP_NAME || "Talla"}
+          width={156} height={52} unoptimized loading="eager"/>
+      </Link>
       {uid && <nav className="flex flex-wrap items-center gap-4">
         <Link aria-current={path === "/" ? "page" : undefined} href="/">Studio</Link>
         <Link aria-current={path === "/profile" ? "page" : undefined} href="/profile">My Style &amp; Profile</Link>
@@ -86,10 +90,7 @@ export function Gate({children}: {children: React.ReactNode}) {
       </nav>}
     </header>
     {uid ? children : <main className="welcome">
-      <svg className="hanger" viewBox="0 0 160 80" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6">
-        <path d="M71 16a9 9 0 1 1 13 8q-4 2-4 8v3M80 35 13 62q-7 5 1 6h132q8-1 1-6L80 35Z"/>
-        <path d="M49 48q31 27 62 0M25 68h110" strokeWidth="3"/>
-      </svg>
+      <Image className="mx-auto mb-4" src="/brand/icon.png" alt="" width={76} height={76} unoptimized/>
       <small>Your private fitting room</small>
       <h1>Personal Styling Studio</h1>
       <p>Speak with your stylist, explore the collection and try on a look.</p>
