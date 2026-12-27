@@ -14,7 +14,7 @@ class MockPreview:
     name = "mock"
     model = "reference-echo"
 
-    def reserve(self) -> None:
+    def reserve(self, uid: str = "") -> None:
         pass
 
     def references(self, garments: tuple[Garment,...]) -> list:
@@ -31,9 +31,11 @@ class NanoBanana:
     model = lab.MODELS["IMAGE_MODEL"]
     references = staticmethod(approved_images)
 
-    def reserve(self) -> None:
+    def reserve(self, uid: str = "") -> None:
         # Exclusive slot markers survive restart. Never recycle an unknown dispatch.
         limit = min(3,int(os.getenv("VTO_PAID_SLOTS","0")))
+        if not uid or uid != os.getenv("VTO_APPROVED_UID"):
+            raise HTTPException(403,"This account has no paid preview authorization.")
         if os.getenv("VTO_BILLING_AND_TERMS")!="approved" or os.getenv("VTO_PERSONAL_MEDIA")!="approved":
             raise HTTPException(403,"External photo processing is not authorized.")
         if os.getenv("VTO_SPENDING")!="approved" or not limit:
@@ -68,7 +70,7 @@ class NanoBanana:
             if code in (400,401,402,403,404):
                 raise HTTPException(503,"Image model access or request denied.") from exc
             raise
-        if getattr(getattr(result,"prompt_feedback",None),"block_reason") or any(
+        if getattr(getattr(result,"prompt_feedback",None),"block_reason",None) or any(
             any(term in str(c.finish_reason) for term in ("SAFETY","PROHIBITED","BLOCKLIST"))
             for c in result.candidates or []):
             raise HTTPException(403,"Image provider safety rejection.")

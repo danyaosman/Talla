@@ -173,3 +173,103 @@ def test_regeneration(user):
     assert post(user,"tryons",data).status_code==202
     assert post(user,"tryons",data).status_code==409
     assert len(sessions[data["sessionId"]].preview.jobs)==2
+
+
+def test_concurrent_requests_and_session_limit(user):
+    from concurrent.futures import ThreadPoolExecutor
+    data = prepare(user)
+    key = uuid4().hex
+    with ThreadPoolExecutor(3) as workers:
+        results = list(workers.map(lambda _: post(user,"tryons",data,key),range(3)))
+    assert len({r.json()["jobId"] for r in results})==1
+    state = sessions[data["sessionId"]].preview
+    assert len(state.jobs)==1
+    for prompt,code in (("Men smart casual",202),("Men separates",429)):
+        other = look(user,prompt)
+        other["photoId"] = data["photoId"]
+        other["consentId"] = grant(user,other["sessionId"],"preview",assetIds=[data["photoId"]],
+                                 outfitId=other["outfitId"],version=other["version"])
+        assert post(user,"tryons",other).status_code == code
+    assert len(state.jobs)==2
+
+
+def test_session_delete_and_locked_swap(user):
+    data = prepare(user)
+    sid = data["sessionId"]
+    session = sessions[sid]
+    old = session.turns.current["outfits"][0]["items"]
+    response = post(user,f"sessions/{sid}/looks",dict(outfitId=data["outfitId"],version=data["version"],
+                                                    rank=1,replaceId=old[0]["product_id"]))
+    assert response.status_code==200
+    new = response.json()["outfits"][0]["items"]
+    assert old[0] not in new and all(p in new for p in old[1:])
+    assert post(user,"tryons",data).status_code==409
+    assert user.delete("/v1/sessions/"+sid).status_code==204
+    assert session.preview.photo is None and not session.preview.permissions
+
+
+def test_exif_rotation_and_metadata():
+    b = io.BytesIO()
+    exif = Image.Exif()
+    exif[274] = 6
+    exif[270] = "remove this"
+    Image.new("RGB",(200,300)).save(b,"JPEG",exif=exif)
+    raw, dimensions = media.clean_image(b.getvalue(),"image/jpeg")
+    assert dimensions==(300,200) and not Image.open(io.BytesIO(raw)).getexif()
+
+
+def test_sdk_payload_offline(monkeypatch):
+    from google.genai import types
+    from contextlib import asynccontextmanager
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock
+    from talla import preview_prompt
+    monkeypatch.delenv("VTO_SPENDING",raising=False)
+    with pytest.raises(HTTPException):
+        NanoBanana().reserve()
+    refs = tuple(media.Garment(str(i),None,'{"category":"test"}',None) for i in range(2))
+    person = image("JPEG")
+    inputs = [(str(i),image("JPEG",(150+i,200))) for i in range(2)]
+    assert len(preview_prompt.parts(person,refs,inputs))==6
+    output = types.Part.from_bytes(data=image(),mime_type="image/png")
+    generate = AsyncMock(return_value=SimpleNamespace(parts=[output],candidates=[],usage_metadata=None))
+    @asynccontextmanager
+    async def client():
+        yield SimpleNamespace(models=SimpleNamespace(generate_content=generate))
+    monkeypatch.setattr(lab,"client",lambda:SimpleNamespace(aio=client()))
+    result = asyncio.run(NanoBanana().edit(person,refs,inputs))
+    assert result[0]==image() and generate.await_count==1
+    config = generate.call_args.kwargs["config"]
+    assert config.image_config.aspect_ratio=="2:3" and config.candidate_count==1
+    assert generate.call_args.kwargs["model"]=="gemini-nano-banana-3"
+    assert [p.inline_data.data for p in generate.call_args.kwargs["contents"] if p.inline_data]==[
+        person,inputs[0][1],inputs[1][1]]
+
+
+def test_approved_first_image_and_hash(tmp_path,monkeypatch):
+    import json
+    from hashlib import sha256
+    from talla import catalog_lab as cat
+    ref = "TALLA-W-009"
+    url = "https://example.test/garment.png"
+    g = media.Garment(ref,None,'{"primary_color":"black"}',url)
+    data = image("PNG",(1024,1024))
+    monkeypatch.setattr(cat,"OUTPUT",tmp_path)
+    monkeypatch.setattr(cat,"read",lambda path:({},[dict(product_id=ref,image_url=url,
+        image_urls=[url],reuse="verified",external_edit="verified",source_permission="verified")],[]))
+    (tmp_path/"garments").mkdir()
+    file = tmp_path/"garments"/(ref+".png")
+    file.write_bytes(data)
+    grant = dict(merchant="verified",source_url=url,visual_review="passed",view="garment_only",
+                 color="black",variantId=None,sha256=sha256(data).hexdigest())
+    (tmp_path/"approvals.json").write_text(json.dumps({ref:grant}))
+    assert media.approved_images((g,))[0][0]==grant["sha256"]
+    file.write_bytes(image("PNG",(1024,800)))
+    with pytest.raises(HTTPException):
+        media.approved_images((g,))
+
+
+def test_provider_identity_gate(monkeypatch):
+    monkeypatch.setenv("VTO_APPROVED_UID","founder")
+    with pytest.raises(HTTPException,match="account"):
+        NanoBanana().reserve("someone-else")

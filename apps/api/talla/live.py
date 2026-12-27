@@ -131,6 +131,14 @@ def routes(principal, origin: str, provider="mock", transport=None, profiles=Non
                     "expiresAt": sessions[sid].expires}
         return once(uid, "start", key, body, create)
 
+    @router.delete("/sessions")
+    async def leave(uid: str=Depends(principal)):
+        for sid,s in list(sessions.items()):
+            if s.uid==uid:
+                s.preview.clear()
+                del sessions[sid]
+        return Response(status_code=204)
+
     @router.get("/sessions/{sid}")
     async def snapshot(sid: str, uid: str = Depends(principal)) -> dict:
         session = owned(sid, uid)

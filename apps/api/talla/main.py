@@ -17,6 +17,8 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 ORIGIN = "http://127.0.0.1:3011" if os.getenv("TALLA_LAB") == "1" else "http://127.0.0.1:3000"
 if os.getenv("STUDIO_TEST") == "1":
     ORIGIN = "http://127.0.0.1:3012"
+if os.getenv("STUDIO_PREVIEW") == "1":
+    ORIGIN = "http://127.0.0.1:3014"
 if (os.getenv("APP_ENV", "development") not in ("development", "test")
         or os.environ.setdefault("FIREBASE_AUTH_EMULATOR_HOST", "127.0.0.1:9099") != "127.0.0.1:9099"):
     raise RuntimeError("Day 2 supports local emulators and mock media only")

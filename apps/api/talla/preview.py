@@ -184,7 +184,7 @@ class PreviewService:
             if existing.body != body:
                 raise HTTPException(409,"Idempotency key already used.")
             return existing
-        same = [j for j in state.jobs.values() if (j.body.outfitId,j.body.version,j.body.rank) ==
+        same = [j for j in state.jobs.values() if j.body.photoId == body.photoId and (j.body.outfitId,j.body.version,j.body.rank) ==
                 (body.outfitId,body.version,body.rank)]
         if body.regenerateOf:
             if len(same)!=1 or same[0].info["jobId"] != body.regenerateOf or (
@@ -196,7 +196,7 @@ class PreviewService:
         recent = [t for t in self.usage.get(session.uid,[]) if monotonic()-t < 86400]
         if len(state.jobs) >= self.limit or len(recent) >= self.daily:
             raise HTTPException(429,"Preview allowance exhausted.",headers={"Retry-After":"900"})
-        self.provider.reserve()
+        self.provider.reserve(session.uid)
         self.usage[session.uid] = recent+[monotonic()]
         jid = ident()
         job = Job(body,garments,assets,dict(jobId=jid,status="pending",events=["pending"],
@@ -226,6 +226,8 @@ class PreviewService:
                 check()
                 job.mark("generating")
                 data,mime,usage,cost = await self.provider.edit(session.preview.photo,job.garments,images)
+                if job.info["status"]=="cancelled":
+                    return
                 job.mark("finalizing",usage=usage,estimatedUsd=cost)
                 output,dimensions = await asyncio.to_thread(clean_image,data,mime,output=True)
                 if self.provider.name=="gemini":
@@ -236,6 +238,7 @@ class PreviewService:
                 job.output = output
                 job.mark("completed",resultAssetId=ident(),dimensions=dimensions)
         except asyncio.CancelledError:
+            job.task = None
             job.discard()
         except TimeoutError:
             job.mark("unknown",code="TIMEOUT",message="Timed out. The provider may still charge. No retry was sent.")
