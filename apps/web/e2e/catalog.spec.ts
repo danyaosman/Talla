@@ -12,12 +12,17 @@ test("gallery scrolls in source order and retains broken slides",async ({page})=
   await page.getByRole("button",{name:"Sign in as demo guest"}).click();
   await page.getByText("Browse the collection").click();
   const card=page.locator("details article").first();
-  await expect(card.getByText("1 / 2")).toBeVisible();
+  const dots=card.getByRole("button",{name:/Go to photo/});
+  await expect(dots.first()).toHaveAttribute("aria-current","true");
   await card.getByRole("button",{name:"Next photo"}).click();
-  await expect(card.getByText("2 / 2")).toBeVisible();
+  await expect(dots.last()).toHaveAttribute("aria-current","true");
   await expect(card.getByText("Photo unavailable")).toBeInViewport();
   await card.getByRole("button",{name:"Previous photo"}).click();
-  await expect(card.getByRole("img")).toBeInViewport();
+  await expect(card.getByRole("img")).toBeInViewport({ratio:0.8});
+  await card.getByRole("button",{name:"Previous photo"}).click();
+  await expect(dots.last()).toHaveAttribute("aria-current","true");
+  await dots.first().click();
+  await expect(dots.first()).toHaveAttribute("aria-current","true");
 });
 
 test("research snapshot, saved sizes and strict budget",async ({page})=>{

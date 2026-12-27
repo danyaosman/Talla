@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { request } from "./api";
 
 type Product = {
@@ -31,29 +32,46 @@ function Gallery({item}:{item:Product}) {
   const [failed,setFailed]=useState<string[]>([]);
   const urls=item.image_urls;
   const multiple=urls.length>1;
-  function move(step:number) {
+  function goTo(target:number) {
     const el=track.current;
-    if(el) el.scrollBy({left:step*el.clientWidth});
+    const next=(target+urls.length)%urls.length;
+    if(el) el.scrollTo({left:next*el.clientWidth});
   }
-  if(!urls.length) return <div className="mb-4 grid h-28 place-items-center rounded-xl bg-[#f6f2ec] text-sm">
-    No photo listed
-  </div>;
-  return <div className="mb-4" role="group" aria-label={item.name+" photos"}>
+
+  return <div className="product-gallery relative mb-4 aspect-[3/4] w-full overflow-hidden rounded-xl bg-[#f6f2ec]"
+    role="group" aria-label={item.name+" photos"} aria-roledescription={multiple?"carousel":undefined}
+    onKeyDown={event=>{
+      if(!multiple || !["ArrowLeft","ArrowRight"].includes(event.key)) return;
+      event.preventDefault();
+      goTo(index+(event.key==="ArrowLeft"?-1:1));
+    }}>
+    {!urls.length && <div className="grid h-full place-items-center text-sm">No photo listed</div>}
     <div ref={track} tabIndex={multiple?0:undefined}
-      className="flex aspect-[4/5] snap-x snap-mandatory overflow-x-auto rounded-xl bg-[#f6f2ec]"
-      onScroll={({currentTarget:el})=>setIndex(Math.round(el.scrollLeft/el.clientWidth))}>
-      {urls.map((url,i)=><div key={i} className="grid h-full w-full shrink-0 snap-center place-items-center">
+      className="flex h-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain motion-safe:scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      onScroll={({currentTarget:el})=>{
+        if(el.clientWidth) setIndex(Math.max(0,Math.min(urls.length-1,Math.round(el.scrollLeft/el.clientWidth))));
+      }}>
+      {urls.map((url,i)=><div key={i} className="relative grid h-full w-full shrink-0 snap-center place-items-center">
         {failed.includes(url) ? "Photo unavailable" :
-          <img className="h-full min-h-0 w-full object-contain" src={url} loading="lazy"
+          <Image src={url} fill unoptimized className="object-cover" loading="lazy"
             referrerPolicy="no-referrer" alt={item.name+" view "+(i+1)}
             onError={()=>setFailed(previous=>[...previous,url])}/>}
       </div>)}
     </div>
-    {multiple && <div className="mt-2 flex items-center justify-between text-sm">
-      <button type="button" className="quiet" disabled={index===0} aria-label="Previous photo" onClick={()=>move(-1)}>←</button>
-      <span aria-live="polite">{index+1} / {urls.length}</span>
-      <button type="button" className="quiet" disabled={index===urls.length-1} aria-label="Next photo" onClick={()=>move(1)}>→</button>
-    </div>}
+    {multiple && <>
+      {[-1,1].map(step=><button key={step} type="button"
+        className={"photo-arrow "+(step<0?"left-2":"right-2")}
+        aria-label={step<0?"Previous photo":"Next photo"} onClick={()=>goTo(index+step)}>
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <path d={step<0?"M15 5l-7 7 7 7":"M9 5l7 7-7 7"} strokeLinecap="round" strokeLinejoin="round"/>
+        </svg>
+      </button>)}
+      <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 rounded-full bg-black/45 px-1 backdrop-blur-sm">
+        {urls.map((_,i)=><button key={i} type="button" className="photo-dot"
+          aria-label={"Go to photo "+(i+1)} aria-current={index===i?"true":undefined}
+          onClick={()=>goTo(i)}/>)}
+      </div>
+    </>}
   </div>;
 }
 
