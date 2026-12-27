@@ -109,3 +109,20 @@ def test_authenticated_adk_turn(client):
     app.dependency_overrides[principal] = lambda: "stranger"
     assert client.get(path).status_code == 404
     assert client.post(path+"/turns", json=body, headers=headers).status_code == 404
+
+
+def test_manual_consent_rejects_synthetic_scope():
+    from fastapi import FastAPI
+    from talla.live import routes
+    server = FastAPI()
+    server.include_router(routes(lambda:"owner", ORIGIN, "gemini", manual=True))
+    with TestClient(server) as client:
+        headers = {"Idempotency-Key":"manual"}
+        sid = client.post("/v1/sessions", headers=headers, json=dict(
+            locale="en", timezone="Asia/Dubai", mode="mixed")).json()["sessionId"]
+        consent = dict(sessionId=sid, scope="live", provider="gemini", policyVersion="local-1")
+        assert client.post("/v1/consents",headers=headers,json=consent).status_code == 403
+        consent["policyVersion"] = "manual-1"
+        assert client.post("/v1/consents",headers=headers,json=consent).status_code == 403
+        consent["microphone"] = True
+        assert client.post("/v1/consents",headers=headers,json=consent).status_code == 201

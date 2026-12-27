@@ -31,3 +31,7 @@ Final implementation go-ahead is outstanding. Proposed operating defaults are an
 ## Day 4 implementation scope - 27 December 2026
 
 The founder authorized Day 4 development and local display of supplied catalog photos. Merchant and AI editing rights remain unverified. Use the existing two agents and two pages. The offline call uses scripted input and the ADK runner with a local deterministic model. Running the Gemini speech test requires separate spending approval. No permission to capture personal media, deploy or buy products is implied.
+
+## Manual Chrome test - 27 December 2026
+
+The founder confirmed adult eligibility, region, paid project, review of Google processing and consent for their own voice and camera frames. One manually initiated 50-second Gemini Live session and at most one Director selection are approved. No retries, recording, other participants, deployment or image generation. This exception is isolated from the synthetic and mock modes. Review [Google terms](https://ai.google.dev/gemini-api/terms) and [abuse monitoring](https://ai.google.dev/gemini-api/docs/usage-policies) before any new approval.

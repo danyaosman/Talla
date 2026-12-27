@@ -42,7 +42,9 @@ class Consent(BaseModel):
     sessionId: str
     scope: Literal["live"]
     provider: Literal["mock", "gemini"]
-    policyVersion: Literal["local-1"]
+    policyVersion: Literal["local-1","manual-1"]
+    microphone: bool = Field(default=False, strict=True)
+    camera: bool = Field(default=False, strict=True)
 
 
 @dataclass
@@ -50,6 +52,7 @@ class Session:
     uid: str
     expires: datetime
     consent: str = ""
+    inputs: tuple[bool,bool] = (False,False)
     ticket: str = ""
     deadline: datetime | None = None
     generation: str = ""
@@ -63,7 +66,7 @@ TONE = b"\x03" + b"".join(
 )
 
 
-def routes(principal, origin: str, provider="mock", transport=None, profiles=None) -> APIRouter:
+def routes(principal, origin: str, provider="mock", transport=None, profiles=None, *, manual: bool = False) -> APIRouter:
     router = APIRouter(prefix="/v1")
     profiles = {} if profiles is None else profiles
     sessions: dict[str, Session] = {}
@@ -129,11 +132,14 @@ def routes(principal, origin: str, provider="mock", transport=None, profiles=Non
 
     @router.post("/consents", status_code=201)
     async def grant(body: Consent, key: Key, uid: str = Depends(principal)):
+        if manual != (body.policyVersion == "manual-1") or manual != (body.microphone or body.camera):
+            raise HTTPException(403, "Media scope mismatch")
         if body.provider != provider:
             raise HTTPException(403, "Provider mismatch")
         s = owned(body.sessionId, uid)
 
         def create():
+            s.inputs = (body.microphone, body.camera)
             s.consent = identifier()
             return {"consentId": s.consent, "expiresAt": s.expires}
         return once(uid, "consent", key, body, create)
@@ -179,6 +185,7 @@ def routes(principal, origin: str, provider="mock", transport=None, profiles=Non
                 return await ws.close(1008)
             s.ticket = ""
             generation = s.generation = identifier()
+            ws.state.inputs = s.inputs
             ws.state.turns = s.turns
             ws.state.profile = lambda: profiles.get(s.uid, Profile())
             await (transport or stream)(ws, sid, generation, lambda: (

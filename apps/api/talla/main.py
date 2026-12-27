@@ -1,4 +1,4 @@
-"""Loopback-only development API. Only synthetic fixtures may leave the process."""
+"""Loopback-only development API. Manual media requires an isolated, consented lab session."""
 import os
 from uuid import uuid4
 
@@ -33,6 +33,12 @@ if lab.mode() == "real":
     transport = bridge
     provider = "gemini"
 
+manual = provider == "gemini" and os.getenv("CATALOG_LIVE") == "manual"
+if manual:
+    if os.getenv("ALLOW_MANUAL_MEDIA") != "approved":
+        raise RuntimeError("Manual media disabled")
+    ORIGIN = "http://127.0.0.1:3013"
+
 firebase = firebase_admin.initialize_app(options={"projectId": "demo-talla", "httpTimeout": 5})
 app = FastAPI()
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "testserver"])
@@ -65,11 +71,12 @@ def health() -> dict:
 
 @app.get("/v1/me")
 def me(uid: str = Depends(principal)) -> dict:
-    return {"profile": {"uid": uid}, "revision": 0, "usage": {}, "provider": provider}
+    return {"profile": {"uid": uid}, "revision": 0, "usage": {}, "provider": provider, "manual": manual,
+            "spent": manual and (lab.OUT / "manual-live-0.reserved").exists()}
 
 
 profiles: dict[str, Profile] = {}
 
 
-app.include_router(routes(principal, ORIGIN, provider, transport, profiles))
+app.include_router(routes(principal, ORIGIN, provider, transport, profiles, manual=manual))
 app.include_router(studio_routes(principal, profiles=profiles))

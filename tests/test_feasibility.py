@@ -149,3 +149,46 @@ def test_director_must_search():
     with pytest.raises(ValueError, match="Missing catalog results"):
         asyncio.run(exp.director(model, lambda name, start, **data: events.append(name)))
     assert "selection_rejected" in events
+
+
+@pytest.mark.parametrize("camera", [False,True])
+def test_manual_bridge_scope_and_frames(local, monkeypatch, camera):
+    import io
+    from PIL import Image
+    from contextlib import asynccontextmanager
+    from talla import gemini_stream as live
+
+    async def scenario():
+        async def receive():
+            await asyncio.sleep(10)
+            yield types.LiveServerMessage()
+        session = SimpleNamespace(receive=receive,send_realtime_input=AsyncMock())
+        @asynccontextmanager
+        async def connect(**kwargs):
+            yield session
+        @asynccontextmanager
+        async def aio():
+            yield SimpleNamespace(live=SimpleNamespace(connect=connect))
+
+        monkeypatch.setenv("CATALOG_LIVE","manual")
+        monkeypatch.setenv("ALLOW_MANUAL_MEDIA","approved")
+        monkeypatch.setenv("GEMINI_API_KEY","fake")
+        monkeypatch.setattr(lab,"client",lambda:SimpleNamespace(aio=aio()))
+        buf = io.BytesIO()
+        Image.new("RGB",(320,240)).save(buf,format="JPEG")
+        messages = [
+            {"text":'{"type":"media.set","payload":{"mic":true,"camera":true}}'},
+            {"bytes":bytes([1])+bytes([8])*640},
+            {"bytes":bytes([2])+buf.getvalue()},
+            {"text":'{"type":"session.end"}'},
+        ]
+        for message in messages:
+            message["type"] = "websocket.receive"
+        ws = SimpleNamespace(state=SimpleNamespace(inputs=(True,camera)),
+                             receive=AsyncMock(side_effect=messages),close=AsyncMock(),send_json=AsyncMock())
+        await live.bridge(ws,"sid","generation",lambda:True)
+        assert session.send_realtime_input.await_count == (2 if camera else 0)
+        assert (local/"manual-live-0.reserved").exists()
+        with pytest.raises(FileExistsError):
+            lab.reserve("manual-live")
+    asyncio.run(scenario())

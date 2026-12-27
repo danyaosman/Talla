@@ -94,3 +94,7 @@ See [Studio readiness](STUDIO_READINESS.md).
 Join talla_catalog_sources.json to talla_catalog.json by product_id. The source image_urls array defines gallery order. The API checks JSON modification times on each catalog read and refreshes the merged snapshot after edits. Catalog and outfit cards in the local demo receive image_count and all listed image_urls regardless of permission metadata. This display exception does not authorize publication or external image editing.
 
 Only image_urls[0] from the source may supply a garment reference. The offline resolver requires a reviewed manifest, verified editing rights and a per-product approval containing source_url and sha256 for the exact local PNG. Reordering the first URL invalidates the prior approval. No fallback to another slide. The browser never selects a model reference. The synthetic image experiment remains separate.
+
+### Manual Chrome test
+
+Port 3013 uses loopback API 8013. GET /me exposes manual and spent. The manual /consents request uses policyVersion manual-1, provider gemini, scope live and explicit microphone and camera booleans. Browser permission is separate. Only enabled devices may stream after Start. Session-scoped media.set may pause and resume within the grant. Server limits are 2500 PCM packets, 50 JPEG frames (640 px longest edge), one session with a 50-second timeout and one Director selection. Credentials stay on the backend. No automatic retry or capture for image generation. End, disconnect and page exit stop tracks.

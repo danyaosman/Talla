@@ -1,4 +1,4 @@
-"""Synthetic-only Gemini Live bridge for one founder-approved experiment."""
+"""Bounded Gemini Live bridge for isolated synthetic and manual tests."""
 import asyncio
 import base64
 import io
@@ -70,13 +70,13 @@ def check_fixture(args: dict) -> RecommendRequest:
     return patch.request()
 
 
-async def deliver_selection(session, call, api, state, emit, active) -> None:
+async def deliver_selection(session, call, api, state, emit, active, *, manual=False) -> None:
     from .catalog_director import Gemini
     if not active() or call.id in state.turns.seen:
         return
     try:
-        request = check_fixture(call.args)
-        lab.reserve("style-adk")
+        request = SpokenRequest.model_validate(call.args).request() if manual else check_fixture(call.args)
+        lab.reserve("manual-adk" if manual else "style-adk")
         model = Gemini(model=lab.MODELS["REASONING_MODEL"], client=api, use_interactions_api=False)
     except (ValueError, RuntimeError, OSError):
         await emit("turn.failed", turn_id=call.id, status="failed", code="REQUEST_REJECTED")
@@ -103,7 +103,10 @@ async def bridge(ws: WebSocket, sid: str, generation: str, active):
     interrupted = terminated = False
     handle = None
     words = {"user":"", "assistant":""}
-    speech, jpeg = fixtures()
+    manual = phase == "manual"
+    if manual and (os.getenv("ALLOW_MANUAL_MEDIA") != "approved" or not any(ws.state.inputs)):
+        return await ws.close(1008)
+    speech, jpeg = ([], b"") if manual else fixtures()
     silence = bytes(640)
     allowed = {s[i:i+640] for s in speech for i in range(0, len(s), 640)}
     allowed.add(silence)
@@ -130,7 +133,7 @@ async def bridge(ws: WebSocket, sid: str, generation: str, active):
 
     async def submit(session, call):
         try:
-            await deliver_selection(session, call, api, ws.state, emit, active)
+            await deliver_selection(session, call, api, ws.state, emit, active, manual=manual)
         except Exception:
             if active():
                 await emit("turn.failed", turn_id=call.id, status="failed", code="DELIVERY_FAILED")
@@ -150,6 +153,8 @@ async def bridge(ws: WebSocket, sid: str, generation: str, active):
                     case "media.set":
                         mic = event["payload"]["mic"] is True
                         camera = event["payload"]["camera"] is True
+                        if manual and ((mic and not ws.state.inputs[0]) or (camera and not ws.state.inputs[1])):
+                            raise ValueError("Input not consented")
                     case "session.end":
                         await emit("session.ended", status="ended")
                         terminated = True
@@ -164,8 +169,8 @@ async def bridge(ws: WebSocket, sid: str, generation: str, active):
                 continue
             data = msg["bytes"]
             t = monotonic()
-            if mic and data[:1] == b"\x01" and data[1:] in allowed:
-                if count >= min(13500, 100 + (t-start)*51):
+            if mic and data[:1] == b"\x01" and (len(data)==641 if manual else data[1:] in allowed):
+                if count >= min(2500 if manual else 13500, 100 + (t-start)*51):
                     raise ValueError("Audio limit")
                 count += 1
                 if data[1:] != silence:
@@ -173,11 +178,17 @@ async def bridge(ws: WebSocket, sid: str, generation: str, active):
                     pending = True
                 await session.send_realtime_input(audio=types.Blob(
                     data=data[1:], mime_type="audio/pcm;rate=16000"))
-            elif camera and data == b"\x02" + jpeg:
-                if t-last_frame >= .95 and frames < 270:
+            elif camera and (data.startswith(b"\x02\xff\xd8") and data.endswith(b"\xff\xd9")
+                             and len(data) <= 524289 if manual else data == b"\x02" + jpeg):
+                if t-last_frame >= .95 and frames < (50 if manual else 270):
+                    if manual:
+                        with Image.open(io.BytesIO(data[1:])) as image:
+                            if image.format != "JPEG" or max(image.size)>640:
+                                raise ValueError("Invalid video")
+                            image.verify()
                     frames += 1
                     last_frame = t
-                    await session.send_realtime_input(video=types.Blob(data=jpeg, mime_type="image/jpeg"))
+                    await session.send_realtime_input(video=types.Blob(data=data[1:], mime_type="image/jpeg"))
             else:
                 raise ValueError("Unapproved media")
 
@@ -198,18 +209,25 @@ async def bridge(ws: WebSocket, sid: str, generation: str, active):
                     interrupt_selection()
                 if event.tool_call:
                     for call in event.tool_call.function_calls or []:
-                        if phase == "style" and call.name == "submit_request":
+                        if phase in ("style","manual") and call.name == "submit_request":
                             if not call.id:
                                 raise ValueError("Missing tool ID")
                             if call.id in submitted:
                                 continue
                             if tools:
-                                raise ValueError("Synthetic selection limit")
+                                if not manual or tools >= 8:
+                                    raise ValueError("Tool limit")
+                                tools += 1
+                                submitted.add(call.id)
+                                await session.send_tool_response(function_responses=[
+                                    types.FunctionResponse(id=call.id,name=call.name,
+                                                           response={"status":"selection_limit"})])
+                                continue
                             tools += 1
                             submitted.add(call.id)
                             selection = asyncio.create_task(submit(session, call))
                             continue
-                        if phase == "style" or tools or call.name != "check_connection" or call.args:
+                        if phase in ("style","manual") or tools or call.name != "check_connection" or call.args:
                             raise ValueError("Tool rejected")
                         tools += 1
                         await session.send_tool_response(function_responses=[
@@ -227,7 +245,7 @@ async def bridge(ws: WebSocket, sid: str, generation: str, active):
                 for speaker, transcript in (("user", content.input_transcription),
                                             ("assistant", content.output_transcription)):
                     if transcript and transcript.text:
-                        words[speaker] += transcript.text.lower()
+                        words[speaker] = "received" if manual else words[speaker] + transcript.text.lower()
                         await emit("caption.delta", text=transcript.text, speaker=speaker)
                         lab.record("caption", start, speaker=speaker, chars=len(transcript.text))
                 if event.data and not content.interrupted:
@@ -249,7 +267,7 @@ async def bridge(ws: WebSocket, sid: str, generation: str, active):
         api = lab.client()
         if phase == "long" and not (lab.OUT / "catalog" / "smoke-passed").exists():
             raise ValueError("Smoke gate closed")
-        async with asyncio.timeout(50 if phase in ("smoke","style") else 270), api.aio as client:
+        async with asyncio.timeout(50 if phase in ("smoke","style","manual") else 270), api.aio as client:
             first = 1 if phase or os.getenv("LAB_RECONNECT") == "1" else 0
             for attempt in range(first, 2):
                 cfg = live_config()
@@ -260,11 +278,19 @@ async def bridge(ws: WebSocket, sid: str, generation: str, active):
                 cfg.session_resumption = types.SessionResumptionConfig(handle=handle)
                 cfg.system_instruction = "Use check_connection only on request. Answer briefly in English."
                 reservation = "catalog-" + phase if phase else ("resume" if attempt else "live")
-                if phase == "style":
-                    reservation = "style-live"
+                if phase in ("style", "manual"):
+                    reservation = "manual-live" if manual else "style-live"
                     cfg.tools = [style_tool()]
                     cfg.system_instruction = ("Call submit_request once for the spoken request. "
                                               "Use only returned products and totals. State stock is unverified. On failure or no match ask for clarification and never invent items.")
+                if manual:
+                    cfg.system_instruction = (
+                        "You are Talla, a personal stylist. Talk naturally in concise English. "
+                        "Discuss what you see when asked. Do not identify people. For an outfit, "
+                        "clarify section (men or women), occasion (dinner, summer or office) and AED budget "
+                        "if missing. Call submit_request only once. Under means exclusive, at most inclusive. "
+                        "Convert AED to fils by multiplying by 100. Dinner includes shoes. Present only "
+                        "returned items and total. Stock is unverified. Never purchase or claim a try-on.")
                 if phase == "smoke" and os.getenv("LAB_TOPUP_SMOKE") in ("1","2"):
                     reservation = "catalog-smoke-topup"
                 slot = int(os.environ["LAB_TOPUP_SMOKE"]) - 1 if reservation == "catalog-smoke-topup" else 0
@@ -293,6 +319,13 @@ async def bridge(ws: WebSocket, sid: str, generation: str, active):
                         for task in tasks:
                             task.cancel()
                         await asyncio.gather(*tasks, return_exceptions=True)
+    except TimeoutError:
+        if manual:
+            await emit("session.ended", status="time_limit")
+            await ws.close()
+        else:
+            lab.record("live_failed", start, phase=phase, stage=stage, reason="timeout")
+            await ws.close(1011)
     except Exception as exc:
         received = getattr(exc, "rcvd", None)
         status = getattr(getattr(exc, "response", None), "status_code", None)
