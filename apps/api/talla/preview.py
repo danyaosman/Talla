@@ -1,6 +1,7 @@
 """Session-private preview state and API. Single process, no public media URLs."""
 import asyncio
 import os
+from . import lab
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from hashlib import sha256
@@ -132,7 +133,7 @@ def grant_preview(session, body: Permission, provider: str) -> dict:
         current(session, body)
         if not state.photo or body.assetIds != [state.photo_id]:
             raise HTTPException(404,"Confirm a current reference first.")
-    if len(state.permissions) >= 64:
+    if not lab.personal() and len(state.permissions) >= 64:
         raise HTTPException(429,"Session consent limit reached.")
     cid = ident()
     state.permissions[cid] = body
@@ -186,7 +187,13 @@ class PreviewService:
             return existing
         same = [j for j in state.jobs.values() if j.body.photoId == body.photoId and (j.body.outfitId,j.body.version,j.body.rank) ==
                 (body.outfitId,body.version,body.rank)]
-        if body.regenerateOf:
+        if lab.personal():
+            if same and (same[-1].info["status"] not in ("failed","cancelled","completed","unknown")
+                         or same[-1].body.consentId == body.consentId):
+                raise HTTPException(409,"Wait for the current preview and confirm again.")
+            if body.regenerateOf != (same[-1].info["jobId"] if same else None):
+                raise HTTPException(409,"Preview changed. Check the latest result.")
+        elif body.regenerateOf:
             if len(same)!=1 or same[0].info["jobId"] != body.regenerateOf or (
                 same[0].info["status"]!="completed" or same[0].body.photoId != body.photoId
                 or same[0].body.consentId == body.consentId):
@@ -194,7 +201,7 @@ class PreviewService:
         elif same:
             raise HTTPException(409,"A preview already exists for this revision. Check its status.")
         recent = [t for t in self.usage.get(session.uid,[]) if monotonic()-t < 86400]
-        if len(state.jobs) >= self.limit or len(recent) >= self.daily:
+        if not lab.personal() and (len(state.jobs) >= self.limit or len(recent) >= self.daily):
             raise HTTPException(429,"Preview allowance exhausted.",headers={"Retry-After":"900"})
         self.provider.reserve(session.uid)
         self.usage[session.uid] = recent+[monotonic()]

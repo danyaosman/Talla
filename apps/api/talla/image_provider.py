@@ -1,6 +1,8 @@
 """Single-dispatch adapters. No real-to-mock fallback."""
 import asyncio
 import os
+from time import monotonic
+from uuid import uuid4
 from decimal import Decimal
 
 from fastapi import HTTPException
@@ -29,9 +31,16 @@ class MockPreview:
 class NanoBanana:
     name = "gemini"
     model = lab.MODELS["IMAGE_MODEL"]
-    references = staticmethod(approved_images)
+    def references(self, garments: tuple[Garment,...]) -> list:
+        if lab.personal():
+            from .personal_catalog import references
+            return references(garments)
+        return approved_images(garments)
 
     def reserve(self, uid: str = "") -> None:
+        if lab.personal() and uid:
+            lab.key()
+            return
         # Exclusive slot markers survive restart. Never recycle an unknown dispatch.
         limit = min(3,int(os.getenv("VTO_PAID_SLOTS","0")))
         if not uid or uid != os.getenv("VTO_APPROVED_UID"):
@@ -61,6 +70,8 @@ class NanoBanana:
             candidate_count=1,max_output_tokens=4096)
         try:
             async with lab.client().aio as api:
+                start, rid = monotonic(), uuid4().hex
+                lab.record("image_dispatch",start,request=rid,model=self.model)
                 result = await api.models.generate_content(model=self.model,contents=content,config=config)
         except Exception as exc:
             code = getattr(exc,"code",None)
@@ -82,6 +93,9 @@ class NanoBanana:
                   ("prompt_token_count","thoughts_token_count","candidates_token_count","total_token_count")}
         estimated = Decimal("0.0336") + (counts["prompt_token_count"]*Decimal("1.50")
                     + counts["thoughts_token_count"]*Decimal("7.50"))/1000000
+        lab.record("image_result",start,request=rid,usage=counts,estimatedUsd=float(estimated))
+        if outputs[0].data == person:
+            raise HTTPException(502,"Image provider returned the original reference.")
         return outputs[0].data,outputs[0].mime_type,counts,float(estimated)
 
 

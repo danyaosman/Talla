@@ -15,6 +15,10 @@ MODELS = {"LIVE_MODEL": "gemini-live-1", "REASONING_MODEL": "gemini-3.1-flash-li
 LIMITS = {"vto": 3, "manual-live": 1, "manual-adk": 1, "style-live": 1, "style-adk": 1, "live-path-probe": 1, "image": 3, "director": 1, "live": 1, "resume": 1, "catalog-smoke": 1, "catalog-smoke-topup": 2, "catalog-long": 1, "catalog-adk": 10}
 
 
+def personal() -> bool:
+    return os.getenv("TALLA_PERSONAL") == "1"
+
+
 def mode() -> str:
     value = os.getenv("MODEL_MODE", "mock")
     if value not in ("mock", "real"):
@@ -23,7 +27,7 @@ def mode() -> str:
 
 
 def key() -> str:
-    if mode() != "real" or os.getenv("ALLOW_SYNTHETIC_PROBES") != "yes":
+    if mode() != "real" or (not personal() and os.getenv("ALLOW_SYNTHETIC_PROBES") != "yes"):
         raise RuntimeError("External probes disabled")
     for name, expected in MODELS.items():
         if os.getenv(name, expected) != expected:
