@@ -1,1 +1,18 @@
-{"emulators":{"auth":{"host":"127.0.0.1","port":9099},"ui":{"enabled":false}}}
+{
+  "emulators": {
+    "auth": {
+      "host": "127.0.0.1",
+      "port": 9099
+    },
+    "ui": {
+      "enabled": false
+    },
+    "firestore": {
+      "host": "127.0.0.1",
+      "port": 8086
+    }
+  },
+  "firestore": {
+    "rules": "firestore.rules"
+  }
+}

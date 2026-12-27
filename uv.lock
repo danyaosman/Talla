@@ -1096,10 +1096,13 @@ dependencies = [
     { name = "fastapi" },
     { name = "firebase-admin" },
     { name = "google-adk" },
+    { name = "google-cloud-firestore" },
     { name = "google-genai" },
+    { name = "httpx" },
     { name = "openai" },
     { name = "pillow" },
     { name = "pydantic" },
+    { name = "python-dotenv" },
     { name = "uvicorn", extra = ["standard"] },
 ]
 
@@ -1114,10 +1117,13 @@ requires-dist = [
     { name = "fastapi" },
     { name = "firebase-admin" },
     { name = "google-adk", specifier = ">=2,<3" },
+    { name = "google-cloud-firestore" },
     { name = "google-genai", specifier = ">=2.34,<4" },
+    { name = "httpx" },
     { name = "openai", specifier = ">=2" },
     { name = "pillow" },
     { name = "pydantic", specifier = ">=2" },
+    { name = "python-dotenv" },
     { name = "uvicorn", extras = ["standard"] },
 ]
 
