@@ -91,5 +91,8 @@ profiles: dict[str, Profile] = {}
 
 
 sessions: dict = {}
+if lab.personal():
+    from . import shopping
+    app.include_router(shopping.routes(principal,sessions,director))
 app.include_router(routes(principal, ORIGIN, provider, transport, profiles, model=director,manual=manual,sessions=sessions))
 app.include_router(studio_routes(principal, model=director, profiles=profiles,sessions=sessions))

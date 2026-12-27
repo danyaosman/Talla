@@ -131,6 +131,7 @@ async def bridge(ws: WebSocket, sid: str, generation: str, active):
 
     selection = None
     submitted = set()
+    bag_tasks = {}
 
     def interrupt_selection():
         if selection and not selection.done():
@@ -219,10 +220,23 @@ async def bridge(ws: WebSocket, sid: str, generation: str, active):
                 if event.usage_metadata:
                     lab.record("usage", start, usage=event.usage_metadata.model_dump(mode="json"))
                 cancellation = getattr(event, "tool_call_cancellation", None)
-                if cancellation and submitted.intersection(cancellation.ids or []):
+                if cancellation:
+                    for key in cancellation.ids or []:
+                        if key in bag_tasks:
+                            bag_tasks[key].cancel()
+                if cancellation and (submitted-set(bag_tasks)).intersection(cancellation.ids or []):
                     interrupt_selection()
                 if event.tool_call:
                     for call in event.tool_call.function_calls or []:
+                        if lab.personal() and call.name=="shopping_bag":
+                            from .shopping import deliver
+                            if not call.id or call.id in submitted:
+                                continue
+                            submitted.add(call.id)
+                            tools+=1
+                            task=asyncio.create_task(deliver(session,call,ws.state,emit,active))
+                            bag_tasks[call.id]=task
+                            continue
                         if manual and call.name == "prepare_preview":
                             if not call.id or call.id in submitted:
                                 continue
@@ -329,6 +343,16 @@ async def bridge(ws: WebSocket, sid: str, generation: str, active):
                         "returned items and total. Only for a try-on use prepare_preview; if no look exists "
                         "select an outfit first. Ask the user to confirm in Studio. Never say a preview was generated. "
                         " Stock is unverified. Never purchase or claim a try-on.")
+                if lab.personal():
+                    from .shopping import tool
+                    cfg.tools[0].function_declarations.append(tool())
+                    cfg.system_instruction += (
+                        " Use shopping_bag for every explicit bag action, total or order request. Never place orders. "
+                        "Clarify ambiguous references, missing sizes and unavailable variants. Call get for context. "
+                        "Prices are fils, divide by 100 for AED. Distinguish catalog subtotal from Shopify sandbox "
+                        "quote and test inventory. Never claim retailer availability. For order requests use quote "
+                        "and direct the user to Confirm demo order on screen. Never retry or confirm by voice. "
+                        "For a cheaper replacement in the bag use replace with cheaper true. Preserve other items.")
                 if phase == "smoke" and os.getenv("LAB_TOPUP_SMOKE") in ("1","2"):
                     reservation = "catalog-smoke-topup"
                 slot = int(os.environ["LAB_TOPUP_SMOKE"]) - 1 if reservation == "catalog-smoke-topup" else 0
@@ -353,6 +377,7 @@ async def bridge(ws: WebSocket, sid: str, generation: str, active):
                         if not handle:
                             raise RuntimeError("No resume handle")
                     finally:
+                        tasks.extend(bag_tasks.values())
                         if selection:
                             tasks.append(selection)
                         for task in tasks:

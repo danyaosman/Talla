@@ -267,6 +267,9 @@ def routes(principal, origin: str, provider="mock", transport=None, profiles=Non
                 return await ws.close(1008)
             s.ticket = ""
             generation = s.generation = identifier()
+            if model is not None:
+                from .shopping import change
+                ws.state.shopping = lambda cmd,key,active: change(s.uid,sid,sessions,cmd,key,model,active)
             ws.state.inputs = s.inputs
             ws.state.turns = s.turns
             ws.state.profile = lambda: profiles.get(s.uid, Profile())
