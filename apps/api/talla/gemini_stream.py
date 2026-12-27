@@ -37,13 +37,19 @@ def fixtures():
 def style_tool() -> types.Tool:
     return types.Tool(function_declarations=[types.FunctionDeclaration(
         name="submit_request",
-        description="Select a research outfit for the spoken request. Convert dirhams into integer fils.",
+        description="Select or refine a catalog outfit for the spoken request. Convert dirhams into integer fils.",
         parameters=types.Schema(type="OBJECT", properties={
             "section": types.Schema(type="STRING", enum=["men", "women"]),
             "budget_fils": types.Schema(type="INTEGER"),
             "inclusive": types.Schema(type="BOOLEAN", description="False for under"),
             "shoes": types.Schema(type="BOOLEAN"),
-            "occasion": types.Schema(type="STRING", enum=["office", "dinner", "summer"]),
+            "occasion": types.Schema(type="STRING", enum=["office", "dinner", "summer","casual","smart casual","modest","evening"]),
+            "action":types.Schema(type="STRING",enum=["new","another","swap","cheaper","elegant","modest"]),
+            "role":types.Schema(type="STRING",enum=["top","bottom","outerwear","shoes","dress","abaya","handbag","belt"]),
+            "preference":types.Schema(type="STRING",description="Style descriptor only, no personal details"),
+            "pieces":types.Schema(type="STRING",description="Requested garment types only, e.g. shirt trousers blazer"),
+            "structure":types.Schema(type="STRING",enum=["separates","dress","abaya","any"]),
+            "modest":types.Schema(type="BOOLEAN"),
         }, required=["section","budget_fils","inclusive","shoes","occasion"]))])
 
 
@@ -53,10 +59,16 @@ class SpokenRequest(BaseModel):
     budget_fils: int = Field(gt=0, le=2000000)
     inclusive: bool
     shoes: bool
-    occasion: Literal["office", "dinner", "summer"]
+    occasion: str = Field(min_length=3,max_length=40)
+    action: Literal["new","swap","another","cheaper","elegant","modest"] = "new"
+    role: str = ""
+    preference: str = Field(default="",max_length=60)
+    pieces: str = Field(default="",max_length=100)
+    structure: Literal["any","separates","dress","abaya"] = "any"
+    modest: bool | None = None
 
     def request(self) -> RecommendRequest:
-        return RecommendRequest(prompt=self.occasion, gender=self.section,
+        return RecommendRequest(prompt=(self.occasion+" "+self.pieces).strip(), structure=self.structure, modest=self.modest, gender=self.section,
                                 maxSpendMinor=self.budget_fils, inclusive=self.inclusive,
                                 shoes=self.shoes)
 
@@ -75,18 +87,20 @@ async def deliver_selection(session, call, api, state, emit, active, *, manual=F
     if not active() or call.id in state.turns.seen:
         return
     try:
-        request = SpokenRequest.model_validate(call.args).request() if manual else check_fixture(call.args)
-        lab.reserve("manual-adk" if manual else "style-adk")
+        spoken = SpokenRequest.model_validate(call.args)
+        request = spoken.request() if manual else check_fixture(call.args)
+        if not lab.personal():
+            lab.reserve("manual-adk" if manual else "style-adk")
         model = Gemini(model=lab.MODELS["REASONING_MODEL"], client=api, use_interactions_api=False)
     except (ValueError, RuntimeError, OSError):
         await emit("turn.failed", turn_id=call.id, status="failed", code="REQUEST_REJECTED")
         result = {"status":"rejected", "outfits":[]}
     else:
         result = await state.turns.submit_request(
-            call.id, request, state.profile(), emit, active, model=model)
+            call.id, request, state.profile(), emit, active, model=model, action=spoken.action, role=spoken.role, preference=spoken.preference)
     if not active() or result is None:
         return
-    response = {"status":result["status"], "reason":result.get("reason"),
+    response = {"status":result["status"], "reason":result.get("reason") or result.get("code"),
                 "stock":"unverified", "looks":[
                     {"total_aed": look["total_aed"], "reason":look["reason"],
                      "products":[i["name"] for i in look["items"]]}
@@ -170,7 +184,7 @@ async def bridge(ws: WebSocket, sid: str, generation: str, active):
             data = msg["bytes"]
             t = monotonic()
             if mic and data[:1] == b"\x01" and (len(data)==641 if manual else data[1:] in allowed):
-                if count >= min(2500 if manual else 13500, 100 + (t-start)*51):
+                if not lab.personal() and count >= min(2500 if manual else 13500, 100 + (t-start)*51):
                     raise ValueError("Audio limit")
                 count += 1
                 if data[1:] != silence:
@@ -180,7 +194,7 @@ async def bridge(ws: WebSocket, sid: str, generation: str, active):
                     data=data[1:], mime_type="audio/pcm;rate=16000"))
             elif camera and (data.startswith(b"\x02\xff\xd8") and data.endswith(b"\xff\xd9")
                              and len(data) <= 524289 if manual else data == b"\x02" + jpeg):
-                if t-last_frame >= .95 and frames < (50 if manual else 270):
+                if t-last_frame >= .95 and (lab.personal() or frames < (50 if manual else 270)):
                     if manual:
                         with Image.open(io.BytesIO(data[1:])) as image:
                             if image.format != "JPEG" or max(image.size)>640:
@@ -212,7 +226,7 @@ async def bridge(ws: WebSocket, sid: str, generation: str, active):
                         if manual and call.name == "prepare_preview":
                             if not call.id or call.id in submitted:
                                 continue
-                            if tools >= 8:
+                            if not lab.personal() and tools >= 8:
                                 raise ValueError("Tool limit")
                             tools += 1
                             submitted.add(call.id)
@@ -227,14 +241,14 @@ async def bridge(ws: WebSocket, sid: str, generation: str, active):
                                 raise ValueError("Missing tool ID")
                             if call.id in submitted:
                                 continue
-                            if selection is not None or tools>=8:
-                                if not manual or tools >= 8:
+                            if (selection is not None and not selection.done()) or (not lab.personal() and (selection is not None or tools>=8)):
+                                if not manual or (not lab.personal() and tools >= 8):
                                     raise ValueError("Tool limit")
                                 tools += 1
                                 submitted.add(call.id)
                                 await session.send_tool_response(function_responses=[
                                     types.FunctionResponse(id=call.id,name=call.name,
-                                                           response={"status":"selection_limit"})])
+                                                           response={"status":"selection_in_progress"})])
                                 continue
                             tools += 1
                             submitted.add(call.id)
@@ -269,7 +283,7 @@ async def bridge(ws: WebSocket, sid: str, generation: str, active):
                             lab.record("first_audio", start, since_input_ms=round((monotonic()-last_voice)*1000))
                             pending = False
                     output += len(event.data)
-                    if output > 48000*90:
+                    if not lab.personal() and output > 48000*90:
                         raise ValueError("Output limit")
                     await ws.send_bytes(b"\x03"+event.data)
                 if content.turn_complete:
@@ -280,7 +294,7 @@ async def bridge(ws: WebSocket, sid: str, generation: str, active):
         api = lab.client()
         if phase == "long" and not (lab.OUT / "catalog" / "smoke-passed").exists():
             raise ValueError("Smoke gate closed")
-        async with asyncio.timeout(50 if phase in ("smoke","style","manual") else 270), api.aio as client:
+        async with asyncio.timeout(None if lab.personal() else 50 if phase in ("smoke","style","manual") else 270), api.aio as client:
             first = 1 if phase or os.getenv("LAB_RECONNECT") == "1" else 0
             for attempt in range(first, 2):
                 cfg = live_config()
@@ -298,23 +312,28 @@ async def bridge(ws: WebSocket, sid: str, generation: str, active):
                                               "Use only returned products and totals. State stock is unverified. On failure or no match ask for clarification and never invent items.")
                 if manual:
                     cfg.tools[0].function_declarations.append(types.FunctionDeclaration(
-                        name="prepare_preview",description="Open confirmation for a try-on or garment change.",
+                        name="prepare_preview",description="Open confirmation for a try-on.",
                         parameters=types.Schema(type="OBJECT",properties={
-                            "action":types.Schema(type="STRING",enum=["preview","top","bottom","outerwear","shoes"])
+                            "action":types.Schema(type="STRING",enum=["preview"])
                         },required=["action"])))
                     cfg.system_instruction = (
                         "You are Talla, a personal stylist. Talk naturally in concise English. "
                         "Discuss what you see when asked. Do not identify people. For an outfit, "
                         "clarify section (men or women), occasion (dinner, summer or office) and AED budget "
-                        "if missing. Call submit_request only once. Under means exclusive, at most inclusive. "
+                        "if missing. Call submit_request once per explicit outfit request, including every follow-up. "
+                        "Carry forward section, budget, occasion and shoes. Use action new for fresh constraints, "
+                        "another for alternatives, cheaper, modest or elegant for refinements, swap for replacing or "
+                        "disliking one item. On swap specify role: blazer=outerwear, trousers=bottom, shirt=top. "
+                        "Keep all other pieces. Explain failures honestly. Never retry automatically. Under means exclusive, at most inclusive. "
                         "Convert AED to fils by multiplying by 100. Dinner includes shoes. Present only "
-                        "returned items and total. For a try-on or change use prepare_preview; if no look exists "
+                        "returned items and total. Only for a try-on use prepare_preview; if no look exists "
                         "select an outfit first. Ask the user to confirm in Studio. Never say a preview was generated. "
                         " Stock is unverified. Never purchase or claim a try-on.")
                 if phase == "smoke" and os.getenv("LAB_TOPUP_SMOKE") in ("1","2"):
                     reservation = "catalog-smoke-topup"
                 slot = int(os.environ["LAB_TOPUP_SMOKE"]) - 1 if reservation == "catalog-smoke-topup" else 0
-                lab.reserve(reservation, slot)
+                if not lab.personal():
+                    lab.reserve(reservation, slot)
                 stage = "provider connection or setup"
                 async with client.live.connect(model=lab.MODELS["LIVE_MODEL"], config=cfg) as session:
                     stage = "media streaming"
@@ -351,6 +370,10 @@ async def bridge(ws: WebSocket, sid: str, generation: str, active):
         status = getattr(getattr(exc, "response", None), "status_code", None)
         lab.record("live_failed", start, phase=phase, stage="HTTP upgrade" if status else stage,
                    close_code=getattr(received, "code", None), **lab.diagnostic(exc))
+        if lab.personal() and active():
+            quota = status==429 or "quota" in str(exc).lower() or "RESOURCE_EXHAUSTED" in str(exc)
+            await emit("session.error",message="Gemini quota reached. Try later." if quota else
+                       "Gemini Live disconnected during "+stage+" ("+lab.failure(exc)+").")
         await ws.close(1011)
     finally:
         if (phase == "smoke" and terminated and interrupted and tools and count and frames

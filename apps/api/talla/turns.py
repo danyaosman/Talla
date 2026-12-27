@@ -12,7 +12,7 @@ from uuid import uuid4
 
 from fastapi import HTTPException
 
-from .studio import Profile, RecommendRequest, style
+from .studio import Profile, RecommendRequest, style, select_look, snapshot, cat
 
 
 class LocalDirector(BaseLlm):
@@ -40,11 +40,11 @@ class Turns:
     async def submit_request(
         self, turn_id: str, request: RecommendRequest, profile: Profile,
         emit: Callable[..., Awaitable[None]], active: Callable[[], bool],
-        model=None, run_id: str | None = None,
+        model=None, run_id: str | None = None, action="new", role="", preference="",
     ) -> dict | None:
         if not active() or turn_id in self.seen:
             return None
-        if self.running or len(self.seen) >= 64:
+        if self.running:
             raise HTTPException(409, "Turn unavailable")
         self.seen.add(turn_id)
         run = run_id or uuid4().hex
@@ -57,14 +57,38 @@ class Turns:
                 await emit(kind, run_id=run, turn_id=turn_id, **payload)
 
         try:
-            async with asyncio.timeout(12):
+            async with asyncio.timeout(40):
                 await event("agent.started", name="style_director", attempt=1)
                 try:
                     if "dinner" in request.prompt.casefold() and request.shoes is False:
                         raise HTTPException(422, "Dinner looks include shoes. Choose a different occasion?")
-                    result = await style(request, profile, model or LocalDirector(), notify=event)
+                    if action != "new" and self.current:
+                        look = self.current["outfits"][0]
+                        ids = [i["product_id"] for i in look["items"]]
+                        q = cat.Request(prompt=request.prompt, **self.current["constraints"])
+                        if action == "cheaper" and look["total_minor"] <= q.budget:
+                            q.budget, q.inclusive = look["total_minor"], False
+                        if action == "modest":
+                            q.modest = True
+                        if action == "elegant":
+                            q.occasion = "evening"
+                            q.styles = ["elegant", "formal"]
+                        if preference:
+                            q.styles = [preference, *q.styles][:6]
+                        swap, locked = None, []
+                        if action == "swap":
+                            old = next((i for i in ids if cat.group(snapshot()[i]) == role),None)
+                            if not old:
+                                raise HTTPException(422,"That piece is not in the current outfit.")
+                            swap = (old,role)
+                            locked = [i for i in ids if i!=old]
+                        result = await select_look(q,model,notify=event,swap=swap,locked=locked,exclude=ids)
+                    else:
+                        if preference:
+                            profile = profile.model_copy(update={"styles":[preference,*profile.styles][:6]})
+                        result = await style(request, profile, model or LocalDirector(), notify=event)
                 except HTTPException as exc:
-                    if exc.status_code != 422:
+                    if exc.status_code not in (409,422):
                         raise
                     result = dict(status="clarification", reason=exc.detail, outfits=[])
                 if model is None:
@@ -72,7 +96,7 @@ class Turns:
                 if not active() or self.version != base or self.running != run:
                     return None
                 elapsed = round((monotonic()-start)*1000)
-                if elapsed >= 12000:
+                if elapsed >= 40000:
                     raise TimeoutError
                 if result["outfits"]:
                     if self.on_commit:
@@ -87,7 +111,7 @@ class Turns:
                 await event("turn.completed", status=result["status"], clarification=result.get("reason"))
                 return result
         except (TimeoutError, HTTPException, ValueError) as exc:
-            code = "TIMEOUT" if isinstance(exc, TimeoutError) else "DIRECTOR_FAILED"
+            code = "TIMEOUT" if isinstance(exc, TimeoutError) else ("GEMINI_QUOTA" if getattr(exc,"status_code",0)==429 else "DIRECTOR_FAILED")
             if active():
                 self.last = dict(turnId=turn_id, runId=run, code=code)
                 await event("agent.failed", name="style_director", attempt=1, code=code)

@@ -84,6 +84,10 @@ def new_session(sessions: dict, sid: str, uid: str) -> Session:
     session = Session(uid, now()+timedelta(minutes=15))
     def purge() -> None:
         if sessions.get(sid) is session:
+            remaining = (session.expires-now()).total_seconds()
+            if remaining > 0:
+                asyncio.get_running_loop().call_later(remaining,purge)
+                return
             session.preview.clear()
             del sessions[sid]
     asyncio.get_running_loop().call_later(900,purge)
@@ -91,7 +95,7 @@ def new_session(sessions: dict, sid: str, uid: str) -> Session:
     return session
 
 
-def routes(principal, origin: str, provider="mock", transport=None, profiles=None, *, manual: bool = False, sessions=None, images=None) -> APIRouter:
+def routes(principal, origin: str, provider="mock", transport=None, profiles=None, *, manual: bool = False, sessions=None, images=None, model=None) -> APIRouter:
     router = APIRouter(prefix="/v1")
     profiles = {} if profiles is None else profiles
     sessions = {} if sessions is None else sessions
@@ -152,7 +156,7 @@ def routes(principal, origin: str, provider="mock", transport=None, profiles=Non
     async def submit(sid: str, body: TextTurn, key: Key, uid: str = Depends(principal)) -> dict:
         session = owned(sid, uid)
         turns = session.turns
-        if provider != "mock":
+        if provider != "mock" and model is None:
             raise HTTPException(403, "Synthetic audio only in provider tests")
         def begin() -> dict:
             if body.turnId in turns.seen or turns.running or body.baseVersion != (turns.version or None):
@@ -166,7 +170,7 @@ def routes(principal, origin: str, provider="mock", transport=None, profiles=Non
             await turns.submit_request(body.turnId, RecommendRequest(prompt=body.text),
                                        profiles.get(uid, Profile()), no_socket_event,
                                        lambda: sessions.get(sid) is session and session.expires > now(),
-                                       run_id=reply["runId"])
+                                       model=model, run_id=reply["runId"])
         return reply
 
     @router.post("/sessions/{sid}/looks")
@@ -187,9 +191,9 @@ def routes(principal, origin: str, provider="mock", transport=None, profiles=Non
                 raise HTTPException(409,"Select a garment from the current look.")
             role = cat.group(catalog_snapshot()[body.replaceId])
             q = cat.Request(prompt="Replace one piece",**original["constraints"])
-            result = await select_look(q,LocalDirector(),locked=[i for i in ids if i!=body.replaceId],
+            result = await select_look(q,model or LocalDirector(),locked=[i for i in ids if i!=body.replaceId],
                                        swap=(body.replaceId,role))
-            result["mode"]="mock"
+            result["mode"]="adk" if model else "mock"
         if owned(sid,uid).turns.current is not original or s.turns.running:
             raise HTTPException(409,"The outfit changed during selection.")
         def commit():
@@ -266,10 +270,14 @@ def routes(principal, origin: str, provider="mock", transport=None, profiles=Non
             ws.state.inputs = s.inputs
             ws.state.turns = s.turns
             ws.state.profile = lambda: profiles.get(s.uid, Profile())
-            await (transport or stream)(ws, sid, generation, lambda: (
-                sessions.get(sid) is s and s.expires > now()
-                and s.generation == generation and s.consent == auth["liveConsentId"]
-            ))
+            def active() -> bool:
+                valid = (
+                    sessions.get(sid) is s and s.expires > now()
+                    and s.generation == generation and s.consent == auth["liveConsentId"])
+                if valid and model and s.expires < now()+timedelta(minutes=10):
+                    s.expires = now()+timedelta(minutes=15)
+                return valid
+            await (transport or stream)(ws, sid, generation, active)
         except WebSocketDisconnect:
             return
         except (TimeoutError, ValueError, KeyError, TypeError):

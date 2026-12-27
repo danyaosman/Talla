@@ -10,8 +10,8 @@ from . import catalog_director as director
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import catalog_lab as cat
 from . import lab
+from . import catalog_lab as cat
 
 
 class Profile(BaseModel):
@@ -127,7 +127,7 @@ def _public_item(item: dict) -> dict:
         "url": item["commerce"]["product_url"],
         "verified": item["commerce"]["last_verified_at"],
         "brand": item["brand"],
-        "vto": "blocked",
+        "vto": "personal" if lab.personal() else "blocked",
     }
 
 
@@ -178,7 +178,7 @@ async def style(body: RecommendRequest, profile: Profile, model=None, *, notify=
     return await select_look(interpret(body,profile),model,notify=notify)
 
 
-async def select_look(q: cat.Request, model=None, *, notify=None, locked=(), swap=None) -> dict:
+async def select_look(q: cat.Request, model=None, *, notify=None, locked=(), swap=None, exclude=()) -> dict:
     if notify:
         await notify("tool.started", name="search_catalog", attempt=1)
     pool = cat.search(snapshot(), q)
@@ -190,23 +190,27 @@ async def select_look(q: cat.Request, model=None, *, notify=None, locked=(), swa
                  and any(cat.group(pool[i])==role for i in b["ids"] if i not in locked)]
         if not valid:
             raise HTTPException(409,"No replacement keeps the other pieces and your constraints.")
+    if exclude:
+        valid = [b for b in valid if set(b["ids"]) != set(exclude)]
+        if not valid:
+            raise HTTPException(422,"No different outfit matches those constraints.")
     shortlist = valid[:3]
     if notify:
         await notify("tool.completed", name="search_catalog", attempt=1, count=len(shortlist))
     mode = "adk" if model else "mock"
     response = dict(mode=mode, feasible_count=len(valid), shortlist_count=len(shortlist),
-                    vto="blocked", outfits=[], constraints=q.model_dump(exclude={"prompt"}))
+                    vto="personal" if lab.personal() else "blocked", outfits=[], constraints=q.model_dump(exclude={"prompt"}))
     if not shortlist:
         return dict(response, status="unsatisfiable", reason=cat.impossible(pool, q))
 
     if model:
         ids = {i for b in shortlist for i in b["ids"]}
-        payload = dict(request=q.model_dump(include={"gender","budget","inclusive","shoes","occasion","structure","modest","required_categories","accessories"}), shortlisted_bundles=shortlist,
+        payload = dict(request=q.model_dump(include={"gender","budget","inclusive","shoes","occasion","structure","modest","required_categories","accessories","styles","fits"}), shortlisted_bundles=shortlist,
                        products=[director.project(i,pool[i]) for i in sorted(ids)])
         try:
             if notify:
                 await notify("tool.started", name="select_bundle", attempt=1)
-            raw = await asyncio.wait_for(director.choose(model, payload, {"usage":[]}), 10)
+            raw = await asyncio.wait_for(director.choose(model, payload, {"usage":[]}), 35)
             if notify:
                 await notify("tool.completed", name="select_bundle", attempt=1)
             choice = cat.Choice.model_validate_json(raw)
@@ -220,6 +224,8 @@ async def select_look(q: cat.Request, model=None, *, notify=None, locked=(), swa
         except Exception as exc:
             if notify:
                 await notify("tool.failed", name="select_bundle", attempt=1, code="PROVIDER_FAILED")
+            if getattr(exc,"code",None)==429 or "RESOURCE_EXHAUSTED" in str(exc):
+                raise HTTPException(429,"Gemini quota reached. Try later.") from exc
             raise HTTPException(503, "Director failed or returned an invalid selection") from exc
         choices = [choice]
     else:

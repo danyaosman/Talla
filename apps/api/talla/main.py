@@ -41,6 +41,16 @@ if manual:
         raise RuntimeError("Manual media disabled")
     ORIGIN = "http://127.0.0.1:3013"
 
+director = None
+if lab.personal():
+    if not manual or os.getenv("VTO_PROVIDER") != "gemini":
+        raise RuntimeError("Personal Studio requires Gemini for all providers")
+    from .catalog_director import Gemini
+    from .personal_catalog import urls
+    urls()
+    ORIGIN = "http://127.0.0.1:3014"
+    director = Gemini(model=lab.MODELS["REASONING_MODEL"], client=lab.client(), use_interactions_api=False)
+
 firebase = firebase_admin.initialize_app(options={"projectId": "demo-talla", "httpTimeout": 5})
 app = FastAPI()
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "testserver"])
@@ -68,18 +78,18 @@ def principal(token: HTTPAuthorizationCredentials | None = Depends(HTTPBearer(au
 
 @app.get("/health")
 def health() -> dict:
-    return {"status": "ok", "mode": lab.mode()}
+    return {"status": "ok", "mode": lab.mode(), "models": lab.MODELS if director else {}, "personal":lab.personal()}
 
 
 @app.get("/v1/me")
 def me(uid: str = Depends(principal)) -> dict:
     return {"profile": {"uid": uid}, "revision": 0, "usage": {}, "provider": provider, "manual": manual,
-            "spent": manual and (lab.OUT / "manual-live-0.reserved").exists()}
+            "personal":lab.personal(), "spent": not lab.personal() and manual and (lab.OUT / "manual-live-0.reserved").exists()}
 
 
 profiles: dict[str, Profile] = {}
 
 
 sessions: dict = {}
-app.include_router(routes(principal, ORIGIN, provider, transport, profiles, manual=manual,sessions=sessions))
-app.include_router(studio_routes(principal, profiles=profiles,sessions=sessions))
+app.include_router(routes(principal, ORIGIN, provider, transport, profiles, model=director,manual=manual,sessions=sessions))
+app.include_router(studio_routes(principal, model=director, profiles=profiles,sessions=sessions))
