@@ -1,6 +1,8 @@
 "use client";
 
-import {useCallback,useEffect,useRef,useState} from "react";
+import {BagSlot} from "./gate";
+import {useContext,useCallback,useEffect,useRef,useState} from "react";
+import {createPortal} from "react-dom";
 import {request} from "./api";
 import type {Recommendation} from "./collection";
 
@@ -18,6 +20,16 @@ const price=(n:number)=>"AED "+Math.floor(n/100)+"."+String(n%100).padStart(2,"0
 export function useShopping(result:Recommendation|null,restore:(r:Recommendation)=>void){
   const [bag,setBag]=useState<Bag>();
   const [open,setOpen]=useState(false);
+  const slot=useContext(BagSlot);
+  const dismissed=useRef<string|null>(null);
+  const [preview,setPreview]=useState(false);
+
+  useEffect(()=>{
+    if(!preview)return;
+    function hide(e:KeyboardEvent){if(e.key==="Escape")setPreview(false);}
+    window.addEventListener("keydown",hide);
+    return ()=>window.removeEventListener("keydown",hide);
+  },[preview]);
   const [busy,setBusy]=useState("");
   const [error,setError]=useState("");
   const [images,setImages]=useState<Record<string,string>>({});
@@ -30,7 +42,8 @@ export function useShopping(result:Recommendation|null,restore:(r:Recommendation
     const seq=++generation.current;
     try{
       const value=await request("/shopping") as Bag;
-      if(generation.current===seq)setBag(value);
+      if(generation.current!==seq)return;
+      setBag(value);
       return value;
     }catch(e){
       if(generation.current===seq)setError(e instanceof Error?e.message:"Shopping bag unavailable.");
@@ -50,6 +63,7 @@ export function useShopping(result:Recommendation|null,restore:(r:Recommendation
   },[result,refresh]);
   useEffect(()=>{
     if(!open)return;
+    setPreview(false);
     close.current?.focus({preventScroll:true});
     const timer=setInterval(()=>tick(Date.now()),1000);
     function key(e:KeyboardEvent){if(e.key==="Escape")dismiss();}
@@ -58,7 +72,17 @@ export function useShopping(result:Recommendation|null,restore:(r:Recommendation
       [i.product_id,i.image_urls[0]])))).catch(()=>{});
     return ()=>{clearInterval(timer);window.removeEventListener("keydown",key);};
   },[open]);
-  function dismiss(){setOpen(false);trigger.current?.focus({preventScroll:true});}
+  function dismiss(){
+    dismissed.current=bag?bag.id+":"+bag.revision:null;
+    setOpen(false);
+    trigger.current?.focus({preventScroll:true});
+  }
+  function reveal(){
+    dismissed.current=null;
+    tick(Date.now());
+    setPreview(false);
+    setOpen(true);
+  }
   const pending=["submitting","draft","unknown"].includes(bag?.status||"");
   const receipt=bag?.receipt;
   const frozen=!!busy||pending||!!receipt;
@@ -70,7 +94,8 @@ export function useShopping(result:Recommendation|null,restore:(r:Recommendation
   const costs=receipt?.costs||((fresh||pending)?q?.costs:undefined);
 
   function incoming(value?:Bag,message?:string){
-    setOpen(true);
+    // A late agent response may update a manually closed bag, but must not steal focus.
+    if(!dismissed.current || (value && dismissed.current!==value.id+":"+value.revision))reveal();
     setError(message||"");
     if(value){generation.current++;setBag(value);}
     else void refresh();
@@ -78,7 +103,7 @@ export function useShopping(result:Recommendation|null,restore:(r:Recommendation
   async function post(path:string,body:object,title:string){
     if(lock.current)return;
     lock.current=true;generation.current++;
-    setBusy(title);setOpen(true);setError("");
+    setBusy(title);reveal();setError("");
     try{
       const next=await request("/shopping/"+path,"POST",body);
       generation.current++;setBag(next);tick(Date.now());
@@ -88,7 +113,7 @@ export function useShopping(result:Recommendation|null,restore:(r:Recommendation
     }finally{lock.current=false;setBusy("");}
   }
   function edit(action:Action,id?:string,extra:object={}){
-    if(!result||!bag||frozen){incoming();return;}
+    if(!result||!bag||frozen){reveal();if(!lock.current)void refresh();return;}
     void post("sessions/"+result.sessionId,{action,items:id?[id]:[],bagId:bag.id,revision:bag.revision,
       outfitId:result.outfitId,version:result.version,...extra},action==="quote"?"Checking Shopify prices and inventory...":
       action==="replace"?"Finding an alternative...":"Updating bag...");
@@ -96,42 +121,71 @@ export function useShopping(result:Recommendation|null,restore:(r:Recommendation
   const actions:ShoppingActions={items:receipt?[]:lines.map(i=>i.product),disabled:!!busy,
     add:id=>edit("add",id)};
   const drawer=<>
+    {slot && createPortal(<div
+      onPointerEnter={e=>{if(e.pointerType==="mouse"&&!open)setPreview(true);}}
+      onPointerLeave={()=>setPreview(false)}
+      onFocus={e=>{if(e.target.matches(":focus-visible")&&!open)setPreview(true);}}
+      onBlur={()=>setPreview(false)}>
     <button ref={trigger} className="quiet bag-toggle" aria-expanded={open} aria-controls="bag-drawer"
-      aria-label={"Shopping bag, "+(receipt?0:count)+" items"} onClick={()=>{if(open)dismiss();else incoming();}}>
+      aria-label={"Shopping bag, "+(receipt?0:count)+" items"} onClick={()=>{
+        if(open){dismiss();return;}
+        reveal();
+        if(!lock.current)void refresh();
+      }}>
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
         <path d="M5 7h14l2 14H3L5 7Zm3 2V6a4 4 0 1 1 8 0v3"/></svg>
       Bag <span>{receipt?0:count}</span>
     </button>
+    {preview&&!open && <div className="bag-preview">
+      <strong>Shopping bag</strong>
+      {!bag?<p>{error||"Loading bag…"}</p>:receipt||!lines.length?<p>Your bag is empty.</p>:<>
+        {lines.map(i=><div key={i.product} className="bag-row">
+          <span>{i.quantity} × {i.name} · {i.size||"Select size"}</span>
+          <span>{price(i.subtotal)}</span>
+        </div>)}
+        <strong className="bag-row">Subtotal <span>{price(bag.subtotal)}</span></strong>
+      </>}
+    </div>}
+    </div>,slot)}
     {open && <aside id="bag-drawer" aria-label="Shopping bag" className="bag">
       <div className="bag-row"><h2>{receipt?"Sandbox receipt":"Shopping bag"}</h2>
         <button ref={close} className="quiet" onClick={dismiss} aria-label="Close shopping bag">Close</button></div>
-      <p className="bag-note">Shopify sandbox &middot; No payment or fulfillment. Retailer stock is unverified.</p>
-      {!receipt && !pending && <p>{fresh?"Shopify sandbox prices":"Catalog prices"}. Sizes and inventory are for sandbox use only.</p>}
+      <p className="bag-note">Shopify sandbox &middot; Test sizes and stock.</p>
+      <div className="bag-items">
       {!lines.length && <p>Add a garment or outfit from your recommendations.</p>}
       {lines.map(i=><article key={i.product}>
         {images[i.product] && <img src={images[i.product]} alt="" referrerPolicy="no-referrer"/>}
         <div>
-          <small>{i.retailer}</small><h3>{i.name}</h3>
-          <div>{i.color} &middot; {price(i.price)} each</div>
+          <div className="bag-row"><small>{i.retailer}</small><b>{price(i.subtotal)}</b></div><h3 title={i.name}>{i.name}</h3>
+          <div className="caption">{i.color} &middot; {price(i.price)} each</div>
           {i.catalogPrice!==undefined && i.catalogPrice!==i.price && <div>Catalog price {price(i.catalogPrice)}</div>}
-          <div>{i.quantity} &times; {i.size||"Select size"} &middot; {price(i.subtotal)}</div>
+          {(receipt||pending) && <div>{i.quantity} &times; {i.size||"Select size"} &middot; {price(i.subtotal)}</div>}
           {!receipt && !pending && <>
             <div className="bag-tools">
               <select disabled={frozen||!result} aria-label={"Size for "+i.name} value={i.size||""}
                 onChange={e=>edit("update",i.product,{size:e.target.value})}>
                 <option value="" disabled>Size</option>{i.options.map(s=><option key={s}>{s}</option>)}
               </select>
-              <select disabled={frozen||!result} aria-label={"Quantity for "+i.name} value={i.quantity}
-                onChange={e=>edit("update",i.product,{quantity:Number(e.target.value)})}>
-                {Array.from({length:10},(_,j)=><option key={j} value={j+1}>Qty {j+1}</option>)}
-              </select>
+              <div className="quantity">
+                {[-1,1].map(step=><button key={step} className="quiet"
+                  title={step<0?"Decrease quantity":"Increase quantity"}
+                  aria-label={(step<0?"Decrease quantity of ":"Increase quantity of ")+i.name}
+                  disabled={frozen||!result||i.quantity+step<1||i.quantity+step>10}
+                  onClick={()=>edit("update",i.product,{quantity:i.quantity+step})}>{step<0?"-":"+"}</button>)}
+                <span>{i.quantity}</span>
+              </div>
               <button className="quiet" disabled={frozen||!result} onClick={()=>edit("remove",i.product)}>Remove</button>
               <button className="quiet" disabled={frozen||!result} onClick={()=>edit("replace",i.product)}>Replace</button>
             </div>
-            <div className="caption">{i.sandboxSize?"Test size only":"Catalog sizes"} &middot; {i.availability}</div>
+            {i.availability==="not synced" && <div className="caption">Size unavailable for checkout. Try another size.</div>}
           </>}
         </div>
       </article>)}
+      {bag && !!bag.events.length && <details className="mt-3"><summary>{bag.events.at(-1)?.name}</summary>
+        {bag.events.map((e,n)=><div key={n}>{new Date(e.at*1000).toLocaleTimeString()} &middot; {e.name}</div>)}</details>}
+      <button className="quiet mt-3" disabled={!!busy} onClick={()=>{setError("");void refresh();}}>Refresh bag</button>
+      </div>
+      <footer className="checkout-footer">
       {!!lines.length && <div className="bag-costs">
         <div>Subtotal <span>{price(bag!.subtotal)}</span></div>
         {costs?<><div>Tax {costs.included?"(included)":""}<span>{price(costs.tax)}</span></div>
@@ -155,15 +209,13 @@ export function useShopping(result:Recommendation|null,restore:(r:Recommendation
         {!result && <p>Request a new look to continue with this saved bag.</p>}
         {q && !fresh && <p>Quote changed or expired. Review again.</p>}
         {fresh && q && bag?.status==="quoted"?<>
-          <p>Sandbox quote valid until {new Date(q.expires*1000).toLocaleTimeString()}. No real payment or fulfillment.</p>
+          <p>Total valid until {new Date(q.expires*1000).toLocaleTimeString()}.</p>
           <button disabled={!!busy} onClick={()=>post("confirm",{quoteId:q.id,digest:q.digest,mode:"sandbox"},
             "Submitting this quote...")}>Confirm demo order</button>
         </>:<button disabled={!!busy||!result||lines.some(i=>!i.size)} onClick={()=>edit("quote")}>Review order</button>}
         <button className="quiet ml-2" disabled={!!busy||!result} onClick={()=>edit("clear")}>Clear bag</button>
       </>}
-      {bag && !!bag.events.length && <details className="mt-3"><summary>{bag.events.at(-1)?.name}</summary>
-        {bag.events.map((e,n)=><div key={n}>{new Date(e.at*1000).toLocaleTimeString()} &middot; {e.name}</div>)}</details>}
-      <button className="quiet mt-3" disabled={!!busy} onClick={()=>incoming()}>Refresh bag</button>
+      </footer>
     </aside>}
   </>;
   return {drawer,actions,incoming};

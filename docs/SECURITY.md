@@ -20,3 +20,7 @@ The proposed pilot is restricted to invited adults pending eligibility and terms
 ## Local preview boundary
 
 The try-on slice accepts a single JPEG, PNG or static WebP. The configurable upload limit is capped at 8 MiB, 8192 pixels per side and 16 megapixels. Decode, correct orientation and strip metadata before normalization to JPEG with a maximum 2048-pixel long edge. Separate photo consent precedes server ingestion. Live consent grants no still image or editing permission. The local reference lasts only for the remaining 15-minute session. No permanent profile photo. Use reviewed, locally hashed garment PNGs only. Do not run the guest emulator with personal production data.
+
+## Confirmed style preferences
+
+Profile documents are server-only and addressed exclusively by verified Firebase UID. Session-scoped Live tools can read and propose but cannot authorize a write. The signed-in browser submits confirmed edits. Preferences can be sent to Gemini for styling. Guest sign-out loses access and does not delete Firestore data. Clear Style Memory first on a shared device. Clearing affects future requests and cannot retract existing sessions or provider submissions. Local emulator persistence requires a graceful export and restore. No production identity or storage rollout is included.

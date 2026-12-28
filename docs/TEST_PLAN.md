@@ -25,3 +25,7 @@ No application tests have run. Use Pytest with fake providers and Firebase emula
 Require three consecutive hosted rehearsals on the presentation device, zero unauthorized actions or cross-user reads and valid references and budgets on every delivered look. Report sample sizes, failures, model versions, cost and actual timings against 3 s speech, 10 s validated look and 30 s preview targets. Review identity, skin tone, proportions, garment colors and cut with consenting participant. Report limitations.
 
 Keep broader PRD evaluation targets as separate follow-up evidence. Three rehearsals cannot establish 90% success or 80% fidelity. Post-championship suites cover Arabic, weather, advanced wardrobe and subscription limits.
+
+## Confirmed style preferences
+
+With the local Firestore emulator running, set TALLA_PROFILE_CHECK=1 for tests/test_preferences.py. Use only its temporary random document and clean it up. Check default isolation, fresh-reader persistence, stale writes, a temporary budget and color, hard sizes, ranking, proposal without mutation, update, forget and clear. Verify GET and PUT deny unauthenticated access. Founder rehearsal uses the same guest across reloads, explicit voice confirmation, dismissal and an independent styling session. Do not start paid provider sessions automatically.

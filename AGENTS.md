@@ -9,3 +9,4 @@ Read [scope and pending approvals](docs/DECISIONS.md) and the [brief](docs/PRD.m
 - Follow the [test plan](docs/TEST_PLAN.md). Report what ran, failures and untested paths. Keep branding configurable.
 
 - Before frontend changes, read and follow [the Talla design system](docs/DESIGN_SYSTEM.md). Reuse semantic tokens in apps/web/app/style.css. New brand colors require founder approval.
+- Use Talla's official typography from the shared next/font/google layout and [design system](docs/DESIGN_SYSTEM.md). Use Cormorant Garamond 500/600 (font-serif) for headings and editorial text, and Inter 400/500/600 (font-sans) for UI, products, prices and body text. Reuse the centralized typography tokens. Keep the logo as the official image asset.

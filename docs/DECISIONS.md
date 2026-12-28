@@ -4,7 +4,7 @@
 
 The founder manages the Shopify import. Match existing handles and SKUs read-only to avoid duplicate products or inventory resets. Retain images in Talla and refresh local mappings on personal API startup when explicitly enabled. Automated catalogue writes are out of scope.
 
-Decision: use actual pending Shopify dev-store orders behind a single authenticated confirmation. This replaces the simulated receipt for the shopping milestone and gives the founder an independently verifiable order. Alternatives were local-only receipts or live retail checkout. Consequences include app credentials, explicit development-store verification, Firestore reservations, pinned API compatibility and manual resolution of uncertain writes. Defer real payments, fulfillment, subscriptions, profile work and authorized multi-retailer purchasing. See [Shopify setup and acceptance](SHOPIFY_INTEGRATION.md).
+Decision: use actual pending Shopify dev-store orders behind a single authenticated confirmation. This replaces the simulated receipt for the shopping milestone and gives the founder an independently verifiable order. Alternatives were local-only receipts or live retail checkout. Consequences include app credentials, explicit development-store verification, Firestore reservations, pinned API compatibility and manual resolution of uncertain writes. Defer real payments, fulfillment, subscriptions, wardrobe CRUD, saved looks and authorized multi-retailer purchasing. See [Shopify setup and acceptance](SHOPIFY_INTEGRATION.md).
 
 
 ## Founder-approved architecture changes — 26 December 2026
@@ -47,3 +47,7 @@ The founder confirmed adult eligibility, region, paid project, review of Google 
 ## Personalized preview checkpoint
 
 Use the existing single-process session for a private mock rehearsal. The mock echoes the reference without claiming image generation. No additional agent, page, payment or storage service. Keep paid image generation closed pending explicit approval, real access, suitable references, merchant rights and manual review. A changed look or replacement photo can consume the remaining session slot only on explicit confirmation. At most two attempts total, including at most one child of a completed original. See [review](TRY_ON.md).
+
+## Confirmed style preferences
+
+Use the authenticated Firestore profile as the only source of confirmed style memory. A model may propose a change. Explicit on-screen confirmation protects the user against misheard instructions and inferred changes. We considered automatic transcript extraction and browser-only storage. Neither provides the same control or persistence. Local anonymous access remains tied to the browser identity. Defer durable account recovery, wardrobe CRUD and saved looks.

@@ -2,11 +2,11 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { createContext, useEffect, useRef, useState } from "react";
 import { onAuthStateChanged, signInAnonymously, signOut } from "firebase/auth";
 import { localAuth, request } from "./api";
 
-const version="2026-12-27.1";
+const version="2026-12-28.2";
 const receipt=(uid:string)=>"talla:privacy:"+uid;
 function accepted(uid:string){
   try{
@@ -27,16 +27,29 @@ export function Privacy(){
     <p>Starting a call never creates a try-on photo. Capture takes one still from your call. Selecting an upload or reusing a photo also requests an edit. Each action sends the photo and selected garment images to Google Gemini for a paid preview. Only use your own adult photograph. Results may differ from actual fit.</p>
     <h3>Storage and deletion</h3>
     <p>Reference and generated images stay in private server memory during your session. The session starts with a 15-minute expiry that extends during active calls. Use Delete photo &amp; previews, replace the reference or sign out to remove session images. A new outfit discards previous previews. Ending a call alone keeps the reference available until session expiry.</p>
-    <p>Refresh to clear local captions. Profile preferences stay in the local backend until edited or the service restarts. Sign out to remove this browser's acceptance and sign-in. Technical usage and cost records exclude photos and transcripts.</p>
+    <p>Refresh to clear local captions. Confirmed preferences and sizes are saved to your local Firestore guest profile and can inform Gemini styling calls. Temporary requests do not change your profile. Edit or clear Style Memory before signing out. Signing out removes this browser's acceptance and guest access, but does not delete saved preferences. Technical usage and cost records exclude photos and transcripts.</p>
     <p>Deleting local data cannot recall requests already sent to Google. Google may retain content for abuse monitoring under its <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noreferrer">Gemini API terms</a>.</p>
   </details>;
 }
+
+export const BagSlot=createContext<HTMLDivElement|null>(null);
 
 export function Gate({children}: {children: React.ReactNode}) {
   const [uid, setUid] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const path = usePathname();
+  const [bagSlot,setBagSlot]=useState<HTMLDivElement|null>(null);
+  const header=useRef<HTMLElement>(null);
+  useEffect(()=>{
+    const node=header.current;
+    if(!node)return;
+    const observer=new ResizeObserver(()=>{
+      node.parentElement?.style.setProperty("--header-size",node.offsetHeight+"px");
+    });
+    observer.observe(node);
+    return ()=>observer.disconnect();
+  },[]);
   const [checked,check]=useState(false);
   const [known,remember]=useState(false);
   const [ready,loaded]=useState(false);
@@ -68,7 +81,7 @@ export function Gate({children}: {children: React.ReactNode}) {
       }
       setUid(id);
     } catch {
-      setError("Check the local Auth emulator and API, then try again.");
+      setError("We couldn't open your Studio. Check that the local services are running, then try again.");
     } finally { setBusy(false); }
   }
   async function leave() {
@@ -77,8 +90,8 @@ export function Gate({children}: {children: React.ReactNode}) {
     await request("/sessions","DELETE").catch(()=>{});
     try{localStorage.removeItem(receipt(uid));}finally{await signOut(localAuth());}
   }
-  return <div className="mx-auto max-w-7xl px-4 md:px-7 pb-12">
-    <header className="flex flex-wrap items-center justify-between gap-3 py-[7px]">
+  return <div className="mx-auto max-w-[1480px] px-4 md:px-7 pb-12">
+    <header ref={header} className="flex flex-wrap items-center justify-between gap-2 py-1">
       <Link href="/" className="brand-home">
         <Image src="/brand/logo.png" alt={process.env.NEXT_PUBLIC_APP_NAME || "Talla"}
           width={156} height={52} unoptimized loading="eager"/>
@@ -86,10 +99,11 @@ export function Gate({children}: {children: React.ReactNode}) {
       {uid && <nav className="flex flex-wrap items-center gap-4">
         <Link aria-current={path === "/" ? "page" : undefined} href="/">Studio</Link>
         <Link aria-current={path === "/profile" ? "page" : undefined} href="/profile">My Style &amp; Profile</Link>
+        <div ref={setBagSlot} id="studio-bag" className="relative empty:hidden"/>
         <button className="quiet" onClick={leave}>Sign out</button>
       </nav>}
     </header>
-    {uid ? children : <main className="welcome">
+    {uid ? <BagSlot.Provider value={bagSlot}>{children}</BagSlot.Provider> : <main className="welcome">
       <Image className="mx-auto mb-4" src="/brand/icon.png" alt="" width={76} height={76} unoptimized/>
       <small>Your private fitting room</small>
       <h1>Personal Styling Studio</h1>

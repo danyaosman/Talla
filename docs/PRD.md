@@ -2,7 +2,7 @@
 
 ## Current shopping milestone
 
-The current Studio uses the 30-item UAE research snapshot for private development. Shopping targets a founder-approved Shopify development store. Only the authenticated user can confirm a sandbox order. My Style & Profile improvements are postponed. The original multi-retailer vision below remains a future goal. See [Shopify setup and acceptance](SHOPIFY_INTEGRATION.md).
+The current Studio uses the 30-item UAE research snapshot for private development. Shopping targets a founder-approved Shopify development store. Only the authenticated user can confirm a sandbox order. My Style & Profile now includes Style DNA, My Fit, confirmed Style Memory and Account & Privacy. Wardrobe editing and saved looks remain deferred. The original multi-retailer vision below remains a future goal. See [Shopify setup and acceptance](SHOPIFY_INTEGRATION.md).
 
 
 ## Championship scope approved 26 December 2026

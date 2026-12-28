@@ -76,7 +76,8 @@ Sequence numbers apply within one connection. Allow null runId or turnId for ses
 The current local adapters retain snake_case. The championship contract above remains the target. All operations require Firebase authentication.
 
 - GET /v1/catalog returns research metadata including price_minor in fils. Invalid snapshots return 503.
-- GET and PUT /v1/profile read and replace preferences by UID in process memory.
+- GET /v1/profile returns uid, profile (including revision), options and categories. PUT /v1/profile replaces the authenticated caller's preferences using the last profile revision. Omitted fields clear. Use null for unset gender, budget_aed, sleeves and length. Empty arrays and an empty sizes map mean no preferences. Legacy modest=true maps to required sleeves and length. Successful writes return uid and the revised profile. A stale revision returns 409. UID in the body is invalid. Storage failure must not fall back to unsaved defaults.
+- A memory.proposed event contains action, field and before/after profiles. Only the Studio confirmation sends the reviewed after profile to PUT. No model tool can perform this write.
 - POST /v1/outfits/recommend accepts prompt, optional gender, budget_aed, inclusive, structure, shoes, occasion and modest. Returns mode, constraints, feasible_count and up to three validated outfits with total_minor. Empty sets return unsatisfiable. The form uses local ranking.
 - The authenticated mock socket accepts style.sample and emits caption.delta and outfit.ready. The isolated Gemini fixture emits outfit.ready after Director validation. Neither flow creates a cart or approval.
 

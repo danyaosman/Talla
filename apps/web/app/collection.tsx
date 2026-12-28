@@ -16,18 +16,23 @@ type Product = {
 export type Recommendation = {
   sessionId:string; outfitId:string; version:number; rank?:number;
   mode:string; status:string; reason?:string; feasible_count:number;
-  constraints:{gender:string; budget:number; inclusive:boolean; occasion:string};
+  constraints:{requested?:string[];owned?:string[];gender:string; budget:number; inclusive:boolean; occasion:string};
   outfits:{rank:number; total_minor:number; reason:string; items:Product[]}[];
 };
 
 const money = (value:number) => "AED " + (value/100).toFixed(2);
-const palette:Record<string,string> = {
+export const palette:Record<string,string> = {
   black:"#292528", white:"#fff", "off white":"#fffbef", navy:"#172f4e",
   "navy blue":"#263652", "dark navy":"#152134", grey:"#a29994", silver:"#c9c7c6",
   beige:"#dfc9ad", brown:"#805542", blue:"#6496be", green:"#507459", charcoal:"#4e5056",
   "pastel yellow":"#f3dd91", chocolate:"#72452c", "dark green":"#214732",
   stone:"#b6aa95", "mid-blue":"#5377a0", "deep blue":"#273e66"
 };
+
+function displayName(name:string,brand:string){
+  const title=name.toLowerCase().startsWith(brand.toLowerCase()+" ")?name.slice(brand.length).trim():name;
+  return title.split(/\s+[|\u2013\u2014]\s+/)[0]||name;
+}
 
 function Gallery({item}:{item:Product}) {
   const track=useRef<HTMLDivElement>(null);
@@ -64,14 +69,14 @@ function Gallery({item}:{item:Product}) {
     {multiple && <>
       {[-1,1].map(step=><button key={step} type="button"
         className={"photo-arrow "+(step<0?"left-2":"right-2")}
-        aria-label={step<0?"Previous photo":"Next photo"} onClick={()=>goTo(index+step)}>
+        title={step<0?"Previous photo":"Next photo"} aria-label={step<0?"Previous photo":"Next photo"} onClick={()=>goTo(index+step)}>
         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
           <path d={step<0?"M15 5l-7 7 7 7":"M9 5l7 7-7 7"} strokeLinecap="round" strokeLinejoin="round"/>
         </svg>
       </button>)}
       <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 rounded-full bg-ink/60 px-1 backdrop-blur-sm">
         {urls.map((_,i)=><button key={i} type="button" className="photo-dot"
-          aria-label={"Go to photo "+(i+1)} aria-current={index===i?"true":undefined}
+          title={"Go to photo "+(i+1)} aria-label={"Go to photo "+(i+1)} aria-current={index===i?"true":undefined}
           onClick={()=>goTo(i)}/>)}
       </div>
     </>}
@@ -83,9 +88,9 @@ function Card({item}:{item:Product}) {
     <Gallery item={item}/>
     <div className="flex items-center justify-between gap-2 text-xs text-muted">
       <span>{item.brand} · {item.category}</span>
-      <span className="shrink-0 font-semibold">{money(item.price_minor)}</span>
+      <span className="shrink-0 font-medium">{money(item.price_minor)}</span>
     </div>
-    <h3 className="my-3 font-serif text-xl leading-tight">{item.name}</h3>
+    <h3 className="my-3 font-sans text-base font-medium leading-snug">{item.name}</h3>
     <div className="flex items-center gap-2 text-sm">
       <span aria-hidden className="inline-block size-4 rounded-full border border-line"
         style={{background:palette[item.primary_color.toLowerCase()] || "var(--secondary)"}}/>
@@ -95,7 +100,7 @@ function Card({item}:{item:Product}) {
     <div className="mb-4 text-xs">Listed sizes · {item.sizes.join(" / ") || "Unknown"}</div>
     <footer className="mt-auto flex flex-wrap justify-between gap-2 border-t border-line pt-3 text-xs">
       <span>{item.product_id}</span>
-      <a className="underline" href={item.url} target="_blank" rel="noreferrer">{item.retailer} ↗</a>
+      <a className="retailer underline" href={item.url} target="_blank" rel="noreferrer">{item.retailer} ↗</a>
     </footer>
   </article>;
 }
@@ -106,14 +111,19 @@ function Cards({items}:{items:Product[]}) {
   </div>;
 }
 
-export function OutfitPanel({result,onChange,intent,video,slot,shopping}:{shopping:ShoppingActions;result:Recommendation|null;
-  onChange:(r:Recommendation)=>void;intent:{action:string}|null;video:HTMLVideoElement|null;slot:HTMLDivElement|null}) {
+export function OutfitPanel({result,onChange,intent,video,locks,toggleLock,shopping}:{shopping:ShoppingActions;result:Recommendation|null;
+  onChange:(r:Recommendation)=>void;intent:{action:string}|null;video:HTMLVideoElement|null;locks:string[];toggleLock:(id:string)=>void}) {
+  const [slot,setSlot]=useState<HTMLDivElement|null>(null);
+  const [overflow,setOverflow]=useState(false);
   const lookIndex=(result?.rank||1)-1;
   const [open,setOpen]=useState(false);
   const [changing,setChanging]=useState(false);
   const [message,setMessage]=useState("");
   async function change(rank:number,replaceId?:string){
     if(!result || changing)return;
+    if(locks.some(id=>replaceId===id || !result.outfits[rank-1]?.items.some(i=>i.product_id===id))){
+      setMessage("Unlock your pieces before switching looks.");return;
+    }
     setMessage("");setChanging(true);
     try{
       const next=await request("/sessions/"+result.sessionId+"/looks","POST",{
@@ -131,6 +141,17 @@ export function OutfitPanel({result,onChange,intent,video,slot,shopping}:{shoppi
   },[index]);
   const look=result?.outfits[lookIndex];
   const item=look?.items[index];
+  const owned=result?.constraints.owned||[];
+  const heading=!look?"Your selection":look.items.length===1?
+    "Your "+look.items[0].category:result?.constraints.requested?.length||owned.length?"The finishing pieces":"Your complete look";
+  useEffect(()=>{
+    const row=strip.current;
+    if(!row)return;
+    const observer=new ResizeObserver(()=>setOverflow(row.scrollWidth>row.clientWidth+1));
+    observer.observe(row);
+    for(const card of row.children)observer.observe(card);
+    return ()=>observer.disconnect();
+  },[look]);
   useEffect(()=>{
     if(!intent || !look)return;
     if(intent.action==="preview"){
@@ -144,51 +165,75 @@ export function OutfitPanel({result,onChange,intent,video,slot,shopping}:{shoppi
     setIndex(role);
     setMessage("Select Replace on the highlighted piece to keep the others.");
   },[intent,look]);
-  return <section aria-label="Recommended outfit" className="outfit-panel">
+  return <><section aria-label="Recommendations" className="outfit-panel">
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <h2>Recommended outfit</h2>
-      {look && <span className="total">{money(look.total_minor)}</span>}
+      <h2>{heading}</h2>
+      {!!owned.length && <div className="owned-list">{owned.map(name=>
+        <span key={name}>Your {name} &middot; Owned &amp; locked</span>)}</div>}
+      {look && <span className="total"><span>New items</span> {money(look.total_minor)}</span>}
       {result && result.outfits.length>1 && <select aria-label="Choose look" className="rounded-full border px-3 py-1 text-sm"
         disabled={changing} value={lookIndex} onChange={event=>void change(Number(event.target.value)+1)}>
         {result.outfits.map((o,i)=><option key={o.rank} value={i}>Look {o.rank}</option>)}
       </select>}
     </div>
     {result && look && item ? <>
-      <div className="look-strip" ref={strip}>
-        {look.items.map((piece,i)=><article key={piece.product_id} className={i===index?"chosen":""}>
+      <div className="look-strip" ref={strip} aria-label="Recommended pieces" role="group">
+        {look.items.map((piece,i)=><article key={piece.product_id} className={overflow&&i===index?"chosen":""}>
           <Gallery item={piece}/>
           <div className="piece-copy">
             <a href={piece.url} target="_blank" rel="noreferrer">{piece.retailer} &#8599;</a>
-            <h3>{piece.name}</h3>
-            <div className="piece-price">{money(piece.price_minor)}
+            <h3 title={piece.name}>{displayName(piece.name,piece.brand)}</h3>
+            <b>{money(piece.price_minor)}</b>
+            <div className="piece-price">
+              <button className="piece-lock" aria-pressed={locks.includes(piece.product_id)}
+                aria-label={"Lock "+piece.name+" against manual replacement"}
+                title={locks.includes(piece.product_id)?"Unlock piece":"Lock against manual replacement"}
+                onClick={()=>toggleLock(piece.product_id)}>
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                  <rect x="5" y="10" width="14" height="11" rx="3"/>
+                  <path d={locks.includes(piece.product_id)?"M8 10V7a4 4 0 0 1 8 0v3":"M8 10V7a4 4 0 0 1 8 0"}/>
+                </svg>
+              </button>
               <button disabled={shopping.disabled||shopping.items.includes(piece.product_id)}
                 aria-label={"Add "+piece.name+" to bag"} onClick={()=>shopping.add(piece.product_id)}>
                 {shopping.items.includes(piece.product_id)?"In bag":"+ Bag"}</button>
-              <button className="quiet" disabled={changing} aria-label={"Replace "+piece.name}
+              <button className="quiet" disabled={changing||locks.includes(piece.product_id)} aria-label={"Replace "+piece.name}
                 onClick={()=>{setIndex(i);void change(look.rank,piece.product_id);}}>Replace</button>
             </div>
           </div>
         </article>)}
       </div>
       <div className="look-actions">
-        <button className="quiet item-step" aria-label="Previous item" onClick={()=>setIndex((index+look.items.length-1)%look.items.length)}>&larr;</button>
+        {overflow && <><button className="quiet item-step" aria-label="Previous item" title="Previous item" onClick={()=>setIndex((index+look.items.length-1)%look.items.length)}>&larr;</button>
         <span>{index+1} / {look.items.length}</span>
-        <button className="quiet item-step" aria-label="Next item" onClick={()=>setIndex((index+1)%look.items.length)}>&rarr;</button>
-        <button className="quiet ml-auto" disabled={changing||shopping.disabled} onClick={()=>shopping.add()}>Add outfit</button>
-        {!open && <button disabled={changing} onClick={()=>setOpen(true)}>Try it on</button>}
-      </div>
-      <details className="look-note"><summary>Outfit details</summary>
+        <button className="quiet item-step" aria-label="Next item" title="Next item" onClick={()=>setIndex((index+1)%look.items.length)}>&rarr;</button></>}
+        {look.items.length>1 && <button className="quiet ml-auto" disabled={changing||shopping.disabled||look.items.every(i=>shopping.items.includes(i.product_id))} onClick={()=>shopping.add()}>Add new pieces</button>}
+        {locks.length>0 && <span className="caption">Locks apply to manual Studio changes only.</span>}
+        <details className="look-note">
+          <summary>Styling notes</summary>
         <p>{look.reason}</p>
         {look.items.map(piece=><p key={piece.product_id}>{piece.brand} &middot; {piece.name} &middot; {piece.primary_color} &middot; {piece.material||"Material unknown"}</p>)}
         {result.constraints.inclusive?"At most":"Under"} {money(result.constraints.budget)} &middot; Stock unverified
-      </details>
+        </details>
+      </div>
     </> : <div className="empty-look" role="status">
       {result?.reason || "Ask your stylist for a look or choose your preferences below."}
     </div>}
     {changing && <div role="status">Checking alternatives...</div>}
     {message && <div role="status">{message}</div>}
+  </section>
+  <section aria-label="Virtual try-on" className="preview-panel">
+    <h2>Virtual try-on</h2>
+    {!open && <div className="preview-rest">
+      <svg aria-hidden="true" width="64" height="60" viewBox="0 0 64 60" fill="none" stroke="currentColor" strokeWidth="1.5">
+        <path d="M25 15a7 7 0 1 1 10 6q-3 1-3 6L5 43q-4 4 2 5h50q6-1 2-5L32 27"/>
+      </svg>
+      <h3>See it on you</h3>
+      <p>{look?"Use a full-length photo to see how your selection comes together.":"Choose pieces with your stylist or build a look below."}</p>
+      {look && <button disabled={changing} onClick={()=>setOpen(true)}>Try it on</button>}
+    </div>}
     {open && result && look && <TryOn slot={slot} result={result} rank={look.rank} video={video} close={()=>setOpen(false)}/>}
-  </section>;
+  <div className="photo-tools" ref={setSlot}/></section></>;
 }
 
 export function Styling({onResult,prepare}:{onResult:(value:Recommendation|null)=>void;prepare:(text:string)=>boolean}) {
@@ -228,7 +273,7 @@ export function Styling({onResult,prepare}:{onResult:(value:Recommendation|null)
   return <section className="collection">
     <small>UAE collection · {products.length} listings</small>
     <h2 className="mt-2">Build a look</h2>
-    <p className="text-sm">Snapshot prices and sizes. Stock is unverified. Swipe or use the arrows to browse photos. Select a look to open the try-on panel.</p>
+    <p className="text-sm">Prices and sizes may change. Retailer stock is unverified.</p>
     <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       <label className="col-span-full">Styling request
         <input name="prompt" required minLength={3} maxLength={300} defaultValue="Smart casual Dubai outfit"/>
@@ -243,8 +288,8 @@ export function Styling({onResult,prepare}:{onResult:(value:Recommendation|null)
     </form>
     {error && <p role="alert">{error}</p>}
     <details className="mt-6 border-t border-line pt-5">
-      <summary className="cursor-pointer font-serif text-2xl">Browse the collection</summary>
-      {loadError && <p role="alert">Catalog unavailable. Check the local API and snapshot files.</p>}
+      <summary className="cursor-pointer font-serif font-medium text-xl">Browse the collection</summary>
+      {loadError && <p role="alert">The collection is unavailable. Refresh the page or try again later.</p>}
       <div className="my-4 grid gap-3 sm:grid-cols-3">
         <input aria-label="Search catalog" placeholder="Search name, brand, fabric…" value={filter} onChange={e=>setFilter(e.target.value)}/>
         <select aria-label="Filter section" value={section} onChange={e=>setSection(e.target.value)}><option value="">All sections</option><option value="women">Women</option><option value="men">Men</option></select>

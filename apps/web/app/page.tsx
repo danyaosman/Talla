@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { OutfitPanel, Styling, type Recommendation } from "./collection";
 import {useShopping} from "./shopping";
+import MemoryReview from "./memory-review";
+import type {Proposal} from "./preferences";
 import { useDevices } from "./devices";
 import { api, request } from "./api";
 
@@ -12,6 +14,7 @@ function Control({kind,on=false,disabled,label,click,loading=false}:{
   kind:"mic"|"phone"|"camera";on?:boolean;disabled:boolean;label:string;click:()=>void;loading?:boolean
 }){
   return <button type="button" className={"control "+kind} disabled={disabled}
+    data-live={kind==="phone" && on ? "true" : undefined}
     aria-label={label} title={label} aria-pressed={kind==="phone"?undefined:on} onClick={click}>
     {loading?<span className="spinner"/>:<svg viewBox="0 0 24 24" aria-hidden="true">
       {kind==="mic"?<path d="M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0ZM5 10v1a7 7 0 0 0 14 0v-1M12 18v4m-4 0h8"/>:
@@ -33,11 +36,12 @@ export default function Studio() {
   const [captions,setCaptions] = useState<string[]>([]);
 
   const [interrupted,setInterrupted] = useState(false);
+  const [proposal,setProposal]=useState<Proposal|null>(null);
   const [progress,setProgress]=useState("");
 
 
   const [selection,select]=useState<{result:Recommendation|null;revision:number}>({result:null,revision:0});
-  const [referenceSlot,setReferenceSlot]=useState<HTMLDivElement|null>(null);
+  const [locks,setLocks]=useState<string[]>([]);
   const [intent,setIntent]=useState<{action:string}|null>(null);
   const pendingPreview=useRef(false);
   function prepare(text:string){
@@ -58,6 +62,7 @@ export default function Studio() {
   function setSpoken(result:Recommendation|null) {
     setIntent(result && pendingPreview.current?{action:"preview"}:null);
     if(result)pendingPreview.current=false;
+    setLocks(previous=>previous.filter(id=>result?.outfits[(result.rank||1)-1]?.items.some(i=>i.product_id===id)));
     select(previous=>({result,revision:previous.revision+1}));
   }
   const shopping=useShopping(selection.result,setSpoken);
@@ -105,6 +110,7 @@ export default function Studio() {
     }
     function finish(message="Ended") {
       if(ended) return;
+      setProposal(null);
       ended=true;
       timers.forEach(id=>window.clearInterval(id));
       send("session.end");
@@ -192,9 +198,12 @@ export default function Studio() {
           return;
         }
         const {type,payload}=JSON.parse(event.data);
-        if(type==="agent.started") setProgress("Style Director is preparing your look...");
+        if(type==="memory.proposed")setProposal(payload);
+        if(type==="agent.started") setProgress("Your stylist is choosing pieces...");
+        if(type==="tool.started" && payload.name==="search_catalog")setProgress("Finding pieces in your budget...");
+        if(type==="tool.started" && payload.name==="select_bundle")setProgress("Matching colors and silhouettes...");
         if(type==="tool.completed" && payload.name==="search_catalog")
-          setProgress(payload.count+" options shortlisted");
+          setProgress(payload.count===1?"Checking one selection":payload.count+" selections to compare");
         if(type==="preview.requested"){
           if(payload.status==="select_outfit_first"){
             pendingPreview.current=true;
@@ -205,9 +214,9 @@ export default function Studio() {
         if(type==="shopping.failed")shopping.incoming(undefined,payload.message);
         if(type==="outfit.ready"){
           setSpoken({...payload,sessionId:sid});
-          setProgress("Look "+payload.version+" validated.");
+          setProgress("Your selection is ready.");
         }
-        if(type==="turn.failed") setProgress(payload.code==="GEMINI_QUOTA"?"Gemini quota reached. Try later.":"Style Director / "+payload.code);
+        if(type==="turn.failed") setProgress(payload.code==="GEMINI_QUOTA"?"Gemini quota reached. Try later.":"I couldn't finish this look. Try asking again.");
         if(type==="turn.completed" && payload.clarification) setProgress(payload.clarification);
         if(type==="session.error"){finish(payload.message);return;}
         if(type==="session.ended"){finish("Gemini Live session ended.");return;}
@@ -249,38 +258,43 @@ export default function Studio() {
 
   const live=status==="Connected";
   const busy=live || status==="Connecting";
-  return <main className="studio">
-    <div className="bag-row"><h1>Personal Styling Studio</h1>{shopping.drawer}</div>
-    <div className="studio-pair grid gap-4 md:grid-cols-[.95fr_1.05fr]">
-      <section aria-label="Styling call">
+  return <main className="studio" aria-label="Personal Styling Studio">
+    {shopping.drawer}
+    <div className="studio-pair grid gap-4">
+      <section className="call-panel" aria-label="Styling call">
         <div className="video relative grid aspect-video place-items-center overflow-hidden rounded-2xl">
           <canvas hidden ref={canvas}/>
           <video ref={devices.video} autoPlay playsInline muted
             className="absolute h-full w-full object-contain" hidden={!media.camera}/>
           {!media.camera && <h2>{live?"Camera off":busy?"Connecting...":"Your private fitting room"}</h2>}
           <span className="call-status" role="status">{status}</span>
+          {proposal && <MemoryReview key={JSON.stringify(proposal.after)} proposal={proposal} close={saved=>{
+            setProposal(null);
+            setProgress(saved?"Style Memory updated for future looks.":"Style Memory unchanged.");
+          }}/>}
+          <div className="controls">
+            <Control kind="mic" disabled={!live||!available.mic} on={media.mic}
+              label={media.mic?"Mute microphone":"Unmute microphone"} click={()=>controls.current({...media,mic:!media.mic})}/>
+            <Control kind="phone" disabled={false} loading={busy&&!live} on={live}
+              label={live?"End call":busy?"Cancel connection":"Start call"} click={()=>busy?stop.current():void start()}/>
+            <Control kind="camera" disabled={!live||!available.camera} on={media.camera}
+              label={media.camera?"Turn camera off":"Turn camera on"} click={()=>controls.current({...media,camera:!media.camera})}/>
+          </div>
         </div>
-        <div className="controls">
-          <Control kind="mic" disabled={!live||!available.mic} on={media.mic}
-            label={media.mic?"Mute microphone":"Unmute microphone"} click={()=>controls.current({...media,mic:!media.mic})}/>
-          <Control kind="phone" disabled={false} loading={busy&&!live} on={live}
-            label={live?"End call":busy?"Cancel connection":"Start call"} click={()=>busy?stop.current():void start()}/>
-          <Control kind="camera" disabled={!live||!available.camera} on={media.camera}
-            label={media.camera?"Turn camera off":"Turn camera on"} click={()=>controls.current({...media,camera:!media.camera})}/>
+        <div className="call-info">
+          <div className="hint">This paid call shares your enabled microphone and camera with Google Gemini Live.</div>
+          {live && (!available.mic||!available.camera) && <div className="hint" role="status">
+            {available.mic?"Camera":"Microphone"} unavailable. Check site permissions before your next call.</div>}
+          {busy && progress && <p className="stylist-progress" role="status">{progress}</p>}
+          {live && interrupted && <p>Interrupted</p>}
         </div>
-        {!busy && <div className="hint">Start a paid call to share your microphone and camera with Google Gemini Live.</div>}
-        {live && (!available.mic||!available.camera) && <div className="hint" role="status">
-          {available.mic?"Camera":"Microphone"} unavailable. Check site permissions before your next call.</div>}
-        <div ref={setReferenceSlot}/>
-        {progress && <p role="status">{progress}</p>}
-        {live && interrupted && <p>Interrupted</p>}
       </section>
-      <OutfitPanel shopping={shopping.actions} key={selection.revision} result={selection.result} intent={intent} slot={referenceSlot} video={devices.video.current} onChange={setSpoken}/>
-    </div>
       <section className="transcript"><h2>Conversation</h2>
-        <div role="log" ref={transcript}>{!captions.length && <p>Your conversation will appear here.</p>}
+        <div role="log" tabIndex={0} aria-label="Conversation messages" ref={transcript}>{!captions.length && <p>Your conversation will appear here.</p>}
         {captions.map((text,i)=><p key={i}>{text}</p>)}</div>
       </section>
-    <Styling onResult={setSpoken} prepare={prepare}/>
+      <OutfitPanel shopping={shopping.actions} key={selection.revision} result={selection.result} intent={intent} locks={locks} toggleLock={id=>setLocks(ids=>ids.includes(id)?ids.filter(i=>i!==id):[...ids,id])} video={devices.video.current} onChange={setSpoken}/>
+    </div>
+    <details className="manual-look"><summary>Style a look without a call</summary><Styling onResult={setSpoken} prepare={prepare}/></details>
   </main>;
 }

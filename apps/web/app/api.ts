@@ -21,10 +21,23 @@ export async function privateRequest(path:string,method="GET",body?:unknown,uplo
       ...(uploadConsent?{"Upload-Consent-Id":uploadConsent}:{"Content-Type":"application/json"}),
       "Idempotency-Key": crypto.randomUUID()},
     body: body instanceof FormData ? body : body === undefined ? undefined : JSON.stringify(body)
+  }).catch((error:unknown)=>{
+    if(error instanceof TypeError)throw new TypeError(path==="/shopping/confirm"
+      ?"We lost the connection. Check order status before trying again."
+      :"We could not reach the Studio. Check your connection and refresh.");
+    throw error;
   });
   if (!response.ok) {
     const error=await response.json().catch(()=>null);
-    throw Error(error?.safeMessage || "Unable to complete the request. Check the session.");
+    const message=error?.safeMessage;
+    const help:Record<string,string>={
+      "Director failed or returned an invalid selection":"I couldn't put this selection together. Try a different piece or budget.",
+      "Invalid preview response.":"The preview could not be verified. Check its status before trying again.",
+      "Session expired.":"Your session ended. Start a new styling session to continue.",
+      "Gemini preview unavailable.":"Try-on is unavailable right now. Keep your selection and try again later.",
+      "Shopify rejected the query. Check app permissions and API version.":"Shopify declined this request. Ask the store owner to check app permissions and API version."
+    };
+    throw Error(help[message] || message || "We couldn't finish that request. Refresh the Studio and check your selection.");
   }
   return response;
 }

@@ -55,3 +55,7 @@ Use separate bounded inbound media and playback tasks. Flush interrupted audio, 
 For preview, launch an independent async HTTPS request from the Studio without awaiting it in the audio loop. Persist its attempt and reserved usage before dispatch. Proposed 60 s deadline. Poll status after disconnect. An ambiguous result stays unknown until reconciled. Do not automatically dispatch again. Publishing requires current consent and association with the requested immutable version. Deletion and expiry cleanup remain independently recoverable.
 
 Proposed deployment uses one web deployment and one backend container on Cloud Run with direct WSS, Firebase Auth, Firestore, private GCS, Secret Manager and redacted logging. Keep environment credentials separate. Check health, request timeouts, rollback and cleanup before hosted use. No additional agent services, queue for rendering, vector database or billing integration. Add new catalogs and providers behind existing interfaces.
+
+## Confirmed style preferences
+
+Both profile editing and conversational confirmation use the existing authenticated profile resource. Production code injects the same local Firestore store into REST and Live. Firestore reads for asynchronous styling run off the audio event loop. The Style Director receives a filtered shortlist plus applicable preferences. Do not introduce another memory agent, transcript store or database. The original process-only values cannot be recovered after the old process exits.

@@ -10,6 +10,10 @@ This milestone authorizes local implementation. The catalog dry run and isolated
 4. Append the keys in [the example](../.env.example) to the existing ignored **.env** in the repository root. Preserve GEMINI_API_KEY. Set SHOPIFY_STORE_DOMAIN to the bare lowercase myshopify.com host without a path. Set SHOPIFY_CLIENT_ID, SHOPIFY_CLIENT_SECRET and SHOPIFY_LOCATION_ID. Keep SHOPIFY_MODE=sandbox, SHOPIFY_API_VERSION=2026-10 and SHOPIFY_ALLOW_REAL_PAYMENTS=false. Only after reviewing this store set SHOPIFY_APPROVED_DEV_STORE=true and SHOPIFY_ENABLED=true. Environment variables override file values. Restart the API after changing settings.
 5. The backend exchanges credentials on the approved host for a [client credentials token](https://shopify.dev/docs/apps/build/authentication-authorization/access-tokens/client-credentials-grant). It caches that token in memory and renews before expiry. A 401 or 403 discards its validity. A new user action is required after failure. No credentials go to the browser, Firestore, Live or Director. Requests have timeouts, redirects disabled and no automatic mutation retry.
 
+### Quote permissions
+
+The [protected customer data setting](https://shopify.dev/docs/apps/launch/protected-customer-data) is separate from OAuth scopes. Shopify can deny draftOrderCalculate access to CalculatedDraftOrder even for anonymous sandbox quotes. In Dev Dashboard open Apps > Talla > Settings > Access requests > Protected customer data > Manage. Select Customer data only. For custom apps request access. For development-only testing with an undistributed app apply reasons, complete Data protection details and save. No name, email, phone or address fields are needed. Retry Review order after access is granted. Never substitute a local total for a denied quote.
+
 ## Run locally
 
 From the repository root use three separate PowerShell terminals. Stop any older processes using these ports first. On this machine Java 25 is installed under .tools/jdk25. On another machine install JDK 25 on PATH. The project uses its existing .venv and apps/web dependencies.
