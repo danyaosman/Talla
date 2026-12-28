@@ -87,7 +87,7 @@ export function Gate({children}: {children: React.ReactNode}) {
         }
       });
       return ()=>{sequence++;unsubscribe();};
-    }catch{setError("Sign-in is unavailable. Contact the event organizer.");}
+    }catch{setError("Sign-in is unavailable. Contact the event organizer.");loaded(true);}
   },[]);
   useEffect(()=>{
     if(!ready)return;
@@ -140,12 +140,14 @@ export function Gate({children}: {children: React.ReactNode}) {
         <button className="quiet" onClick={leave}>Sign out</button>
       </nav>}
     </header>
-    {uid && path!=="/sign-in" ? <BagSlot.Provider key={uid} value={bagSlot}>{children}</BagSlot.Provider> : <main className="welcome">
+    {!ready || (uid && path==="/sign-in") ? (
+      <main className="py-12 text-center" role="status">Opening Studio…</main>
+    ) : uid ? <BagSlot.Provider key={uid} value={bagSlot}>{children}</BagSlot.Provider> : <main className="welcome">
       <Image className="mx-auto mb-4" src="/brand/icon.png" alt="" width={76} height={76} unoptimized/>
       <small>Your private fitting room</small>
       <h1>Personal Styling Studio</h1>
       <p>Speak with your stylist, explore the collection and try on a look.</p>
-      {ready && !uid && <form className="sign-in" onSubmit={enter}>
+      <form className="sign-in" onSubmit={enter}>
           <label>Email<input name="email" type="email" required autoComplete="username"/></label>
           <label>Password<input name="password" type="password" required autoComplete={signup?"new-password":"current-password"}/></label>
         <div className="acceptance">
@@ -157,7 +159,7 @@ export function Gate({children}: {children: React.ReactNode}) {
           onClick={()=>{setSignup(!signup);setError("");}}>
           {signup?"Use an existing account":"Register with email"}
         </button>}
-      </form>}
+      </form>
       {error && <p role="alert">{error}</p>}
     </main>}
   </div>;

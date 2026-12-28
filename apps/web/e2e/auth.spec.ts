@@ -13,6 +13,11 @@ test("private entry, persistence and sign-out", async ({page}) => {
   await page.getByLabel("Password").fill(password);
   await page.getByRole("checkbox",{name:"I accept the privacy policy"}).check();
   await page.getByRole("button",{name:"Sign in"}).click();
+  await expect(page.locator("main.studio")).toBeVisible();
+  await page.goto("/sign-in");
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator("main.studio")).toBeVisible();
+  await expect(page.locator(".welcome")).toHaveCount(0);
   await page.getByRole("link",{name:"My Style & Profile"}).click();
   await expect(page).toHaveURL(/\/profile$/);
   await page.reload();
