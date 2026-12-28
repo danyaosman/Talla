@@ -4,7 +4,7 @@ test("private entry, persistence and sign-out", async ({page}) => {
   await page.goto("/profile");
   await expect(page).toHaveURL(/\/sign-in$/);
   await expect(page.getByRole("button",{name:"Sign in"})).toBeVisible();
-  await expect(page.getByText(/register|sign up/i)).toHaveCount(0);
+  await expect(page.getByText(/register|sign up|continue as guest/i)).toHaveCount(0);
   const email=process.env.TALLA_EMULATOR_EMAIL;
   const password=process.env.TALLA_EMULATOR_PASSWORD;
   if(!email || !password)return;

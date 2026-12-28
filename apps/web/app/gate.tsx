@@ -3,11 +3,11 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useEffect, useRef, useState } from "react";
-import { createUserWithEmailAndPassword, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "firebase/auth";
+import { signInAnonymously, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "firebase/auth";
 import { studioAuth, request } from "./api";
 
 const version="2026-12-28.4";
-const registration=process.env.NEXT_PUBLIC_TALLA_ACCESS_MODE==="authenticated";
+const allowGuests=process.env.NEXT_PUBLIC_TALLA_ACCESS_MODE==="authenticated";
 const receipt=(uid:string)=>"talla:privacy:"+uid;
 function accepted(uid:string){
   try{
@@ -20,7 +20,7 @@ export function Privacy(){
   return <details id="privacy" className="policy">
     <summary>Privacy policy</summary>
     <small>Version {version}</small>
-    <p>{!registration && "Access is by invitation only. "}This browser remembers your Firebase sign-in, policy version and acceptance time. Sign out on shared devices.</p>
+    <p>{!allowGuests && "Access is by invitation only. "}This browser remembers your Firebase sign-in, policy version and acceptance time. Sign out on shared devices.</p>
     <h3>Calls and recommendations</h3>
     <p>Start Call requests access to your microphone and camera. Enabled audio and camera frames go to Google Gemini Live for real-time conversation, captions and visual styling advice. Mute or pause either input to stop sending it. Ending a call releases both devices. Talla does not record these streams.</p>
     <p>Your requests and relevant preferences help Gemini select outfits from the catalog. Talla checks prices and constraints. Product sizes and availability can change.</p>
@@ -36,8 +36,8 @@ export function Privacy(){
 export const BagSlot=createContext<HTMLDivElement|null>(null);
 
 export function Gate({children}: {children: React.ReactNode}) {
-  const [signup,setSignup]=useState(false);
-  const acceptingEmail=useRef("");
+  const [guest,setGuest]=useState(allowGuests);
+  const pendingConsent=useRef<{guest:boolean;email:string}|null>(null);
   const [uid, setUid] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -71,15 +71,16 @@ export function Gate({children}: {children: React.ReactNode}) {
           const me=await request("/me");
           if(current!==sequence || auth.currentUser!==user)return;
           if(me.profile.uid!==user.uid)throw Error();
-          if(acceptingEmail.current && user.email?.toLowerCase()===acceptingEmail.current){
+          const pending=pendingConsent.current;
+          if(pending && (pending.guest ? user.isAnonymous : user.email?.toLowerCase()===pending.email)){
             localStorage.setItem(receipt(user.uid),JSON.stringify({version,acceptedAt:new Date().toISOString()}));
           }
-          acceptingEmail.current="";
+          pendingConsent.current=null;
           if(!accepted(user.uid))throw Error("Accept the privacy policy to sign in.");
           setUid(user.uid);
           setError("");
         }catch(e){
-          acceptingEmail.current="";
+          pendingConsent.current=null;
           if(current===sequence && auth.currentUser===user)await signOut(auth);
           if(!auth.currentUser)setError(e instanceof TypeError?"Studio unavailable. Check your connection and try again.":denied);
         }finally{
@@ -98,19 +99,17 @@ export function Gate({children}: {children: React.ReactNode}) {
   async function enter(event:React.FormEvent<HTMLFormElement>){
     event.preventDefault();
     setError("");
-    if(!checked)return;
+    if(!checked || busy)return;
     setBusy(true);
     const form=new FormData(event.currentTarget);
     event.currentTarget.reset();
     try{
       const email=String(form.get("email")).trim(), password=String(form.get("password"));
-      acceptingEmail.current=email.toLowerCase();
-      if(registration && signup){
-        await createUserWithEmailAndPassword(studioAuth(),email,password);
-        setSignup(false);
-      }else await signInWithEmailAndPassword(studioAuth(),email,password);
+      pendingConsent.current={guest,email:email.toLowerCase()};
+      if(guest)await signInAnonymously(studioAuth());
+      else await signInWithEmailAndPassword(studioAuth(),email,password);
     }catch{
-      acceptingEmail.current="";
+      pendingConsent.current=null;
       setError(denied);
       setBusy(false);
     }
@@ -148,16 +147,19 @@ export function Gate({children}: {children: React.ReactNode}) {
       <h1>Personal Styling Studio</h1>
       <p>Speak with your stylist, explore the collection and try on a look.</p>
       <form className="sign-in" onSubmit={enter}>
+        {!guest && <>
           <label>Email<input name="email" type="email" required autoComplete="username"/></label>
-          <label>Password<input name="password" type="password" required autoComplete={signup?"new-password":"current-password"}/></label>
+          <label>Password<input name="password" type="password" required autoComplete="current-password"/></label>
+        </>}
+        {guest && <small>No account needed. Signing out clears access to your guest profile.</small>}
         <div className="acceptance">
           <label><input required type="checkbox" aria-label="I accept the privacy policy" checked={checked} onChange={e=>check(e.target.checked)}/> I accept the</label>
           <Privacy/>
         </div>
-        <button disabled={busy || !checked}>{busy ? "Please wait..." : signup ? "Create account" : "Sign in"}</button>
-        {registration && <button type="button" className="quiet" disabled={busy}
-          onClick={()=>{setSignup(!signup);setError("");}}>
-          {signup?"Use an existing account":"Register with email"}
+        <button disabled={busy || !checked}>{busy ? "Please wait..." : guest ? "Continue as guest" : "Sign in"}</button>
+        {allowGuests && <button type="button" className="quiet" disabled={busy}
+          onClick={()=>{setGuest(!guest);setError("");}}>
+          {guest?"Sign in with email":"Continue as guest"}
         </button>}
       </form>
       {error && <p role="alert">{error}</p>}
