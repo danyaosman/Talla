@@ -15,7 +15,7 @@ The pilot has two primary pages, Personal Styling Studio and My Style & Profile.
 
 ## Local Studio walkthrough
 
-The current slice uses loopback, Firebase Auth Emulator and synthetic media. Guest identity is temporary. Sign in, accept the local streaming notice, start a test call and switch on the audio and camera samples separately. The generated tone and moving canvas exercise the socket without opening physical devices. Captions are labeled fixture responses. Interrupt playback or end the call to clear the transient transcript. My Style & Profile is a shell. Use no personal information.
+The current slice uses loopback, Firebase Auth Emulator and synthetic media. Before starting the API, provision an emulator password account and configure its UID per [private sign-in setup](docs/DEPLOYMENT.md). Sign in, accept the local streaming notice, start a test call and switch on the audio and camera samples separately. The generated tone and moving canvas exercise the socket without opening physical devices. Captions are labeled fixture responses. Interrupt playback or end the call to clear the transient transcript. My Style & Profile is a shell. Use no personal information.
 
 ### Setup on Windows
 

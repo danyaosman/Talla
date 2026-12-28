@@ -1,6 +1,6 @@
 ﻿# Championship API contract
 
-All paths below use /v1 except health. JSON uses camelCase, opaque IDs, UTC RFC 3339 instants and integer minor units. Verify Firebase bearer token and derive owner on every private request. Require Idempotency-Key on POST mutations. Scope by owner, route and body hash. Replay the saved result for identical requests and return 409 for mismatches. PATCH requires If-Match revision. GET returns 200, creation 201, jobs 202 and deletion 204 unless queued.
+All paths below use /v1 except health. JSON uses camelCase, opaque IDs, UTC RFC 3339 instants and integer minor units. Verify an active, non-revoked Firebase ID token (private mode also requires password provider and approved UID) and derive owner on every private request. Paid AI requires email_verified. Hosted AI reservations use a UTC day, UID, operation and idempotency key. Reject duplicate dispatch with 409, exhausted capacity with 429 and unavailable quota storage with 503. Try-on jobs can report failures in job status. Require Idempotency-Key on POST mutations. Scope by owner, route and body hash. Replay the saved result for identical requests and return 409 for mismatches. PATCH requires If-Match revision. GET returns 200, creation 201, jobs 202 and deletion 204 unless queued.
 
 | Method and path | Input | Response |
 |---|---|---|
@@ -44,7 +44,7 @@ Errors carry code, safeMessage, requestId, retryable and optional field names. U
 
 ## WSS /v1/sessions/{s}/live
 
-Check Origin. First JSON frame within 5 s must be auth with ticket and liveConsentId. Ticket expires in 30 s and binds session and user. No media before session.started. Close 1008 on policy failure, 1009 on oversize and 1011 on internal failure. Reconnect with fresh tickets after 1, 2 and 4 s, then offer text. Restore snapshot first and issue a new generationId. No event replay. Mark activity gaps.
+Check Origin. First JSON frame within 5 s must be auth with idToken, ticket and liveConsentId. Ticket expires in 30 s and binds session and user. No media before session.started. Close 1008 on policy failure, 1009 on oversize and 1011 on internal failure. Reconnect with fresh tickets after 1, 2 and 4 s, then offer text. Restore snapshot first and issue a new generationId. No event replay. Mark activity gaps.
 
 Client JSON uses type, turnId and payload. Accept media.set {mic,camera}, turn.interrupt {}, session.end {} and ping {}. Binary byte 1 prefixes 20 ms mono PCM16LE 16 kHz input, 2 prefixes JPEG up to 512 KiB at 1 fps and 3 prefixes mono PCM16LE 24 kHz output. Ordered audio.start announces generationId and turnId before binary playback. Drop interrupted audio until next valid start. Use HTTP only for typed turns.
 

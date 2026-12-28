@@ -1,12 +1,13 @@
 "use client";
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { createContext, useEffect, useRef, useState } from "react";
-import { onAuthStateChanged, signInAnonymously, signOut } from "firebase/auth";
-import { localAuth, request } from "./api";
+import { createUserWithEmailAndPassword, sendEmailVerification, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "firebase/auth";
+import { studioAuth, request } from "./api";
 
-const version="2026-12-28.2";
+const version="2026-12-28.4";
+const registration=process.env.NEXT_PUBLIC_TALLA_ACCESS_MODE==="authenticated";
 const receipt=(uid:string)=>"talla:privacy:"+uid;
 function accepted(uid:string){
   try{
@@ -19,7 +20,7 @@ export function Privacy(){
   return <details id="privacy" className="policy">
     <summary>Privacy policy</summary>
     <small>Version {version}</small>
-    <p>Entering the Studio creates a local guest account. This browser remembers your Firebase sign-in, policy version and acceptance time. Sign out on shared devices.</p>
+    <p>{!registration && "Access is by invitation only. "}This browser remembers your Firebase sign-in, policy version and acceptance time. Sign out on shared devices.</p>
     <h3>Calls and recommendations</h3>
     <p>Start Call requests access to your microphone and camera. Enabled audio and camera frames go to Google Gemini Live for real-time conversation, captions and visual styling advice. Mute or pause either input to stop sending it. Ending a call releases both devices. Talla does not record these streams.</p>
     <p>Your requests and relevant preferences help Gemini select outfits from the catalog. Talla checks prices and constraints. Product sizes and availability can change.</p>
@@ -27,7 +28,7 @@ export function Privacy(){
     <p>Starting a call never creates a try-on photo. Capture takes one still from your call. Selecting an upload or reusing a photo also requests an edit. Each action sends the photo and selected garment images to Google Gemini for a paid preview. Only use your own adult photograph. Results may differ from actual fit.</p>
     <h3>Storage and deletion</h3>
     <p>Reference and generated images stay in private server memory during your session. The session starts with a 15-minute expiry that extends during active calls. Use Delete photo &amp; previews, replace the reference or sign out to remove session images. A new outfit discards previous previews. Ending a call alone keeps the reference available until session expiry.</p>
-    <p>Refresh to clear local captions. Confirmed preferences and sizes are saved to your local Firestore guest profile and can inform Gemini styling calls. Temporary requests do not change your profile. Edit or clear Style Memory before signing out. Signing out removes this browser's acceptance and guest access, but does not delete saved preferences. Technical usage and cost records exclude photos and transcripts.</p>
+    <p>Refresh to clear local captions. Confirmed preferences and sizes are saved to your private profile and can inform Gemini styling calls. Temporary requests do not change your profile. Edit or clear Style Memory before signing out. Signing out removes this browser's acceptance and ends your session. Your saved preferences remain available next time. Technical usage and cost records exclude photos and transcripts.</p>
     <p>Deleting local data cannot recall requests already sent to Google. Google may retain content for abuse monitoring under its <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noreferrer">Gemini API terms</a>.</p>
   </details>;
 }
@@ -35,6 +36,9 @@ export function Privacy(){
 export const BagSlot=createContext<HTMLDivElement|null>(null);
 
 export function Gate({children}: {children: React.ReactNode}) {
+  const [signup,setSignup]=useState(false);
+  const [unverified,setUnverified]=useState(false);
+  const [notice,setNotice]=useState("");
   const [uid, setUid] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -51,44 +55,89 @@ export function Gate({children}: {children: React.ReactNode}) {
     return ()=>observer.disconnect();
   },[]);
   const [checked,check]=useState(false);
-  const [known,remember]=useState(false);
+  const [account,setAccount]=useState("");
   const [ready,loaded]=useState(false);
+  const router=useRouter();
+  const denied="We couldn't sign you in. Check your details or contact the event organizer.";
   useEffect(()=>{
-    return onAuthStateChanged(localAuth(),user=>{
-      remember(Boolean(user && accepted(user.uid)));
-      setUid(current=>current===user?.uid?current:"");
-      if(!user)check(false);
-      loaded(true);
-    });
-  },[]);
-  async function enter() {
-    setBusy(true);
-    setError("");
-    try {
-      const auth=localAuth();
-      if(!auth.currentUser)await signInAnonymously(auth);
-      const me=await request("/me").catch(async e=>{
-        if(e.message==="Sign in again")await signOut(auth);
-        throw e;
+    let sequence=0;
+    try{
+      const auth=studioAuth();
+      const unsubscribe=onAuthStateChanged(auth,async user=>{
+        const current=++sequence;
+        window.dispatchEvent(new Event("studio:leave"));
+        setUnverified(!!user && !user.emailVerified);
+        setNotice("");
+        setUid("");setAccount("");check(false);
+        if(!user){loaded(true);setBusy(false);return;}
+        loaded(false);
+        try{
+          const me=await request("/me");
+          if(current!==sequence || auth.currentUser!==user)return;
+          if(me.profile.uid!==user.uid)throw Error();
+          setAccount(user.uid);
+          if(accepted(user.uid))setUid(user.uid);
+          setError("");
+        }catch(e){
+          if(current===sequence && auth.currentUser===user)await signOut(auth);
+          if(!auth.currentUser)setError(e instanceof TypeError?"Studio unavailable. Check your connection and try again.":denied);
+        }finally{
+          if(current===sequence){loaded(true);setBusy(false);}
+        }
       });
-      if(!me.personal || me.provider!=="gemini")throw Error("Gemini unavailable");
-      const id=me.profile.uid;
-      if(id!==auth.currentUser?.uid)throw Error();
-      if(!accepted(id)){
-        if(!checked){remember(false);return;}
-        localStorage.setItem(receipt(id),JSON.stringify({version,acceptedAt:new Date().toISOString()}));
-        remember(true);
-      }
-      setUid(id);
-    } catch {
-      setError("We couldn't open your Studio. Check that the local services are running, then try again.");
-    } finally { setBusy(false); }
+      return ()=>{sequence++;unsubscribe();};
+    }catch{setError("Sign-in is unavailable. Contact the event organizer.");}
+  },[]);
+  useEffect(()=>{
+    if(!ready)return;
+    if(!uid && path!=="/sign-in")router.replace("/sign-in");
+    if(uid && path==="/sign-in")router.replace("/");
+  },[uid,ready,path,router]);
+
+  async function enter(event:React.FormEvent<HTMLFormElement>){
+    event.preventDefault();
+    setError("");
+    if(account){
+      if(!checked || studioAuth().currentUser?.uid!==account)return;
+      try{
+        localStorage.setItem(receipt(account),JSON.stringify({version,acceptedAt:new Date().toISOString()}));
+        setUid(account);
+      }catch{setError("Allow site storage to remember your privacy choice.");}
+      return;
+    }
+    setBusy(true);
+    const form=new FormData(event.currentTarget);
+    event.currentTarget.reset();
+    try{
+      const email=String(form.get("email")).trim(), password=String(form.get("password"));
+      if(registration && signup){
+        const result=await createUserWithEmailAndPassword(studioAuth(),email,password);
+        setSignup(false);
+        await verifyEmail(result.user);
+      }else await signInWithEmailAndPassword(studioAuth(),email,password);
+    }catch{
+      setError(denied);
+      setBusy(false);
+    }
   }
-  async function leave() {
+  async function verifyEmail(user=studioAuth().currentUser){
+    if(!user)return;
+    try{
+      await sendEmailVerification(user);
+      setNotice("Verification email sent.");
+    }catch{setNotice("Could not send verification. Try again later.");}
+  }
+  async function leave(){
     window.dispatchEvent(new Event("studio:leave"));
-    setUid("");
-    await request("/sessions","DELETE").catch(()=>{});
-    try{localStorage.removeItem(receipt(uid));}finally{await signOut(localAuth());}
+    setBusy(true);setUid("");setAccount("");check(false);
+    try{localStorage.removeItem(receipt(account));}catch{}
+    try{
+      await Promise.race([request("/sessions","DELETE"),new Promise(resolve=>setTimeout(resolve,2500))]);
+    }catch{}finally{
+      try{await signOut(studioAuth());}
+      catch{setError("Sign-out failed. Clear site data before leaving this device.");}
+      setBusy(false);
+    }
   }
   return <div className="mx-auto max-w-[1480px] px-4 md:px-7 pb-12">
     <header ref={header} className="flex flex-wrap items-center justify-between gap-2 py-1">
@@ -103,17 +152,31 @@ export function Gate({children}: {children: React.ReactNode}) {
         <button className="quiet" onClick={leave}>Sign out</button>
       </nav>}
     </header>
-    {uid ? <BagSlot.Provider value={bagSlot}>{children}</BagSlot.Provider> : <main className="welcome">
+    {account && unverified && <aside role="status">
+      Verify your email, then sign out and back in to use AI. {notice}
+      <button className="quiet" onClick={()=>void verifyEmail()}>Send verification email</button>
+    </aside>}
+    {uid && path!=="/sign-in" ? <BagSlot.Provider key={uid} value={bagSlot}>{children}</BagSlot.Provider> : <main className="welcome">
       <Image className="mx-auto mb-4" src="/brand/icon.png" alt="" width={76} height={76} unoptimized/>
       <small>Your private fitting room</small>
       <h1>Personal Styling Studio</h1>
       <p>Speak with your stylist, explore the collection and try on a look.</p>
-      <div className="acceptance">
-        {ready && !known && <input aria-label="I accept the privacy policy" type="checkbox" checked={checked} onChange={e=>check(e.target.checked)}/>}
-        {ready && !known && <span>I accept the</span>}
-        <Privacy/>
-      </div>
-      <button disabled={!ready || busy || (!known && !checked)} onClick={enter}>{busy ? "Signing in…" : "Enter Studio"}</button>
+      {ready && <form className="sign-in" onSubmit={enter}>
+        {!account && <>
+          <label>Email<input name="email" type="email" required autoComplete="username"/></label>
+          <label>Password<input name="password" type="password" required autoComplete={signup?"new-password":"current-password"}/></label>
+        </>}
+        <div className="acceptance">
+          {account && <label><input type="checkbox" aria-label="I accept the privacy policy" checked={checked} onChange={e=>check(e.target.checked)}/> I accept the</label>}
+          <Privacy/>
+        </div>
+        <button disabled={busy || (!!account && !checked)}>{busy ? "Please wait..." : account ? "Enter Studio" : signup ? "Create account" : "Sign in"}</button>
+        {registration && !account && <button type="button" className="quiet" disabled={busy}
+          onClick={()=>{setSignup(!signup);setError("");}}>
+          {signup?"Use an existing account":"Register with email"}
+        </button>}
+        {account && <button type="button" className="quiet" onClick={leave}>Sign out</button>}
+      </form>}
       {error && <p role="alert">{error}</p>}
     </main>}
   </div>;

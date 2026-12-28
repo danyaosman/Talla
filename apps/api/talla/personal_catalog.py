@@ -10,7 +10,10 @@ from uuid import uuid4
 import httpx
 from fastapi import HTTPException
 
-from . import lab
+from functools import lru_cache
+from google.cloud import storage
+from google.api_core.exceptions import NotFound, PreconditionFailed
+from . import lab, identity
 from .preview_media import MAX_BYTES, Garment, clean_image
 
 CACHE = lab.OUT / "personal-garments"
@@ -26,14 +29,27 @@ def urls() -> dict[str,str]:
     return {k:v[0] for k,v in mapping.items()}
 
 
+@lru_cache
+def bucket() -> storage.Bucket:
+    return storage.Client(project=identity.project_id()).bucket(os.environ["TALLA_BUCKET"])
+
+
 def fetch(ref:str,url:str) -> tuple[str,bytes]:
     if urlsplit(url).scheme!="https" or urlsplit(url).netloc not in HOSTS:
         raise HTTPException(422,"Unexpected image source for "+ref)
     name = hashlib.sha256(url.encode()).hexdigest()
-    CACHE.mkdir(parents=True,exist_ok=True)
+    blob = bucket().blob("catalog/" + name + ".jpg") if identity.production() else None
+    if blob is None:
+        CACHE.mkdir(parents=True,exist_ok=True)
     file = CACHE/(name+".jpg")
     try:
-        if file.exists():
+        if blob is not None:
+            try:
+                data = blob.download_as_bytes(timeout=10, retry=None)
+                return hashlib.sha256(data).hexdigest(), data
+            except NotFound:
+                pass
+        if blob is None and file.exists():
             data = file.read_bytes()
         else:
             with httpx.stream("GET",url,follow_redirects=False,timeout=12,trust_env=False,
@@ -48,9 +64,16 @@ def fetch(ref:str,url:str) -> tuple[str,bytes]:
                 data,size = clean_image(bytes(raw),mime)
                 if min(size)<64:
                     raise ValueError("resolution")
-                temp = CACHE/(uuid4().hex+".part")
-                temp.write_bytes(data)
-                os.replace(temp,file)
+                if blob is not None:
+                    try:
+                        blob.upload_from_string(data, content_type="image/jpeg",
+                                                if_generation_match=0, timeout=10, retry=None)
+                    except PreconditionFailed:
+                        pass
+                else:
+                    temp = CACHE/(uuid4().hex+".part")
+                    temp.write_bytes(data)
+                    os.replace(temp,file)
         return hashlib.sha256(data).hexdigest(),data
     except httpx.HTTPStatusError as exc:
         raise HTTPException(422,f"{ref}: retailer returned HTTP {exc.response.status_code} for the first image.") from exc

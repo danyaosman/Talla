@@ -191,6 +191,8 @@ def studio_routes(principal, model=None, profiles=None, sessions=None) -> APIRou
 
     @router.post("/outfits/recommend")
     async def recommend(body: RecommendRequest, uid: str = Depends(principal)) -> dict:
+        from . import allowance
+        allowance.require_verified()
         profile = await asyncio.to_thread(profiles.get,uid,Profile())
         result = await style(body, profile, model)
         if sessions is not None and result["outfits"]:
@@ -239,6 +241,8 @@ async def select_look(q: cat.Request, model=None, *, notify=None, locked=(), swa
         return dict(response, status="unsatisfiable", reason=cat.impossible(pool, q))
 
     if model:
+        from . import allowance
+        await allowance.reserve("DIRECTOR")
         ids = {i for b in shortlist for i in b["ids"]}
         payload = dict(request=q.model_dump(include={"requested","owned","owned_style","gender","budget","inclusive","shoes","occasion","structure","modest","required_categories","accessories","styles","fits","colors","disliked_colors","preferred_materials","patterns","occasions","retailers","sleeves","length"}), shortlisted_bundles=shortlist,
                        products=[director.project(i,pool[i]) for i in sorted(ids)])

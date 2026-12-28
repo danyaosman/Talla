@@ -339,3 +339,8 @@ html:has(.look-viewer[open]){overflow:hidden}
  .memory-review{inset:4px 6px 72px;max-height:none;padding:8px}
  .memory-review .caption{display:none}
 }
+
+.sign-in{display:grid;gap:1rem;max-width:24rem;margin:1.5rem auto 0}
+.sign-in>label{display:grid;gap:.35rem;text-align:left;font-size:.9rem;font-weight:500}
+.sign-in>label input{width:100%;font-size:1rem;background:var(--surface);border:1px solid var(--border);border-radius:.75rem;padding:.75rem}
+.sign-in .acceptance{margin:.25rem 0}

@@ -240,6 +240,8 @@ async def bridge(ws: WebSocket, sid: str, generation: str, active):
             data = msg["bytes"]
             t = monotonic()
             if mic and data[:1] == b"\x01" and (len(data)==641 if manual else data[1:] in allowed):
+                if os.getenv("APP_ENV") == "production" and count >= 100 + (t-start)*51:
+                    raise ValueError("Audio rate limit")
                 if not lab.personal() and count >= min(2500 if manual else 13500, 100 + (t-start)*51):
                     raise ValueError("Audio limit")
                 count += 1

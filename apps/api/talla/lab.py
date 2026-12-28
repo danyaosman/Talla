@@ -68,6 +68,8 @@ def failure(exc: Exception) -> str:
 
 
 def record(name: str, start: float, **data) -> None:
+    if os.getenv("APP_ENV") == "production":
+        return
     OUT.mkdir(exist_ok=True)
     with (OUT / "results.jsonl").open("a", encoding="utf8") as log:
         log.write(json.dumps(dict(event=name, seconds=round(monotonic()-start, 3), **data))+"\n")

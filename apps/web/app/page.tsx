@@ -6,7 +6,7 @@ import {useShopping} from "./shopping";
 import MemoryReview from "./memory-review";
 import type {Proposal} from "./preferences";
 import { useDevices } from "./devices";
-import { api, request } from "./api";
+import { accessToken, api, request } from "./api";
 
 type Media = {mic:boolean; camera:boolean};
 
@@ -173,11 +173,13 @@ export default function Studio() {
         policyVersion:"manual-1",microphone:inputs.mic,camera:inputs.camera});
       liveGrant=permission.consentId;
       if(ended){await request("/consents/"+liveGrant,"DELETE");return;}
+      const idToken=await accessToken(true);
+      if(ended)return;
       const {ticket}=await request("/sessions/"+sid+"/tickets","POST");
       if(ended) return;
-      ws=new WebSocket(api.replace("http:","ws:")+"/sessions/"+sid+"/live");
+      ws=new WebSocket(api.replace(/^http/,"ws")+"/sessions/"+sid+"/live");
       ws.binaryType="arraybuffer";
-      ws.onopen=()=>ws?.send(JSON.stringify({type:"auth",ticket,liveConsentId:permission.consentId}));
+      ws.onopen=()=>!ended && ws?.send(JSON.stringify({type:"auth",idToken,ticket,liveConsentId:permission.consentId}));
       ws.onclose=()=>finish("Gemini Live connection closed. Start a new call.");
       ws.onmessage=event=>{
         if(ended) return;

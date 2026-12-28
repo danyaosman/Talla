@@ -28,7 +28,7 @@ These choices govern championship delivery. They supersede the older [review pro
 
 ## Remaining approvals and inputs
 
-Final implementation go-ahead is outstanding. Proposed operating defaults are an invited adult pilot, one desktop demonstration browser, Gemini reasoning first, explicit opt-in OpenAI configuration, 24-hour session expiry, seven-day sanitized diagnostics and a non-resumable render request. Confirm participant eligibility, retention policy, provider terms and region, merchant licenses, approved model access, spending limits and hosting before the corresponding external actions. Confirm contest deadline and submission requirements. Scope approval grants no billing, publication, deployment or transaction authority.
+Competition access and deployment preparation are authorized. Deployment, spending and external actions await separate approval. Proposed operating defaults are an invited adult pilot, one desktop demonstration browser, Gemini reasoning first, explicit opt-in OpenAI configuration, 24-hour session expiry, seven-day sanitized diagnostics and a non-resumable render request. Confirm participant eligibility, retention policy, provider terms and region, merchant licenses, approved model access, spending limits and hosting before the corresponding external actions. Confirm contest deadline and submission requirements. Scope approval grants no billing, publication, deployment or transaction authority.
 
 ## Founder amendment — 26 December 2026
 
@@ -50,4 +50,4 @@ Use the existing single-process session for a private mock rehearsal. The mock e
 
 ## Confirmed style preferences
 
-Use the authenticated Firestore profile as the only source of confirmed style memory. A model may propose a change. Explicit on-screen confirmation protects the user against misheard instructions and inferred changes. We considered automatic transcript extraction and browser-only storage. Neither provides the same control or persistence. Local anonymous access remains tied to the browser identity. Defer durable account recovery, wardrobe CRUD and saved looks.
+Use the authenticated Firestore profile as the only source of confirmed style memory. A model may propose a change. Explicit on-screen confirmation protects the user against misheard instructions and inferred changes. We considered automatic transcript extraction and browser-only storage. Neither provides the same control or persistence. Competition access supports authenticated Firebase users with self-registration or private password accounts with a server UID allowlist and provider signup disabled. Require verified email for all paid AI. See [deployment](DEPLOYMENT.md) for approval gates and limits. Existing anonymous profiles stay separate. Defer durable account recovery, wardrobe CRUD and saved looks.

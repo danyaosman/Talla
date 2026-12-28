@@ -2,7 +2,7 @@
 
 ## Current shopping milestone
 
-FastAPI shopping.py and bag.py share a deterministic shopping service between Live and Studio. checkout.py exclusively handles on-screen authorization, attempt reservation and receipt reconciliation. shopify.py holds Admin API credentials server-side. shop_catalog.py validates the original snapshot and maps sandbox SKUs. Local Firebase Auth and Firestore emulators supply identity and persistence. No third agent, checkout page or cloud deployment. See [Shopify setup and acceptance](SHOPIFY_INTEGRATION.md).
+FastAPI shopping.py and bag.py share a deterministic shopping service between Live and Studio. checkout.py exclusively handles on-screen authorization, attempt reservation and receipt reconciliation. shopify.py holds Admin API credentials server-side. shop_catalog.py validates the original snapshot and maps sandbox SKUs. Use Firebase Auth and Firestore in one project for private hosting and isolated emulators for development. The [entry flow](DEPLOYMENT.md) verifies the active Firebase identity and configured access policy before mounting either page. Cloud Run uses one worker with ephemeral sessions, Firestore usage transactions and a private GCS garment cache. See [Shopify setup and acceptance](SHOPIFY_INTEGRATION.md).
 
 
 One Next.js application uses strict TypeScript, Tailwind and shadcn/ui. Personal Styling Studio embeds the live assistant, transcript, outfit cards, revision controls, fitting preview, cart, approval and Agent Activity. My Style & Profile holds preferences, sizes, style, colors, budget, optional body photo, minimal inventory and privacy controls. Authentication is an entry flow. Use keyboard-accessible dialogs, captions, responsive layouts, reduced motion and configurable branding.

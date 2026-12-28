@@ -1,22 +1,47 @@
 "use client";
 import { initializeApp, getApps } from "firebase/app";
-import { connectAuthEmulator, initializeAuth, indexedDBLocalPersistence, getAuth } from "firebase/auth";
+import { signOut, connectAuthEmulator, initializeAuth, indexedDBLocalPersistence, getAuth } from "firebase/auth";
 
-export const api = "http://127.0.0.1:8015/v1";
-export function localAuth() {
-  if (location.hostname !== "127.0.0.1") throw Error("Use loopback");
-  if (getApps().length) return getAuth();
-  const app = initializeApp({projectId: "demo-talla", apiKey: "demo-only"});
-  const auth = initializeAuth(app, {persistence: indexedDBLocalPersistence});
-  connectAuthEmulator(auth, "http://127.0.0.1:9099",{disableWarnings:true});
+const mode=process.env.NEXT_PUBLIC_TALLA_AUTH_MODE || "emulator";
+const hosted=mode==="production";
+const origin=hosted ? process.env.NEXT_PUBLIC_TALLA_API_ORIGIN : "http://127.0.0.1:8015";
+export const api=origin+"/v1";
+
+export function studioAuth() {
+  const config=hosted ? {
+    projectId:process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
+    apiKey:process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
+    appId:process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
+    authDomain:process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN
+  } : {projectId:"demo-talla",apiKey:"demo-only"};
+  if(hosted ? location.protocol!=="https:" || !origin || !/^https:\/\/[a-z0-9-]+(?:[.][a-z0-9-]+)+$/.test(origin)
+    || Object.values(config).some(value=>!value) || config.projectId?.startsWith("demo-")
+    : mode!=="emulator" || location.hostname!=="127.0.0.1") throw Error("Invalid authentication configuration");
+  if(getApps().length)return getAuth();
+  const auth=initializeAuth(initializeApp(config),{persistence:indexedDBLocalPersistence});
+  if(!hosted)connectAuthEmulator(auth,"http://127.0.0.1:9099",{disableWarnings:true});
   return auth;
 }
 
+export async function accessToken(refresh=false){
+  const auth=studioAuth(), user=auth.currentUser;
+  if(!user)throw Error("Sign in again");
+  try{
+    const token=await user.getIdToken(refresh);
+    if(auth.currentUser!==user)throw Error();
+    return token;
+  }catch{
+    if(auth.currentUser===user)await signOut(auth);
+    throw Error("Sign in again");
+  }
+}
+
 export async function privateRequest(path:string,method="GET",body?:unknown,uploadConsent?:string) {
-  const token = await localAuth().currentUser?.getIdToken();
+  const user=studioAuth().currentUser;
+  const token = await accessToken();
   if (!token) throw Error("Sign in again");
   const response = await fetch(api + path, {
-    method, cache: "no-store",
+    method, redirect:"error", cache: "no-store",
     headers: {Authorization: "Bearer " + token,
       ...(uploadConsent?{"Upload-Consent-Id":uploadConsent}:{"Content-Type":"application/json"}),
       "Idempotency-Key": crypto.randomUUID()},
@@ -27,6 +52,11 @@ export async function privateRequest(path:string,method="GET",body?:unknown,uplo
       :"We could not reach the Studio. Check your connection and refresh.");
     throw error;
   });
+  if(studioAuth().currentUser!==user)throw Error("Sign in again");
+  if(response.status===401){
+    await signOut(studioAuth());
+    throw Error("Sign in again");
+  }
   if (!response.ok) {
     const error=await response.json().catch(()=>null);
     const message=error?.safeMessage;

@@ -145,7 +145,7 @@ def test_fail_closed(user,monkeypatch,failure):
 
 
 def test_references_and_locks(user,monkeypatch):
-    body = look(user,"Women modest abaya")
+    body = look(user,"Women abaya and shoes")
     result = sessions[body["sessionId"]].turns.current
     garments = media.resolve_look(result,1)
     assert len(garments)>1 and any('"category": "abaya"' in g.metadata for g in garments)

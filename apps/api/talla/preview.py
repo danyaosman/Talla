@@ -1,7 +1,7 @@
 """Session-private preview state and API. Single process, no public media URLs."""
 import asyncio
 import os
-from . import lab
+from . import lab, allowance, identity
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from hashlib import sha256
@@ -188,6 +188,8 @@ class PreviewService:
         same = [j for j in state.jobs.values() if j.body.photoId == body.photoId and (j.body.outfitId,j.body.version,j.body.rank) ==
                 (body.outfitId,body.version,body.rank)]
         if lab.personal():
+            if identity.production() and len(same) >= 2:
+                raise HTTPException(429,"Only one regeneration per look.")
             if any(j.body.consentId == body.consentId for j in state.jobs.values()):
                 raise HTTPException(409,"This image request was already submitted.")
             if same and (same[-1].info["status"] not in ("failed","cancelled","completed","unknown")
@@ -232,6 +234,8 @@ class PreviewService:
                 images = await asyncio.to_thread(self.provider.references,job.garments)
                 if tuple(i[0] for i in images) != job.assets:
                     raise HTTPException(403,"Reference approval changed.")
+                check()
+                await allowance.reserve("TRYON")
                 check()
                 job.mark("generating")
                 data,mime,usage,cost = await self.provider.edit(session.preview.photo,job.garments,images)
@@ -334,6 +338,9 @@ def mount(router: APIRouter, principal, sessions, owned, service: PreviewService
             if job.body!=body:
                 raise HTTPException(409,"Key already used.")
             return job.info.copy()
+        allowance.require_verified()
+        if identity.production() and not all(allowance.LIMITS["TRYON"]):
+            raise HTTPException(429, "Virtual try-on is disabled.")
         garments = resolve_look(current(session,body),body.rank)
         images = await asyncio.to_thread(service.provider.references,garments)
         def active() -> bool:
@@ -350,6 +357,8 @@ def mount(router: APIRouter, principal, sessions, owned, service: PreviewService
         job = find(uid,jid).preview.jobs.get(jid)
         if not job:
             raise HTTPException(404,"Preview unavailable.")
+        if identity.production() and job.task:
+            await asyncio.wait([job.task], timeout=4)
         return job.info
 
     @router.delete("/tryons/{jid}",status_code=204)

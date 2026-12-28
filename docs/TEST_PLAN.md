@@ -12,7 +12,7 @@ No application tests have run. Use Pytest with fake providers and Firebase emula
 | Product boundaries | Only Personal Styling Studio and My Style & Profile after authentication. Transcript, cards, preview, cart and activity stay embedded. Keyboard controls and denial states work. |
 | Provider and agent boundaries | ADK runs only Live Personal Stylist and AI Style Director as agents. Both reasoning adapters pass the same fixtures. No silent fallback or unrelated model calls for simple advice. |
 | Profile and inventory | Change sizes, colors, budget and coverage before filtering. Skip photo. Confirm, correct, reject, save and remove an owned item. Unconfirmed items never enter a look. |
-| Catalog | Exactly 20 distinct verified products, independent variant count and documented merchant and image rights. Reject unauthorized references, duplicates, wrong size, unknown coverage and unavailable variants. |
+| Catalog | Exactly 20 distinct verified products, independent variant count and documented merchant. Reject duplicates, wrong size, unknown coverage and unavailable variants. |
 | Budget | Under AED 500 permits 49999 fils and rejects 50000 and 50001. Bag costs zero. No-match preserves hard constraints. |
 | Revisions | Replace shoes only, reject stale completion, retain prior version. Missing essential facts trigger one concise clarification. |
 | Reconnect | Force interruption and WSS loss in a four-minute call. Restore request, confirmed bag, relevant context, current and previous looks. No caption replay, duplicate tool execution or repeated purchase. |

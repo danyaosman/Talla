@@ -132,7 +132,7 @@ export default function ProfilePage(){
       <div className="profile-pane" ref={pane} tabIndex={0} aria-label={tab}>
         <h2>{intro[tab]}</h2>
         {tab==="Account & Privacy"&&<>
-          <p>You are signed in as a local guest. Keep this browser signed in to return to your preferences.</p>
+          <p>Your preferences are linked to your private account. Sign out on shared devices.</p>
           <p>Your confirmed preferences help Talla style future looks. Temporary requests stay separate. To remove your preferences, clear Style Memory before signing out.</p>
           <button className="quiet" type="button" onClick={()=>navigate("Style Memory")}>Manage Style Memory</button>
           <Privacy/>

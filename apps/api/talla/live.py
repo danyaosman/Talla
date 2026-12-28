@@ -1,6 +1,6 @@
 """Single-process synthetic transport fixture for local development."""
 import asyncio
-from . import preview
+from . import preview, allowance, identity
 from .preview import PreviewState
 from .image_provider import image_provider
 import json
@@ -13,7 +13,7 @@ from .studio import Profile, RecommendRequest, select_look, snapshot as catalog_
 from .turns import LocalDirector
 from . import catalog_lab as cat
 from datetime import UTC, datetime, timedelta
-from typing import Annotated, Literal
+from typing import Callable, Annotated, Literal
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Response, WebSocket
 from pydantic import BaseModel, ConfigDict, Field
@@ -95,7 +95,7 @@ def new_session(sessions: dict, sid: str, uid: str) -> Session:
     return session
 
 
-def routes(principal, origin: str, provider="mock", transport=None, profiles=None, *, manual: bool = False, sessions=None, images=None, model=None) -> APIRouter:
+def routes(principal, origin: str, provider="mock", transport=None, profiles=None, *, verify_access: Callable[[str], tuple[str, int]], manual: bool = False, sessions=None, images=None, model=None) -> APIRouter:
     router = APIRouter(prefix="/v1")
     profiles = {} if profiles is None else profiles
     sessions = {} if sessions is None else sessions
@@ -137,6 +137,9 @@ def routes(principal, origin: str, provider="mock", transport=None, profiles=Non
 
     @router.delete("/sessions")
     async def leave(uid: str=Depends(principal)):
+        for key in list(replies):
+            if key[0] == uid:
+                del replies[key]
         for sid,s in list(sessions.items()):
             if s.uid==uid:
                 s.preview.clear()
@@ -226,6 +229,8 @@ def routes(principal, origin: str, provider="mock", transport=None, profiles=Non
     @router.post("/sessions/{sid}/tickets", status_code=201)
     async def issue(sid: str, key: Key, uid: str = Depends(principal)):
         s = owned(sid, uid)
+        if provider == "gemini":
+            allowance.require_verified()
 
         def create():
             if not s.consent:
@@ -259,14 +264,18 @@ def routes(principal, origin: str, provider="mock", transport=None, profiles=Non
         await ws.accept()
         try:
             auth = await asyncio.wait_for(ws.receive_json(), 5)
+            if not isinstance(auth, dict) or auth.get("type") != "auth":
+                return await ws.close(1008)
+            token = auth.pop("idToken", "")
+            uid, expiry = await asyncio.to_thread(verify_access, token)
             s = sessions.get(sid)
-            if (not isinstance(auth, dict) or auth.get("type") != "auth" or not s
+            if (not s or s.uid != uid or s.expires <= now() or expiry <= now().timestamp()
                     or not s.ticket or auth.get("ticket") != s.ticket
                     or not s.deadline or now() >= s.deadline or not s.consent
                     or auth.get("liveConsentId") != s.consent):
                 return await ws.close(1008)
             s.ticket = ""
-            generation = s.generation = identifier()
+            generation = identifier()
             if model is not None:
                 from .shopping import change
                 ws.state.shopping = lambda cmd,key,active: change(s.uid,sid,sessions,cmd,key,model,active)
@@ -275,15 +284,40 @@ def routes(principal, origin: str, provider="mock", transport=None, profiles=Non
             ws.state.profile = lambda: profiles.get(s.uid, Profile())
             def active() -> bool:
                 valid = (
-                    sessions.get(sid) is s and s.expires > now()
+                    authorized and now().timestamp() < expiry and sessions.get(sid) is s and s.expires > now()
                     and s.generation == generation and s.consent == auth["liveConsentId"])
                 if valid and model and s.expires < now()+timedelta(minutes=10):
                     s.expires = now()+timedelta(minutes=15)
                 return valid
-            await (transport or stream)(ws, sid, generation, active)
+            authorized = True
+
+            async def recheck() -> None:
+                nonlocal authorized
+                try:
+                    while active():
+                        await asyncio.sleep(60)
+                        if (await asyncio.to_thread(verify_access, token))[0] != uid:
+                            return
+                finally:
+                    authorized = False
+
+            if provider == "gemini":
+                allowance.actor.set((uid, None))
+                await allowance.reserve("CALL", generation)
+            s.generation = generation
+            monitor = asyncio.create_task(recheck())
+            try:
+                async with asyncio.timeout(allowance.SECONDS if identity.production() else None):
+                    if active():
+                        await (transport or stream)(ws, sid, generation, active)
+            finally:
+                monitor.cancel()
+                await asyncio.gather(monitor, return_exceptions=True)
+                if identity.production():
+                    await allowance.reserve("CALL", generation, release=True)
         except WebSocketDisconnect:
             return
-        except (TimeoutError, ValueError, KeyError, TypeError):
+        except (HTTPException, TimeoutError, ValueError, KeyError, TypeError):
             await ws.close(1008)
 
     return router

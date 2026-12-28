@@ -1,4 +1,6 @@
-"""Loopback-only development API. Manual media requires an isolated, consented lab session."""
+"""Private Studio API."""
+import asyncio
+from . import identity, allowance
 import logging
 import os
 from uuid import uuid4
@@ -22,16 +24,21 @@ if os.getenv("STUDIO_TEST") == "1":
     ORIGIN = "http://127.0.0.1:3012"
 if os.getenv("STUDIO_PREVIEW") == "1":
     ORIGIN = "http://127.0.0.1:3014"
-if (os.getenv("APP_ENV", "development") not in ("development", "test")
-        or os.environ.setdefault("FIREBASE_AUTH_EMULATOR_HOST", "127.0.0.1:9099") != "127.0.0.1:9099"):
-    raise RuntimeError("Day 2 supports local emulators and mock media only")
+hosted = identity.production()
+approved = identity.approved_users()
+if not hosted and os.environ.setdefault("FIREBASE_AUTH_EMULATOR_HOST", "127.0.0.1:9099") != "127.0.0.1:9099":
+    raise RuntimeError("Use the local Auth emulator")
+if not approved and identity.access_mode() == "private":
+    logging.warning("No TALLA_APPROVED_UIDS configured. All access denied.")
 
 from . import lab
 
 transport = None
 provider = "mock"
+if hosted and (lab.mode() != "real" or not lab.personal() or os.getenv("CATALOG_LIVE") != "manual"):
+    raise RuntimeError("Hosted Studio requires real providers")
 if lab.mode() == "real":
-    if os.getenv("TALLA_LAB") != "1":
+    if not hosted and os.getenv("TALLA_LAB") != "1":
         raise RuntimeError("Real testing requires isolated lab mode")
     lab.key()
     from .gemini_stream import bridge
@@ -49,14 +56,21 @@ if lab.personal():
     if not manual or os.getenv("VTO_PROVIDER") != "gemini":
         raise RuntimeError("Personal Studio requires Gemini for all providers")
     from .catalog_director import Gemini
-    from .personal_catalog import urls
+    from .personal_catalog import urls, bucket
     urls()
+    if hosted:
+        bucket()
     ORIGIN = "http://127.0.0.1:3014"
     director = Gemini(model=lab.MODELS["REASONING_MODEL"], client=lab.client(), use_interactions_api=False)
 
-firebase = firebase_admin.initialize_app(options={"projectId": "demo-talla", "httpTimeout": 5})
-app = FastAPI()
-app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "testserver"])
+hosts = ["127.0.0.1", "testserver"]
+if hosted:
+    ORIGIN = identity.origin("TALLA_WEB_ORIGIN")
+    hosts = [identity.origin("TALLA_API_ORIGIN").removeprefix("https://")]
+
+firebase = firebase_admin.initialize_app(options={"projectId": identity.project_id(), "httpTimeout": 5})
+app = FastAPI(openapi_url=None if hosted else "/openapi.json")
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=hosts)
 app.add_middleware(CORSMiddleware, allow_origins=[ORIGIN],
                    allow_methods=["GET", "POST", "PUT", "DELETE"],
                    allow_headers=["Upload-Consent-Id", "Authorization", "Content-Type", "Idempotency-Key"])
@@ -73,18 +87,44 @@ async def error(request: Request, exc: HTTPException) -> JSONResponse:
                         status_code=exc.status_code, headers=exc.headers)
 
 
-def principal(token: HTTPAuthorizationCredentials | None = Depends(HTTPBearer(auto_error=False))) -> str:
+def verify_token(raw: str) -> tuple[str, int, bool]:
+    if not isinstance(raw, str) or not raw or len(raw) > 8192:
+        raise ValueError("Invalid token")
+    try:
+        claims = auth.verify_id_token(raw, app=firebase, check_revoked=True)
+        uid = claims["uid"]
+        if not uid or "/" in uid or uid in (".", ".."):
+            raise ValueError("Invalid UID")
+        if identity.access_mode() == "authenticated" or (
+                uid in approved and claims.get("firebase", {}).get("sign_in_provider") == "password"):
+            return uid, int(claims["exp"]), claims.get("email_verified") is True
+    except (ValueError, FirebaseError, KeyError, TypeError):
+        pass
+    raise ValueError("Access denied")
+
+
+def verify_access(raw: str) -> tuple[str, int]:
+    uid, expiry, verified = verify_token(raw)
+    if provider == "gemini" and not verified:
+        raise ValueError("Verify email")
+    return uid, expiry
+
+
+async def principal(request: Request, token: HTTPAuthorizationCredentials | None = Depends(HTTPBearer(auto_error=False))) -> str:
     if token:
         try:
-            claims = auth.verify_id_token(token.credentials, app=firebase, check_revoked=True)
-            return claims["uid"]
-        except (ValueError, FirebaseError, KeyError):
+            uid, _, verified = await asyncio.to_thread(verify_token, token.credentials)
+            allowance.actor.set((uid, request.headers.get("Idempotency-Key", "")) if verified else None)
+            return uid
+        except ValueError:
             pass
     raise HTTPException(401, "Sign in again")
 
 
 @app.get("/health")
 def health() -> dict:
+    if hosted:
+        return {"status": "ok"}
     return {"status": "ok", "mode": lab.mode(), "models": lab.MODELS if director else {}, "personal":lab.personal()}
 
 
@@ -101,5 +141,5 @@ sessions: dict = {}
 if lab.personal():
     from . import shopping
     app.include_router(shopping.routes(principal,sessions,director))
-app.include_router(routes(principal, ORIGIN, provider, transport, profiles, model=director,manual=manual,sessions=sessions))
+app.include_router(routes(principal, ORIGIN, provider, transport, profiles, verify_access=verify_access, model=director,manual=manual,sessions=sessions))
 app.include_router(studio_routes(principal, model=director, profiles=profiles,sessions=sessions))

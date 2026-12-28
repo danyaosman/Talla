@@ -6,7 +6,11 @@ from talla.main import app, principal, ORIGIN
 
 
 @pytest.fixture
-def client():
+def client(monkeypatch):
+    from talla import main
+    monkeypatch.setattr(main, "approved", {"owner", "other"})
+    monkeypatch.setattr(main.auth, "verify_id_token", lambda token, **kwargs: {
+        "uid": token, "exp": 4102444800, "firebase": {"sign_in_provider": "password"}})
     app.dependency_overrides[principal] = lambda: "owner"
     with TestClient(app) as c:
         yield c
@@ -29,7 +33,12 @@ def test_consent_and_one_use(client):
     assert client.post(path + "/tickets", headers=headers).status_code == 404
     app.dependency_overrides[principal] = lambda: "owner"
     ticket = client.post(path + "/tickets", headers=headers).json()["ticket"]
-    msg = {"type": "auth", "ticket": ticket, "liveConsentId": consent}
+    msg = {"type": "auth", "idToken": "owner", "ticket": ticket, "liveConsentId": consent}
+    for token in ("", "other", "unapproved"):
+        with client.websocket_connect(path + "/live", headers={"Origin": ORIGIN}) as ws:
+            ws.send_json({**msg, "idToken": token})
+            with pytest.raises(WebSocketDisconnect):
+                ws.receive_json()
     with pytest.raises(WebSocketDisconnect):
         with client.websocket_connect(path + "/live"):
             pass
@@ -75,7 +84,7 @@ def test_media_rejected_before_enabling_and_expired_ticket(client, monkeypatch):
             later = live.now() + timedelta(seconds=31)
             monkeypatch.setattr(live, "now", lambda: later)
         with client.websocket_connect(path + "/live", headers={"Origin": ORIGIN}) as ws:
-            ws.send_json({"type": "auth", "ticket": ticket, "liveConsentId": cid})
+            ws.send_json({"type": "auth", "idToken": "owner", "ticket": ticket, "liveConsentId": cid})
             if not expired:
                 assert ws.receive_json()["type"] == "session.started"
                 ws.send_bytes(b"\x01" + bytes(640))
@@ -115,7 +124,7 @@ def test_manual_consent_rejects_synthetic_scope():
     from fastapi import FastAPI
     from talla.live import routes
     server = FastAPI()
-    server.include_router(routes(lambda:"owner", ORIGIN, "gemini", manual=True))
+    server.include_router(routes(lambda:"owner", ORIGIN, "gemini", verify_access=lambda _: ("owner", 4102444800), manual=True))
     with TestClient(server) as client:
         headers = {"Idempotency-Key":"manual"}
         sid = client.post("/v1/sessions", headers=headers, json=dict(

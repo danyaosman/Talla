@@ -1,4 +1,4 @@
-"""Match existing imported variants. Shopify reads only, local Firestore writes."""
+"""Match existing imported variants. Shopify reads only, Firestore writes."""
 import argparse
 import hashlib
 import json
@@ -13,12 +13,15 @@ from fastapi import HTTPException
 from google.auth.credentials import AnonymousCredentials
 from google.cloud import firestore
 
+from . import identity
 from .shopify import Shopify, require, fils
 from .studio import cat, snapshot
 
 
 @lru_cache
 def database() -> firestore.Client:
+    if identity.production():
+        return firestore.Client(project=identity.project_id())
     host = os.environ.setdefault("FIRESTORE_EMULATOR_HOST","127.0.0.1:8086")
     require(host=="127.0.0.1:8086","Local Firestore only.",503)
     return firestore.Client(project="demo-talla",credentials=AnonymousCredentials())
@@ -107,6 +110,8 @@ def sync(shop: Shopify, catalog: dict, plan: dict) -> int:
     extra=sorted(set(found)-set(plan))
     print("Unmatched:",missing,"Extra SKUs:",extra,flush=True)
     require(mapped,"No verified matches. Check store, scopes and imported SKUs.")
+    if identity.production():
+        require(not missing and not extra, "No hosted writes until every SKU matches.")
     batch=database().batch()
     for ref,p in catalog.items():
         rows=mapped.get(ref,[])
@@ -134,6 +139,8 @@ def main() -> None:
         plan=expected(catalog,args.csv)
         print(f"Validated {len(catalog)} products, {len(plan)} sandbox variants.",flush=True)
         shop=Shopify()
+        if args.startup and identity.production():
+            raise SystemExit("Local startup sync is disabled in production")
         if args.map or (args.startup and shop.enabled):
             raise SystemExit(sync(shop,catalog,plan))
     except HTTPException as exc:
