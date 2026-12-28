@@ -11,9 +11,8 @@ test("private entry, persistence and sign-out", async ({page}) => {
   expect(new URL(page.url()).hostname).toBe("127.0.0.1");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(password);
-  await page.getByRole("button",{name:"Sign in"}).click();
   await page.getByRole("checkbox",{name:"I accept the privacy policy"}).check();
-  await page.getByRole("button",{name:"Enter Studio"}).click();
+  await page.getByRole("button",{name:"Sign in"}).click();
   await page.getByRole("link",{name:"My Style & Profile"}).click();
   await expect(page).toHaveURL(/\/profile$/);
   await page.reload();

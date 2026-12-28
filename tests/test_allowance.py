@@ -28,12 +28,16 @@ def test_open_mode(monkeypatch):
     from talla import main
     monkeypatch.setenv("TALLA_ACCESS_MODE", "authenticated")
     assert not identity.approved_users()
+    monkeypatch.delenv("TALLA_REQUIRE_VERIFIED_EMAIL", raising=False)
     monkeypatch.setattr(main, "provider", "gemini")
     claims = dict(uid="new", exp=4102444800)
     monkeypatch.setattr(main.auth, "verify_id_token", lambda *args, **kw: claims)
     assert main.verify_token("token")[0] == "new"
     with pytest.raises(ValueError):
         main.verify_access("token")
+    monkeypatch.setenv("TALLA_REQUIRE_VERIFIED_EMAIL", "false")
+    assert main.verify_access("token")[0] == "new"
+    monkeypatch.delenv("TALLA_REQUIRE_VERIFIED_EMAIL")
     claims["email_verified"] = True
     assert main.verify_access("token")[0] == "new"
     monkeypatch.setenv("TALLA_ACCESS_MODE", "invalid")
@@ -44,7 +48,7 @@ def test_open_mode(monkeypatch):
 def test_hosted_startup():
     import subprocess
     import sys
-    env = dict(os.environ, PYTHONPATH="apps/api", APP_ENV="production",
+    env = dict(os.environ, PYTHONPATH="apps/api", APP_ENV="production", TALLA_REQUIRE_VERIFIED_EMAIL="true",
                FIREBASE_PROJECT_ID="test-hosted", TALLA_BUCKET="test-private",
                TALLA_ACCESS_MODE="authenticated", TALLA_WEB_ORIGIN="https://web.example.com",
                TALLA_API_ORIGIN="https://api.example.com", TALLA_PERSONAL="1",
@@ -66,6 +70,11 @@ with patch('google.cloud.firestore.Client'), patch('google.cloud.storage.Client'
         assert client.get('/v1/me', headers=headers).status_code == 200
         result = client.post('/v1/outfits/recommend', headers=headers, json={'prompt':'Men casual separates'})
         assert result.status_code == 403, result.status_code
+        import os
+        os.environ["TALLA_REQUIRE_VERIFIED_EMAIL"] = "false"
+        with patch("talla.main.profiles.get", side_effect=lambda uid, default: default), patch("talla.allowance.LIMITS", {"DIRECTOR": (15, 0)}):
+            result = client.post('/v1/outfits/recommend', headers=headers, json={'prompt':'Men casual separates'})
+            assert result.status_code == 429, result.status_code
 """], env=env, check=True, timeout=90)
 
 

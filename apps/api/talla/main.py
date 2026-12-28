@@ -103,9 +103,13 @@ def verify_token(raw: str) -> tuple[str, int, bool]:
     raise ValueError("Access denied")
 
 
+def ai_allowed(verified: bool) -> bool:
+    return verified or os.getenv("TALLA_REQUIRE_VERIFIED_EMAIL") == "false"
+
+
 def verify_access(raw: str) -> tuple[str, int]:
     uid, expiry, verified = verify_token(raw)
-    if provider == "gemini" and not verified:
+    if provider == "gemini" and not ai_allowed(verified):
         raise ValueError("Verify email")
     return uid, expiry
 
@@ -114,7 +118,7 @@ async def principal(request: Request, token: HTTPAuthorizationCredentials | None
     if token:
         try:
             uid, _, verified = await asyncio.to_thread(verify_token, token.credentials)
-            allowance.actor.set((uid, request.headers.get("Idempotency-Key", "")) if verified else None)
+            allowance.actor.set((uid, request.headers.get("Idempotency-Key", "")) if ai_allowed(verified) else None)
             return uid
         except ValueError:
             pass

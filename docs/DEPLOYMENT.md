@@ -1,8 +1,22 @@
 # Talla competition deployment
 
-## Release on 28 December 2026
+## Judge access on 29 December 2026
 
-Approvals A and B completed. C remains disabled. Cloud Run revision **talla-api-00001-kz7** serves 100% of traffic at https://talla-api-101321782652.me-central1.run.app with all three global AI limits verified at zero. No previous revision exists. The browser origin is still https://pending.invalid pending Vercel setup.
+Use https://talla-woad.vercel.app. Judges accept privacy terms on the sign-in or registration form and proceed directly to Studio. The judge release uses TALLA_REQUIRE_VERIFIED_EMAIL=false and the limits from section C. The shared budget is available to every signed-in user. The staging YAML intentionally keeps AI disabled. No automatic paid health tests.
+
+After judging, disable paid operations and restore the email check with:
+
+~~~powershell
+gcloud.cmd run services update talla-api --project=gen-lang-client-0670783460 --region=me-central1 --update-env-vars="TALLA_REQUIRE_VERIFIED_EMAIL=true,TALLA_CALL_GLOBAL=0,TALLA_TRYON_GLOBAL=0,TALLA_DIRECTOR_GLOBAL=0"
+~~~
+
+## Production origin on 29 December 2026
+
+Cloud Run revision **talla-api-00002-blk** serves 100% of traffic. Firebase authorized domains includes talla-woad.vercel.app. CORS and WSS accept https://talla-woad.vercel.app and rejected the unrelated test origin. All three global AI allowances remain zero. The subsequent Vercel rebuild restored the API origin and registration. Verify signed-in access after deployment.
+
+## Initial release on 28 December 2026
+
+Approvals A and B completed. C remains disabled. Cloud Run revision **talla-api-00001-kz7** served 100% of traffic at https://talla-api-101321782652.me-central1.run.app with all three global AI limits verified at zero. This initial revision and the staging YAML use https://pending.invalid. Restore the production origin on any full redeploy.
 
 - Image tag competition-20261228-1798490594472, digest sha256:c1f88925fac2c68de2f06c80500c4cb8905d76ecddac6a3198c8d8c4144a35f7. Docker Desktop could not traverse an inaccessible .feasibility test directory. The successful local build used a temporary directory containing only the files allowed by .dockerignore.
 - Hosted health returned ok. Missing and invalid tokens returned 401. WSS rejected an unrelated origin with 403 and an invalid authentication frame with 1008. Valid-user sign-in remains a browser check. Bucket listing and Firestore verification used the authenticated operator identity. Runtime data access still needs a signed-in check.
@@ -105,7 +119,7 @@ NEXT_PUBLIC_FIREBASE_API_KEY=<Talla Web public apiKey>
 
 Confirmed socket URL is `wss://talla-api-101321782652.me-central1.run.app/v1/sessions/{sid}/live`. The client derives it from HTTPS. Pass a fresh ID token, consent and one-use ticket in the first frame. No query credentials.
 
-Firebase Authentication currently authorizes localhost and the two default project domains. Add only the stable Vercel production hostname without scheme or path under Authentication > Settings > Authorized domains. Review unused hosts separately. Set the same exact HTTPS origin for CORS and WSS, without trailing slash, port or preview wildcard. Reuse the variables from A.
+Firebase Authentication authorizes the production hostname, localhost and the two default project domains. Add only the stable Vercel production hostname without scheme or path under Authentication > Settings > Authorized domains. Review unused hosts separately. Set the same exact HTTPS origin for CORS and WSS, without trailing slash, port or preview wildcard. Reuse the variables from A.
 
 ```powershell
 $web = Read-Host 'Stable lowercase Vercel hostname only'
@@ -113,7 +127,7 @@ if ($web -notmatch '^[a-z0-9-]+(\.[a-z0-9-]+)+$') { throw 'Invalid hostname' }
 gcloud.cmd run services update $service --project=$p --region=$r --update-env-vars="TALLA_WEB_ORIGIN=https://$web,TALLA_API_ORIGIN=$api"
 ```
 
-Authenticated mode accepts active Firebase identities and offers Firebase email signup. New users verify via email and sign out and back in for a fresh token. Private mode requires setting TALLA_ACCESS_MODE and NEXT_PUBLIC_TALLA_ACCESS_MODE to private, setting TALLA_APPROVED_UIDS to comma-separated exact password UIDs on the backend, and disabling Firebase Authentication > Settings > User actions > Enable create and Enable delete. Verify provider-level blocking before switching. For removal disable the account and remove its UID. Revocation is checked on private requests, at handshake and every minute during calls. Privacy acceptance is a versioned per-user browser receipt. Server media consent is separate.
+Authenticated mode accepts active Firebase identities and offers Firebase email signup. The judge frontend omits verification emails. Restore verification UI before requiring verified email for new users again. Private mode requires setting TALLA_ACCESS_MODE and NEXT_PUBLIC_TALLA_ACCESS_MODE to private, setting TALLA_APPROVED_UIDS to comma-separated exact password UIDs on the backend, and disabling Firebase Authentication > Settings > User actions > Enable create and Enable delete. Verify provider-level blocking before switching. For removal disable the account and remove its UID. Revocation is checked on private requests, at handshake and every minute during calls. Privacy acceptance is a versioned per-user browser receipt. Server media consent is separate.
 
 ## Approval C - enable paid operations
 

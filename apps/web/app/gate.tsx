@@ -3,7 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useEffect, useRef, useState } from "react";
-import { createUserWithEmailAndPassword, sendEmailVerification, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "firebase/auth";
+import { createUserWithEmailAndPassword, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "firebase/auth";
 import { studioAuth, request } from "./api";
 
 const version="2026-12-28.4";
@@ -37,8 +37,7 @@ export const BagSlot=createContext<HTMLDivElement|null>(null);
 
 export function Gate({children}: {children: React.ReactNode}) {
   const [signup,setSignup]=useState(false);
-  const [unverified,setUnverified]=useState(false);
-  const [notice,setNotice]=useState("");
+  const acceptingEmail=useRef("");
   const [uid, setUid] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -55,7 +54,6 @@ export function Gate({children}: {children: React.ReactNode}) {
     return ()=>observer.disconnect();
   },[]);
   const [checked,check]=useState(false);
-  const [account,setAccount]=useState("");
   const [ready,loaded]=useState(false);
   const router=useRouter();
   const denied="We couldn't sign you in. Check your details or contact the event organizer.";
@@ -66,19 +64,22 @@ export function Gate({children}: {children: React.ReactNode}) {
       const unsubscribe=onAuthStateChanged(auth,async user=>{
         const current=++sequence;
         window.dispatchEvent(new Event("studio:leave"));
-        setUnverified(!!user && !user.emailVerified);
-        setNotice("");
-        setUid("");setAccount("");check(false);
+        setUid("");check(false);
         if(!user){loaded(true);setBusy(false);return;}
         loaded(false);
         try{
           const me=await request("/me");
           if(current!==sequence || auth.currentUser!==user)return;
           if(me.profile.uid!==user.uid)throw Error();
-          setAccount(user.uid);
-          if(accepted(user.uid))setUid(user.uid);
+          if(acceptingEmail.current && user.email?.toLowerCase()===acceptingEmail.current){
+            localStorage.setItem(receipt(user.uid),JSON.stringify({version,acceptedAt:new Date().toISOString()}));
+          }
+          acceptingEmail.current="";
+          if(!accepted(user.uid))throw Error("Accept the privacy policy to sign in.");
+          setUid(user.uid);
           setError("");
         }catch(e){
+          acceptingEmail.current="";
           if(current===sequence && auth.currentUser===user)await signOut(auth);
           if(!auth.currentUser)setError(e instanceof TypeError?"Studio unavailable. Check your connection and try again.":denied);
         }finally{
@@ -97,40 +98,27 @@ export function Gate({children}: {children: React.ReactNode}) {
   async function enter(event:React.FormEvent<HTMLFormElement>){
     event.preventDefault();
     setError("");
-    if(account){
-      if(!checked || studioAuth().currentUser?.uid!==account)return;
-      try{
-        localStorage.setItem(receipt(account),JSON.stringify({version,acceptedAt:new Date().toISOString()}));
-        setUid(account);
-      }catch{setError("Allow site storage to remember your privacy choice.");}
-      return;
-    }
+    if(!checked)return;
     setBusy(true);
     const form=new FormData(event.currentTarget);
     event.currentTarget.reset();
     try{
       const email=String(form.get("email")).trim(), password=String(form.get("password"));
+      acceptingEmail.current=email.toLowerCase();
       if(registration && signup){
-        const result=await createUserWithEmailAndPassword(studioAuth(),email,password);
+        await createUserWithEmailAndPassword(studioAuth(),email,password);
         setSignup(false);
-        await verifyEmail(result.user);
       }else await signInWithEmailAndPassword(studioAuth(),email,password);
     }catch{
+      acceptingEmail.current="";
       setError(denied);
       setBusy(false);
     }
   }
-  async function verifyEmail(user=studioAuth().currentUser){
-    if(!user)return;
-    try{
-      await sendEmailVerification(user);
-      setNotice("Verification email sent.");
-    }catch{setNotice("Could not send verification. Try again later.");}
-  }
   async function leave(){
     window.dispatchEvent(new Event("studio:leave"));
-    setBusy(true);setUid("");setAccount("");check(false);
-    try{localStorage.removeItem(receipt(account));}catch{}
+    setBusy(true);setUid("");check(false);
+    try{localStorage.removeItem(receipt(uid));}catch{}
     try{
       await Promise.race([request("/sessions","DELETE"),new Promise(resolve=>setTimeout(resolve,2500))]);
     }catch{}finally{
@@ -152,30 +140,23 @@ export function Gate({children}: {children: React.ReactNode}) {
         <button className="quiet" onClick={leave}>Sign out</button>
       </nav>}
     </header>
-    {account && unverified && <aside role="status">
-      Verify your email, then sign out and back in to use AI. {notice}
-      <button className="quiet" onClick={()=>void verifyEmail()}>Send verification email</button>
-    </aside>}
     {uid && path!=="/sign-in" ? <BagSlot.Provider key={uid} value={bagSlot}>{children}</BagSlot.Provider> : <main className="welcome">
       <Image className="mx-auto mb-4" src="/brand/icon.png" alt="" width={76} height={76} unoptimized/>
       <small>Your private fitting room</small>
       <h1>Personal Styling Studio</h1>
       <p>Speak with your stylist, explore the collection and try on a look.</p>
-      {ready && <form className="sign-in" onSubmit={enter}>
-        {!account && <>
+      {ready && !uid && <form className="sign-in" onSubmit={enter}>
           <label>Email<input name="email" type="email" required autoComplete="username"/></label>
           <label>Password<input name="password" type="password" required autoComplete={signup?"new-password":"current-password"}/></label>
-        </>}
         <div className="acceptance">
-          {account && <label><input type="checkbox" aria-label="I accept the privacy policy" checked={checked} onChange={e=>check(e.target.checked)}/> I accept the</label>}
+          <label><input required type="checkbox" aria-label="I accept the privacy policy" checked={checked} onChange={e=>check(e.target.checked)}/> I accept the</label>
           <Privacy/>
         </div>
-        <button disabled={busy || (!!account && !checked)}>{busy ? "Please wait..." : account ? "Enter Studio" : signup ? "Create account" : "Sign in"}</button>
-        {registration && !account && <button type="button" className="quiet" disabled={busy}
+        <button disabled={busy || !checked}>{busy ? "Please wait..." : signup ? "Create account" : "Sign in"}</button>
+        {registration && <button type="button" className="quiet" disabled={busy}
           onClick={()=>{setSignup(!signup);setError("");}}>
           {signup?"Use an existing account":"Register with email"}
         </button>}
-        {account && <button type="button" className="quiet" onClick={leave}>Sign out</button>}
       </form>}
       {error && <p role="alert">{error}</p>}
     </main>}
