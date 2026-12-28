@@ -1,9 +1,12 @@
 """Loopback-only development API. Manual media requires an isolated, consented lab session."""
+import logging
 import os
 from uuid import uuid4
 
 from .live import routes
-from .studio import Profile, studio_routes
+from .studio import studio_routes
+from .preferences import ProfileStore
+from .shop_catalog import database
 
 import firebase_admin
 from firebase_admin import auth
@@ -60,9 +63,13 @@ app.add_middleware(CORSMiddleware, allow_origins=[ORIGIN],
 
 
 @app.exception_handler(HTTPException)
-async def error(_: Request, exc: HTTPException) -> JSONResponse:
+async def error(request: Request, exc: HTTPException) -> JSONResponse:
+    request_id = uuid4().hex
+    logging.getLogger(__name__).warning("request=%s route=%s status=%d error=%s",
+        request_id, getattr(request.scope.get("route"), "path", "unknown"),
+        exc.status_code, type(exc).__name__)
     return JSONResponse({"code": str(exc.status_code), "safeMessage": exc.detail,
-                         "requestId": uuid4().hex, "retryable": exc.status_code >= 500},
+                         "requestId": request_id, "retryable": exc.status_code >= 500},
                         status_code=exc.status_code, headers=exc.headers)
 
 
@@ -87,7 +94,7 @@ def me(uid: str = Depends(principal)) -> dict:
             "personal":lab.personal(), "spent": not lab.personal() and manual and (lab.OUT / "manual-live-0.reserved").exists()}
 
 
-profiles: dict[str, Profile] = {}
+profiles = ProfileStore(database())
 
 
 sessions: dict = {}

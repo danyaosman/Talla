@@ -168,7 +168,7 @@ def routes(principal, origin: str, provider="mock", transport=None, profiles=Non
             async def no_socket_event(*args, **kwargs) -> None:
                 pass
             await turns.submit_request(body.turnId, RecommendRequest(prompt=body.text),
-                                       profiles.get(uid, Profile()), no_socket_event,
+                                       await asyncio.to_thread(profiles.get,uid,Profile()), no_socket_event,
                                        lambda: sessions.get(sid) is session and session.expires > now(),
                                        model=model, run_id=reply["runId"])
         return reply
@@ -356,7 +356,7 @@ async def stream(ws: WebSocket, sid: str, generation: str, active) -> None:
                 continue
             await emit("caption.delta", speaker="Mock request", text=prompt, final=True)
             result = await ws.state.turns.submit_request(
-                turn, RecommendRequest(prompt=prompt), ws.state.profile(), emit, active)
+                turn, RecommendRequest(prompt=prompt), await asyncio.to_thread(ws.state.profile), emit, active)
             if active() and result and result["outfits"]:
                 look = result["outfits"][0]
                 names = ", ".join(i["name"] for i in look["items"])

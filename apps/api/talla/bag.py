@@ -169,17 +169,17 @@ def modify(b: dict, cmd: Change, sid: str, current: dict, shop: Shopify, preview
     if cmd.action=="clear":
         lines.clear()
     elif cmd.action=="add":
+        locked={cat.slot(c) for c in q.owned}
+        lines={ref:i for ref,i in lines.items() if cat.slot(i["category"]) not in locked}
         owned=resolve(cmd.owned,ids,pool)
         b["owned"]=sorted(set(b["owned"]+owned))
         exclude = resolve(cmd.exclude,ids,pool)+owned
         for ref in owned:
             lines.pop(ref,None)
         selected = resolve(cmd.items,ids,pool) if cmd.items else ids
-        selected = [i for i in selected if i not in exclude and (cmd.items or i not in b["owned"])]
+        selected = [i for i in selected if i not in exclude and i not in b["owned"]]
         require(selected and (not cmd.size or len(selected)==1),"Specify which garment and size.",422)
         for ref in selected:
-            if ref in b["owned"] and cmd.items:
-                b["owned"].remove(ref)
             if ref in lines:
                 continue
             p = pool[ref]
@@ -240,6 +240,9 @@ def evaluate(b: dict, current: dict, shop: Shopify) -> dict:
     require(not set(b["owned"]).intersection(i["product"] for i in lines),"Exclude owned items first.")
     require(all(i["size"] for i in lines),"Choose a size for each item first.",422)
     require(budget_ok(b["subtotal"],lines,q),"The bag exceeds the styling budget.")
+    locked={cat.slot(c) for c in q.owned}
+    require(not any(cat.slot(i["category"]) in locked for i in lines),
+            "Remove previously added garments that are now locked as owned.")
     store=shop.verify()
     for i in lines:
         p=pool.get(i["product"])

@@ -210,3 +210,43 @@ def test_mapping_and_non_integer_money():
     for change in (dict(size="M"),dict(quantity=4),dict(product="TALLA-M-004")):
         with pytest.raises(HTTPException):
             Shopify.validate_variant(row,line|change)
+
+
+def test_locked_shirt_single_and_partial_swaps():
+    from talla.turns import Turns
+    from talla.gemini_stream import SpokenRequest, style_tool
+    assert "requested" in style_tool().function_declarations[0].parameters.properties
+
+    async def run():
+        async def emit(*args,**kwargs):
+            pass
+        turns=Turns()
+        async def ask(turn,request,**options):
+            result=await turns.submit_request(turn,request,Profile(),emit,lambda:True,**options)
+            assert result["status"]=="ok",result
+            return {i["category"]:i["product_id"] for i in result["outfits"][0]["items"]}
+
+        single=RecommendRequest(prompt="Men dinner: only pants matching the shirt I am wearing")
+        first=await ask("1",single)
+        assert set(first)=={"trousers"} and turns.current["constraints"]["owned"]==["shirt"]
+        q=bag.cat.Request(prompt=single.prompt,**turns.current["constraints"])
+        pool=bag.snapshot()
+        shirt=next(k for k,v in pool.items() if v["category"]=="shirt")
+        with pytest.raises(ValueError):
+            bag.cat.validate(pool,q,bag.cat.Choice(ids=[first["trousers"],shirt],reason="extra"))
+        second=await ask("2",single,action="swap")
+        assert set(second)=={"trousers"} and second!=first
+        request=SpokenRequest(section="men",occasion="casual",budget_fils=150000,inclusive=True,
+            shoes=True,requested=["trousers","shoes"],owned=["shirt"],owned_style="blue stripe").request()
+        pair=await ask("3",request)
+        updated=await ask("4",request,action="swap",role="bottom")
+        assert set(updated)=={"trousers","shoes"}
+        assert updated["shoes"]==pair["shoes"] and updated["trousers"]!=pair["trousers"]
+        b=bag.empty("owner")
+        current=turns.current
+        change=bag.Change(action="add",bagId=b["id"],revision=b["revision"],
+                          outfitId=current["outfitId"],version=current["version"])
+        bag.modify(b,change,"s",current,Fixture(),False)
+        assert {i["product"] for i in b["lines"]}==set(updated.values())
+        assert b["subtotal"]==current["outfits"][0]["total_minor"]
+    asyncio.run(run())

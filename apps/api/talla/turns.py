@@ -12,7 +12,7 @@ from uuid import uuid4
 
 from fastapi import HTTPException
 
-from .studio import Profile, RecommendRequest, style, select_look, snapshot, cat
+from .studio import apply_temporary, interpret, Profile, RecommendRequest, style, select_look, snapshot, cat
 
 
 class LocalDirector(BaseLlm):
@@ -60,8 +60,8 @@ class Turns:
             async with asyncio.timeout(40):
                 await event("agent.started", name="style_director", attempt=1)
                 try:
-                    if "dinner" in request.prompt.casefold() and request.shoes is False:
-                        raise HTTPException(422, "Dinner looks include shoes. Choose a different occasion?")
+                    if action=="swap" and not self.current:
+                        raise HTTPException(422,"Which garment would you like to replace?")
                     if action != "new" and self.current:
                         look = self.current["outfits"][0]
                         ids = [i["product_id"] for i in look["items"]]
@@ -74,9 +74,12 @@ class Turns:
                             q.occasion = "evening"
                             q.styles = ["elegant", "formal"]
                         if preference:
-                            q.styles = [preference, *q.styles][:6]
+                            apply_temporary(q,preference,descriptor=True)
                         swap, locked = None, []
-                        if action == "swap":
+                        if not role and action in ("another","swap") and len(request.requested)==1:
+                            role=cat.slot(request.requested[0])
+                        if action == "swap" or role:
+                            role=cat.slot(role) if role else cat.group(snapshot()[ids[0]]) if len(ids)==1 else ""
                             old = next((i for i in ids if cat.group(snapshot()[i]) == role),None)
                             if not old:
                                 raise HTTPException(422,"That piece is not in the current outfit.")
@@ -85,8 +88,11 @@ class Turns:
                         result = await select_look(q,model,notify=event,swap=swap,locked=locked,exclude=ids)
                     else:
                         if preference:
-                            profile = profile.model_copy(update={"styles":[preference,*profile.styles][:6]})
-                        result = await style(request, profile, model or LocalDirector(), notify=event)
+                            q=interpret(request,profile)
+                            apply_temporary(q,preference,descriptor=True)
+                            result=await select_look(q,model or LocalDirector(),notify=event)
+                        else:
+                            result = await style(request, profile, model or LocalDirector(), notify=event)
                 except HTTPException as exc:
                     if exc.status_code not in (409,422):
                         raise

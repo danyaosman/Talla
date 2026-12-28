@@ -102,7 +102,18 @@ def read(folder: Path):
     return items, manifest, examples
 
 
+Category = Literal["top","shirt","bottom","trousers","jeans","skirt","dress","outerwear",
+                   "abaya","shoes","belt","handbag","accessory"]
+
+
+def slot(category: str) -> str:
+    return "top" if category in TOP else "bottom" if category in BOTTOM else category
+
+
 class Request(BaseModel):
+    requested: list[Category] = []
+    owned: list[Category] = []
+    owned_style: str = Field(default="",max_length=100)
     model_config = ConfigDict(extra="forbid", strict=True)
     prompt: str = Field(min_length=3)
     gender: Literal["women","men"]
@@ -123,6 +134,12 @@ class Request(BaseModel):
     styles: list[str] = []
     preferred_materials: list[str] = []
     prefer_layer: bool = False
+    disliked_colors: list[str] = []
+    patterns: list[str] = []
+    retailers: list[str] = []
+    occasions: list[str] = []
+    sleeves: Literal["prefer","require"] | None = None
+    length: Literal["prefer","require"] | None = None
 
 
 class Choice(BaseModel):
@@ -145,12 +162,16 @@ def scenarios(items):
 
 
 def group(p):
-    cat = p["category"]
-    return "top" if cat in TOP else "bottom" if cat in BOTTOM else cat
+    return slot(p["category"])
 
 
 def within(total: int, q: Request) -> bool:
     return total <= q.budget if q.inclusive else total < q.budget
+
+
+def color_family(value: str) -> str:
+    return {"dark green":"green","dark navy":"navy","navy blue":"navy","mid-blue":"blue",
+            "deep blue":"blue"}.get(value.casefold(),value.casefold())
 
 
 def search(items, q):
@@ -159,9 +180,13 @@ def search(items, q):
         a, cat = p["attributes"], p["category"]
         if p["gender"] != q.gender or ref in q.excluded or not within(price(p), q):
             continue
-        if cat in {"belt", "accessory", "handbag"} and cat not in q.accessories:
+        if group(p) in {slot(c) for c in q.owned}:
             continue
-        if cat == "shoes" and not q.shoes:
+        if q.requested and not any(c in (cat,group(p)) for c in q.requested):
+            continue
+        if cat in {"belt", "accessory", "handbag"} and cat not in q.accessories and cat not in q.requested:
+            continue
+        if cat == "shoes" and not q.shoes and cat not in q.requested:
             continue
         if q.shirt and cat in TOP | BOTTOM | {"dress", "abaya"} and cat not in {"shirt", "trousers"}:
             continue
@@ -169,13 +194,14 @@ def search(items, q):
             continue
         if q.structure == "dress" and cat in TOP | BOTTOM:
             continue
-        if q.modest:
-            if cat in TOP | {"dress"} and a.get("sleeve_length") != "long":
-                continue
-            if cat in BOTTOM | {"dress"} and a.get("garment_length") not in {"long", "maxi"}:
-                continue
+        if q.disliked_colors and color_family(a["primary_color"]) in q.disliked_colors:
+            continue
+        if (q.modest or q.sleeves=="require") and cat in TOP | {"dress","abaya","outerwear"} and a.get("sleeve_length")!="long":
+            continue
+        if (q.modest or q.length=="require") and cat in BOTTOM | {"dress","abaya"} and a.get("garment_length") not in {"long","maxi"}:
+            continue
         req_size = q.sizes.get(cat) or q.sizes.get(group(p))
-        if req_size and req_size not in labels(p):
+        if req_size and req_size.upper() not in {v.upper() for v in labels(p)}:
             continue
         if p["variants"] and not labels(p):
             continue
@@ -192,11 +218,17 @@ def validate(found, q, choice):
     groups = [group(found[i]) for i in ids]
     cats = {found[i]["category"] for i in ids}
     check(len(groups) == len(set(groups)), "Duplicate garment role")
-    base = set(groups) & {"top", "bottom", "dress"}
-    check(base in ({"top", "bottom"}, {"dress"}), "Missing or conflicting base garments")
+    check(ids, "Empty recommendation")
+    if q.requested:
+        check(len(ids)==len(q.requested) and set(groups)==set(map(slot,q.requested))
+              and all(c in cats or c in groups for c in q.requested),
+              "Expected exactly the requested garments")
+    else:
+        base = (set(groups) | {slot(c) for c in q.owned}) & {"top","bottom","dress"}
+        check(base in ({"top","bottom"},{"dress"}), "Incomplete full look")
     check(not {"outerwear", "abaya"} <= cats, "Excess layers")
     check(q.structure != "abaya" or "abaya" in cats, "Missing abaya")
-    check(("shoes" in cats) == q.shoes and set(q.accessories) <= cats, "Missing required category")
+    check(("shoes" in cats) == (q.shoes or "shoes" in q.requested) and set(q.accessories) <= cats, "Missing required category")
     check(set(q.required_categories) <= cats, "Required garment missing")
     check(set(q.materials) <= cats, "Required material missing")
     check(all(type(price(p)) is int and price(p) >= 0 for p in selected.values()), "Invalid fils")
@@ -219,8 +251,21 @@ def relevance(found: dict, ids: list[str], q: Request, weights: dict = WEIGHTS) 
 
     preferences = []
     if q.styles:
-        preferences.append(fraction(lambda a: any(
-            x.casefold() in [tag.casefold() for tag in a.get("style_tags", [])] for x in q.styles)))
+        def matches_style(a: dict) -> bool:
+            tags={v.replace("_"," ").casefold() for v in a.get("style_tags",[])}
+            if a.get("pattern")=="solid" and color_family(a.get("primary_color","")) in {
+                    "black","white","off white","stone","grey","beige","navy","charcoal"}:
+                tags.add("minimalist")
+            return any(x.casefold() in tags for x in q.styles)
+        preferences.append(fraction(matches_style))
+    if q.patterns:
+        preferences.append(fraction(lambda a:a.get("pattern") in q.patterns))
+    if q.retailers:
+        preferences.append(sum(found[i].get("retailer") in q.retailers for i in ids)/len(ids))
+    if q.sleeves=="prefer":
+        preferences.append(fraction(lambda a:a.get("sleeve_length")=="long"))
+    if q.length=="prefer":
+        preferences.append(fraction(lambda a:a.get("garment_length") in ("long","maxi")))
     if q.preferred_materials:
         preferences.append(fraction(lambda a: any(
             x.casefold() in (a.get("material") or "").casefold() for x in q.preferred_materials)))
@@ -228,11 +273,12 @@ def relevance(found: dict, ids: list[str], q: Request, weights: dict = WEIGHTS) 
         preferences.append(any(found[i]["category"] in {"outerwear","abaya"} for i in ids))
     if preferences:
         signals["preference"] = sum(preferences) / len(preferences)
-    if q.occasion:
-        signals["occasion"] = fraction(lambda a: q.occasion in a.get("occasion_tags", []))
+    occasions=[q.occasion] if q.occasion else q.occasions
+    if occasions:
+        signals["occasion"] = fraction(lambda a: any(o in a.get("occasion_tags",[]) for o in occasions))
     if q.colors:
         signals["color"] = fraction(lambda a: any(
-            x.casefold() in a["primary_color"].casefold() for x in q.colors if x))
+            color_family(x)==color_family(a["primary_color"]) for x in q.colors if x))
     if q.fits:
         signals["fit"] = fraction(lambda a: (a.get("fit") or "").casefold() in
                                   [x.casefold() for x in q.fits])
@@ -241,17 +287,24 @@ def relevance(found: dict, ids: list[str], q: Request, weights: dict = WEIGHTS) 
 
 def bundles(found, q):
     """Enumerate the small snapshot only. Fail closed if the search cap is exceeded."""
-    from itertools import chain, product
+    from itertools import product
     from math import prod
 
     check(len(found) <= 30, "Research snapshot limit exceeded")
     def role(*names):
         return sorted(i for i, p in found.items() if group(p) in names)
 
-    bases = list(chain(product(role("top"), role("bottom")), product(role("dress"))))
-    layers = role("outerwear", "abaya")
-    extras = [[None, *layers], *([role("shoes")] if q.shoes else []),
-              *(role(name) for name in q.accessories)]
+    if q.requested:
+        bases = [()]
+        extras = [sorted(i for i,p in found.items() if c in (group(p),p["category"])) for c in q.requested]
+    else:
+        owned = {slot(c) for c in q.owned}
+        bases = [ids for shape in (("top","bottom"),("dress",))
+                 if owned.intersection({"top","bottom","dress"}).issubset(shape)
+                 for ids in product(*(role(c) for c in shape if c not in owned))]
+        layers = role("outerwear", "abaya")
+        extras = [[None, *layers], *([role("shoes")] if q.shoes else []),
+                  *(role(name) for name in q.accessories)]
     check(len(bases) * prod(map(len, extras)) <= 4096, "Combination limit exceeded")
     ranked = []
     for base, suffix in product(bases, product(*extras)):
@@ -268,7 +321,7 @@ def bundles(found, q):
 def impossible(found, q):
     if not bundles(found, q):
         bound = "at most" if q.inclusive else "under"
-        return f"No complete outfit meets the required attributes and {bound} AED {q.budget/100:.2f}."
+        return f"No selection meets the required attributes and {bound} AED {q.budget/100:.2f}."
 
 
 def apply_profile(request, confirmed=None):

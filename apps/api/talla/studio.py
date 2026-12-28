@@ -12,21 +12,14 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from . import lab
 from . import catalog_lab as cat
-
-
-class Profile(BaseModel):
-    model_config = ConfigDict(extra="forbid", strict=True)
-    gender: Literal["women", "men"] = "women"
-    budget_aed: int = Field(default=1000, ge=50, le=20000)
-    modest: bool = False
-    colors: list[str] = Field(default_factory=list, max_length=10)
-    styles: list[str] = Field(default_factory=list, max_length=6)
-    fits: list[str] = Field(default_factory=list, max_length=6)
-    preferred_materials: list[str] = Field(default_factory=list, max_length=6)
-    sizes: dict[str, str] = Field(default_factory=dict)
+from .preferences import Profile, OPTIONS, CATEGORIES
 
 
 class RecommendRequest(BaseModel):
+    requested: list[cat.Category] = Field(default_factory=list,max_length=8)
+    owned: list[cat.Category] = Field(default_factory=list,max_length=8)
+    owned_style: str = Field(default="",max_length=100)
+    full_look: bool = False
     model_config = ConfigDict(extra="forbid", strict=True)
     prompt: str = Field(min_length=3, max_length=300)
     gender: Literal["women", "men"] | None = None
@@ -61,7 +54,7 @@ def interpret(body: RecommendRequest, profile: Profile) -> cat.Request:
     amount = amounts[0] if amounts else None
     if body.maxSpendMinor and body.budget_aed:
         raise HTTPException(422, "Use one budget")
-    budget = body.maxSpendMinor or (body.budget_aed or profile.budget_aed) * 100
+    budget = body.maxSpendMinor or (body.budget_aed or profile.budget_aed or 1000) * 100
     inclusive = body.inclusive
     if amount:
         spoken = int(Decimal(amount[2]) * 100)
@@ -76,32 +69,73 @@ def interpret(body: RecommendRequest, profile: Profile) -> cat.Request:
         body.gender == "men" and mentions("women|woman")) or (
         body.gender == "women" and mentions("men|man")):
         raise HTTPException(422, "Which collection should I use?")
-    if mentions("dinner") and mentions("without shoes|no shoes"):
-        raise HTTPException(422, "Dinner looks include shoes. Would you like a different occasion?")
-    if mentions("owned|own|already have|my own") and not mentions("handbag|bag"):
-        raise HTTPException(422, "Owned items require confirmation. Please request a catalog look.")
-    own_bag = mentions("handbag|bag") and mentions("owned|own|already have|my own")
+    aliases = {"pants":"trousers","pant":"trousers","trouser":"trousers","bottoms":"bottom",
+               "blazer":"outerwear","jacket":"outerwear","bag":"handbag","sneakers":"shoes",
+               "shoe":"shoes","shirts":"shirt","tops":"top","skirts":"skirt","tee":"top"}
+    names = sorted(set(cat.Category.__args__) | set(aliases))
+    owned = list(body.owned)
+    wanted = []
+    previous = 0
+    for match in re.finditer(r"\b("+"|".join(names)+r")\b",text):
+        name=aliases.get(match[0],match[0])
+        before,after=text[previous:match.start()],text[match.end():]
+        previous=match.end()
+        if re.search(r"\b(?:without|no)\s*$",before):
+            continue
+        if (re.search(r"\b(?:my|own|owned|already have|wearing|wore|keep)\s+(?:\w+\s+){0,3}$",before)
+            or re.match(r"\s+(?:that\s+)?i(?:'m| am| was)?\s+(?:own|wearing|already have)\b",after)):
+            owned.append(name)
+        else:
+            wanted.append(name)
+    owned=list(dict.fromkeys(owned))
+    locked={cat.slot(c) for c in owned}
+    wanted=[c for c in dict.fromkeys(wanted) if cat.slot(c) not in locked]
+    full=body.full_look or mentions("full outfit|complete outfit|whole outfit|full look|separates")
+    if wanted==["shoes"] and mentions("with shoes") and not owned and mentions("dinner|outfit|look"):
+        full=True
+    requested=list(body.requested) or ([] if full else wanted)
+    if len(set(map(cat.slot,requested)))!=len(requested) or locked.intersection(map(cat.slot,requested)):
+        raise HTTPException(422,"Which garments should I keep and which should I recommend?")
     occasion = body.occasion or next((tag for pattern,tag in [
         ("office|work|business", "office"), ("dinner|evening","evening"),
         ("summer|heat|hot","summer"), ("smart casual","smart casual"),
         ("family|modest","modest"), ("casual","casual")] if mentions(pattern)), "")
-    structure = body.structure
-    if structure == "any":
-        structure = next((k for k in ("abaya","dress","separates") if mentions(k)), "any")
-    section = "women" if mentions("women|woman") else "men" if mentions("men|man") else profile.gender
+    structure = "any" if requested else body.structure
+    if not requested and structure=="any":
+        structure=next((k for k in ("abaya","dress","separates") if mentions(k) and k not in owned),"any")
+    section = "women" if mentions("women|woman") else "men" if mentions("men|man") else profile.gender or "women"
     shoes = body.shoes
     if shoes is None:
         shoes = mentions("dinner|shoes|sneakers") and not mentions("without shoes|no shoes")
-    return cat.Request(
+    shoes = "shoes" in requested if requested else shoes and "shoes" not in locked
+    request=cat.Request(
+        requested=requested, owned=owned, owned_style=body.owned_style,
         prompt=body.prompt, gender=body.gender or section, budget=budget,
         inclusive=True if inclusive is None else inclusive, shoes=shoes,
-        modest=body.modest if body.modest is not None else profile.modest or mentions("modest"),
-        required_categories=[k for k in ("shirt","trousers","skirt","jeans") if mentions(k)],
-        accessories=(["handbag"] if mentions("handbag|bag") and not own_bag else [])
-                    + (["belt"] if mentions("belt") else []),
+        modest=body.modest if body.modest is not None else mentions("modest"),
+        sleeves=profile.sleeves, length=profile.length, disliked_colors=profile.disliked_colors,
+        patterns=profile.patterns, retailers=profile.retailers, occasions=profile.occasions,
+        required_categories=[] if requested else [c for c in wanted if c in ("shirt","trousers","skirt","jeans")],
+        accessories=[c for c in (requested or wanted) if c in ("handbag","belt","accessory")],
         structure=structure, occasion=occasion, prefer_layer=mentions("layer|blazer|abaya"),
         sizes=profile.sizes, colors=profile.colors, fits=profile.fits, styles=profile.styles,
         preferred_materials=profile.preferred_materials + (["linen","cotton"] if occasion=="summer" else []))
+
+    # Styling language changes this request only. Avoid treating owned pieces as new targets.
+    if not owned and not mentions("without|avoid|exclude|no|not|except"):
+        apply_temporary(request,text)
+    return request
+
+
+def apply_temporary(request: cat.Request, text: str, *, descriptor: bool=False) -> None:
+    matched=False
+    for key in ("colors","preferred_materials","fits","patterns","styles","retailers"):
+        selected=[v for v in OPTIONS[key] if re.search(r"\b"+re.escape(v.casefold())+r"\b",text.casefold())]
+        if selected:
+            setattr(request,key,selected)
+            matched=True
+    if descriptor and not matched:
+        request.styles=[text,*request.styles][:6]
 
 
 def _public_item(item: dict) -> dict:
@@ -148,7 +182,7 @@ def studio_routes(principal, model=None, profiles=None, sessions=None) -> APIRou
     @router.get("/profile")
     def get_profile(uid: str = Depends(principal)) -> dict:
         profile = profiles.get(uid, Profile())
-        return {"uid": uid, "profile": profile.model_dump()}
+        return {"uid": uid, "profile": profile.model_dump(), "options": OPTIONS, "categories": CATEGORIES}
 
     @router.put("/profile")
     def put_profile(body: Profile, uid: str = Depends(principal)) -> dict:
@@ -157,7 +191,8 @@ def studio_routes(principal, model=None, profiles=None, sessions=None) -> APIRou
 
     @router.post("/outfits/recommend")
     async def recommend(body: RecommendRequest, uid: str = Depends(principal)) -> dict:
-        result = await style(body, profiles.get(uid, Profile()), model)
+        profile = await asyncio.to_thread(profiles.get,uid,Profile())
+        result = await style(body, profile, model)
         if sessions is not None and result["outfits"]:
             from .live import identifier, now, new_session
             sid = next((k for k,s in sessions.items() if s.uid==uid and s.expires>now()),None)
@@ -205,7 +240,7 @@ async def select_look(q: cat.Request, model=None, *, notify=None, locked=(), swa
 
     if model:
         ids = {i for b in shortlist for i in b["ids"]}
-        payload = dict(request=q.model_dump(include={"gender","budget","inclusive","shoes","occasion","structure","modest","required_categories","accessories","styles","fits"}), shortlisted_bundles=shortlist,
+        payload = dict(request=q.model_dump(include={"requested","owned","owned_style","gender","budget","inclusive","shoes","occasion","structure","modest","required_categories","accessories","styles","fits","colors","disliked_colors","preferred_materials","patterns","occasions","retailers","sleeves","length"}), shortlisted_bundles=shortlist,
                        products=[director.project(i,pool[i]) for i in sorted(ids)])
         try:
             if notify:

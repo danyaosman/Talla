@@ -74,7 +74,7 @@ def test_profile_isolated_per_user_and_applied_to_recommendations():
     # Different user gets default profile
     current["uid"] = "bob"
     bob = client.get("/v1/profile").json()["profile"]
-    assert bob["gender"] == "women" and bob["budget_aed"] == 1000
+    assert bob["gender"] is None and bob["budget_aed"] is None
 
     # Alice's profile filters her recommendations
     current["uid"] = "alice"
@@ -193,10 +193,11 @@ def test_stale_and_interrupted_director_cannot_publish(monkeypatch):
     asyncio.run(scenario(False))
 
 
-def test_dinner_requires_shoes_and_never_buys_an_owned_bag():
+def test_dinner_defaults_to_shoes_and_never_buys_an_owned_bag():
     client = make_client()
     url = "/v1/outfits/recommend"
-    assert client.post(url, json={"prompt":"Dinner without shoes"}).status_code == 422
+    barefoot=client.post(url, json={"prompt":"Dinner without shoes"}).json()
+    assert barefoot["outfits"] and all(i["category"]!="shoes" for o in barefoot["outfits"] for i in o["items"])
     result = client.post(url, json={"prompt":"Men dinner under AED 500. I already own this handbag."}).json()
     assert result["outfits"]
     for look in result["outfits"]:

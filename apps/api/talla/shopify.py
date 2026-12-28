@@ -1,4 +1,5 @@
 """Server-only development shop. Every write is single dispatch."""
+import logging
 import os
 import re
 from decimal import Decimal
@@ -132,6 +133,15 @@ class Shopify:
                           headers={"X-Shopify-Access-Token":self.access()})
         for error in data.get("errors") or []:
             code = (error.get("extensions") or {}).get("code")
+            operation=next((op for op in ("draftOrderCalculate","draftOrderCreate","draftOrderComplete",
+                "draftOrders","draftOrder","productVariants","currentAppInstallation") if op in query), "Admin API")
+            logging.getLogger(__name__).warning("Shopify operation=%s code=%s version=%s", operation,
+                code if isinstance(code,str) and re.fullmatch("[A-Z_]{1,48}",code) else "GRAPHQL_ERROR", VERSION)
+            if code == "ACCESS_DENIED":
+                if "protected-customer-data" in error.get("message",""):
+                    raise HTTPException(403, f"Shopify denied {operation}. Enable Customer data under "
+                        "Dev Dashboard > Settings > Access requests > Protected customer data.")
+                raise HTTPException(403,f"Shopify denied {operation}. Check the installed app permissions.")
             if code == "THROTTLED":
                 raise HTTPException(429,"Shopify is rate limiting requests.")
             raise HTTPException(502,"Shopify rejected the query. Check app permissions and API version.")
