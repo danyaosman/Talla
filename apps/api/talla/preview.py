@@ -108,7 +108,7 @@ class PreviewState:
 def current(session, body: Generate | Permission) -> dict:
     result = session.turns.current
     if (not result or result["outfitId"] != body.outfitId or result["version"] != body.version
-            or session.preview.rank != body.rank):
+            or result.get("rank",1) != body.rank or session.preview.rank != body.rank):
         raise HTTPException(409,"This outfit changed. Choose the current look.")
     return result
 

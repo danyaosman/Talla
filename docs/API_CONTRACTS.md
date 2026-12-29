@@ -1,5 +1,12 @@
 ﻿# Championship API contract
 
+## Stage 2 Studio and Live changes
+
+- POST /outfits/recommend accepts an optional alternatives integer from 1 to 3 and exact requirements per piece. Each entry has a role and optional garment, color, pattern and fabric strings. A prompt remains required on the HTTP route. The Live adapter can synthesize a neutral prompt when optional details are absent.
+- Live submit_request makes section, budget_fils, inclusive, shoes and occasion optional. An omitted budget on a new task produces a null constraints.budget. Strict under uses inclusive=false. Explicit clear_budget removes a previous ceiling during refinement. The Live adapter accepts action, role, rank, alternatives, reject_role, exact and release. Use release only for the named attribute of the targeted role after consent.
+- Recommendations carry ranked outfits with validated total_minor and currency. Live returns names, rank, reasons and AED totals. Selecting an existing alternative by rank advances the active version when the rank changes. A failed change may return previous_preserved. The prior recommendation remains available separately. A short result includes a reason when fewer looks could be validated.
+- Live add_selected_outfit_to_bag takes an optional preview boolean. The server binds the selected session, outfit ID, version and rank. The tool returns lines, needsSize, subtotalFils and quoteFils where available. The existing bag update, consent, preview and explicit checkout endpoints remain in use.
+
 All paths below use /v1 except health. JSON uses camelCase, opaque IDs, UTC RFC 3339 instants and integer minor units. Verify an active, non-revoked Firebase ID token (private mode also requires password provider and approved UID) and derive owner on every private request. Paid AI requires email_verified unless TALLA_REQUIRE_VERIFIED_EMAIL is explicitly false for judging. Hosted AI reservations use a UTC day, UID, operation and idempotency key. Reject duplicate dispatch with 409, exhausted capacity with 429 and unavailable quota storage with 503. Try-on jobs can report failures in job status. Require Idempotency-Key on POST mutations. Scope by owner, route and body hash. Replay the saved result for identical requests and return 409 for mismatches. PATCH requires If-Match revision. GET returns 200, creation 201, jobs 202 and deletion 204 unless queued.
 
 | Method and path | Input | Response |

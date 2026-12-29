@@ -93,7 +93,10 @@ def new_session(sessions: dict, sid: str, uid: str) -> Session:
             session.preview.clear()
             del sessions[sid]
     asyncio.get_running_loop().call_later(900,purge)
-    session.turns.on_commit = session.preview.invalidate
+    def activate(rank: int) -> None:
+        session.preview.invalidate()
+        session.preview.rank = rank
+    session.turns.on_commit = activate
     return session
 
 
@@ -196,7 +199,7 @@ def routes(principal, origin: str, provider="mock", transport=None, profiles=Non
                 raise HTTPException(409,"Select a garment from the current look.")
             role = cat.group(catalog_snapshot()[body.replaceId])
             q = cat.Request(prompt="Replace one piece",**original["constraints"])
-            result = await select_look(q,model or LocalDirector(),locked=[i for i in ids if i!=body.replaceId],
+            result = await select_look(q,model or LocalDirector(),history=s.turns.presented,locked=[i for i in ids if i!=body.replaceId],
                                        swap=(body.replaceId,role))
             result["mode"]="adk" if model else "mock"
         if owned(sid,uid).turns.current is not original or s.turns.running:
@@ -206,7 +209,7 @@ def routes(principal, origin: str, provider="mock", transport=None, profiles=Non
             s.preview.rank = 1 if body.replaceId else body.rank
             s.turns.version += 1
             result.update(outfitId=body.outfitId,version=s.turns.version,sessionId=sid,rank=s.preview.rank)
-            s.turns.current = result
+            s.turns.remember(result)
             return result
         return once(uid,("looks",sid),key,body,commit)
 
@@ -273,6 +276,7 @@ def routes(principal, origin: str, provider="mock", transport=None, profiles=Non
             uid, expiry = await asyncio.to_thread(verify_access, token)
             s = sessions.get(sid)
             if (not s or s.uid != uid or s.expires <= now() or expiry <= now().timestamp()
+                    or auth.get("lookVersion", s.turns.version) != s.turns.version
                     or not s.ticket or auth.get("ticket") != s.ticket
                     or not s.deadline or now() >= s.deadline or not s.consent
                     or auth.get("liveConsentId") != s.consent):

@@ -34,6 +34,11 @@ def test_consent_and_one_use(client):
     app.dependency_overrides[principal] = lambda: "owner"
     ticket = client.post(path + "/tickets", headers=headers).json()["ticket"]
     msg = {"type": "auth", "idToken": "owner", "ticket": ticket, "liveConsentId": consent}
+    with client.websocket_connect(path + "/live", headers={"Origin": ORIGIN}) as stale:
+        stale.send_json({**msg, "lookVersion": 1})
+        with pytest.raises(WebSocketDisconnect) as closed:
+            stale.receive_json()
+        assert closed.value.code == 1008
     for token in ("", "other", "unapproved"):
         with client.websocket_connect(path + "/live", headers={"Origin": ORIGIN}) as ws:
             ws.send_json({**msg, "idToken": token})

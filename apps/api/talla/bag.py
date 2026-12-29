@@ -110,7 +110,7 @@ def resolve(keys: list[str], ids: list[str], pool: dict) -> list[str]:
     for key in keys:
         matches = [ref for ref in ids if key in (ref,pool[ref]["category"],cat.group(pool[ref]))]
         require(len(matches)==1 and matches[0] not in selected,
-                "Choose one matching garment by its product ID.",422)
+                "Which piece do you mean? Please specify its garment type.",422)
         selected.append(matches[0])
     return selected
 
@@ -216,12 +216,17 @@ def modify(b: dict, cmd: Change, sid: str, current: dict, shop: Shopify, preview
     event(b,"Products resolved")
     for i in lines.values():
         if i["key"] and not i["gid"] and shop.enabled:
-            try:
-                v=mapped(shop,pool[i["product"]],i)
-                if v:
-                    i.update(gid=v["gid"],productGid=v["productGid"])
-            except HTTPException:
-                pass
+            v=mapped(shop,pool[i["product"]],i)
+            require(v and v["price"]==i["price"],"This variant needs a catalogue refresh.")
+            i.update(gid=v["gid"],productGid=v["productGid"])
+        if not i["key"] and shop.enabled:
+            p = pool[i["product"]]
+            data = mapping_ref(shop.domain,i["product"]).get(timeout=4,retry=None).to_dict()
+            require(data and data["version"]==digest(p) and data["location"]==shop.location,
+                    "Size mappings unavailable for "+p["name"])
+            options = {v["size"] for v in data["variants"] if v["productGid"]==data["id"]
+                       and v["product"]==i["product"] and v["price"]==i["price"] and v["color"]==i["color"]}
+            require(set(i["options"]) <= options, "Some size options are not mapped.")
         if i["key"]:
             i["availability"]="unchecked" if i["gid"] else "not synced"
     b.update(lines=list(lines.values()),subtotal=sum(i["subtotal"] for i in lines.values()),
@@ -230,7 +235,7 @@ def modify(b: dict, cmd: Change, sid: str, current: dict, shop: Shopify, preview
 
 
 def budget_ok(total: int, lines: list, q: cat.Request) -> bool:
-    return cat.within(total,q) and all(total<=i["budget"] if i["inclusive"] else total<i["budget"] for i in lines)
+    return cat.within(total,q) and all(i["budget"] is None or (total <= i["budget"] if i["inclusive"] else total < i["budget"]) for i in lines)
 
 
 def evaluate(b: dict, current: dict, shop: Shopify) -> dict:

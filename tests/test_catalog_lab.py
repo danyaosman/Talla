@@ -250,7 +250,7 @@ def test_evaluation_is_separate_from_runtime(tmp_path, monkeypatch):
     assert len(pool) > 30
     result = asyncio.run(studio.select_look(q))
     assert result["status"] == "ok" and result["outfits"]
-    assert all(o["total_minor"] <= q.budget for o in result["outfits"])
+    assert q.budget is None and all(cat.within(o["total_minor"], q) for o in result["outfits"])
     studio._snapshot.cache_clear()
 
 

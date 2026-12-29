@@ -47,6 +47,8 @@ def view(b: dict, sessions: dict) -> dict:
 
 async def change(uid: str, sid: str, sessions: dict, cmd: Action, token: str, model,
                  active: Callable[[],bool]) -> dict:
+    session=sessions.get(sid)
+    original=session.turns.current if session else None
     record=await io(Record,uid)
     b=record.bag
     if cmd.action=="get" or token in b["seen"]:
@@ -54,6 +56,7 @@ async def change(uid: str, sid: str, sessions: dict, cmd: Action, token: str, mo
     session=sessions.get(sid)
     require(session and session.uid==uid and active(),"Styling session unavailable.",404)
     current=session.turns.current
+    require(current is original and not session.turns.running and session.expires>datetime.now(UTC),"Look changed. Review again.")
     require(current,"Request an outfit first.")
     if not isinstance(cmd,Change):
         cmd=Change(**cmd.model_dump(),bagId=b["id"],revision=b["revision"],
@@ -74,7 +77,7 @@ async def change(uid: str, sid: str, sessions: dict, cmd: Action, token: str, mo
         q.excluded=list(set(q.excluded+[old]+b["owned"]))
         if cmd.cheaper:
             ceiling=sum(cat.price(pool[i]) for i in locked)+cat.price(pool[old])-1
-            if ceiling<q.budget:
+            if q.budget is None or ceiling<q.budget:
                 q.budget,q.inclusive=ceiling,True
         require(model is not None,"Style Director unavailable.")
         result=await select_look(q,model,locked=locked,swap=(old,role))
@@ -88,10 +91,10 @@ async def change(uid: str, sid: str, sessions: dict, cmd: Action, token: str, mo
         await io(prepare,b,sid,current,shop)
     else:
         preview_ok=any(j.info["status"]=="completed" and j.body.version==current["version"]
-                       and j.body.outfitId==current["outfitId"] and j.body.rank==session.preview.rank
+                       and j.body.outfitId==current["outfitId"] and j.body.rank==session.preview.rank==current.get("rank",1)
                        and j.body.photoId==session.preview.photo_id and j.output for j in session.preview.jobs.values())
         await io(modify,b,cmd,sid,target,shop,preview_ok,replacement)
-    require(active() and current is session.turns.current,"Look changed. Review again.")
+    require(active() and not session.turns.running and current is session.turns.current,"Look changed. Review again.")
     b["seen"][token]=True
     await io(record.save)
     return view(b,sessions)
@@ -154,10 +157,17 @@ def routes(principal, sessions: dict, model) -> APIRouter:
     return router
 
 
+def selected_tool() -> types.FunctionDeclaration:
+    return types.FunctionDeclaration(name="add_selected_outfit_to_bag",
+        description="Add every purchasable piece in the active selected outfit, including after try-on. No IDs needed.",
+        parameters=types.Schema(type="OBJECT",properties={
+            "preview":types.Schema(type="BOOLEAN",description="True when explicitly referring to a completed try-on")}))
+
+
 def tool() -> types.FunctionDeclaration:
     refs=types.Schema(type="ARRAY",items=types.Schema(type="STRING"))
     return types.FunctionDeclaration(name="shopping_bag",description=(
-        "Sandbox bag only. Refer to items by exact product IDs or unique categories: shirt, top, trousers, "
+        "Sandbox bag only. Refer to individual items by unique categories: shirt, top, trousers, "
         "bottom, outerwear (blazer), shoes, dress, abaya, belt, handbag, skirt, jeans, accessory. "
         "For add omit items for entire current outfit, use exclude for exceptions, owned for owned garments. "
         "Set preview true for references to generated images. Use update with one item for size or quantity. "
@@ -171,9 +181,16 @@ def tool() -> types.FunctionDeclaration:
 
 async def deliver(session,call,state,emit,active) -> None:
     try:
-        data=await state.shopping(Action.model_validate(call.args),digest(["live",call.id]),active)
+        if call.name=="add_selected_outfit_to_bag":
+            args=call.args or {}
+            require(set(args)<={"preview"},"Please select a look first.")
+            command=Action(action="add",**args)
+        else:
+            command=Action.model_validate(call.args)
+        data=await state.shopping(command,digest(["live",call.id]),active)
         response=dict(status=data["status"],currency="AED",retailerStock="unverified",
-            lines=[{k:i[k] for k in ("product","name","size","options","quantity","price","sandboxSize")}
+            needsSize=[dict(name=i["name"],category=i["category"],options=i["options"]) for i in data["lines"] if not i["size"]],
+            lines=[{k:i[k] for k in ("category","name","size","options","quantity","price","sandboxSize")}
                    for i in data["lines"]],subtotalFils=data["subtotal"],
             quoteFils=data["quote"]["costs"] if data["quote"] else None)
         if active():

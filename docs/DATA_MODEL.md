@@ -1,5 +1,13 @@
 ﻿# Firestore and private storage
 
+## Stage 2 session data
+
+The session's Turns instance owns version, current, last, pending, seen tool calls and presented signatures. A committed recommendation carries the active intent, rank, locked product IDs for the operation and serialized constraints. These include requested and owned roles, owned_style, exact requirements by role, preferred attributes, exclusions, occasion, an optional integer fils ceiling and inclusive flag. Null budget means no ceiling. The confirmed profile remains separate. A failed exact request can be refined using pending without changing the active preview or bag target.
+
+Signatures are sorted product ID tuples scoped to the styling task. Rejected items use the excluded list. An independent successful new task resets the signature set. This context lasts for the authenticated in-memory session and is not durable across session expiration or process replacement. No transcript or new wardrobe collection is written. The current profile schema has preferences and sizes but no persisted inventory. Owned items come from confirmed session input.
+
+Bag lines retain the originating outfit and version, product hashes, size choice and nullable budget. Existing numeric ceilings still apply. Boundaries are checked against the complete bag and sandbox quote. No Firestore migration, product import or mapping rewrite is required.
+
 ## Current shopping milestone
 
 The emulator stores one active shopping state in tallaShopping/{uidDigest}. The state contains authenticated UID, session, bag ID and revision, line origins and validated variants, integer fils, confirmed sizes, owned exclusions, delivery keys, recent events, five-minute quote, approval time and draft ID. A missing size is an incomplete line. An unmapped line cannot be quoted. Firestore document update preconditions reserve the transition to submitting. The orders/{quoteId} subcollection stores receipts. shopifyStores/{domain}/products/{productId} stores mappings separately. Images and transcripts never enter shopping records. See [Shopify setup and acceptance](SHOPIFY_INTEGRATION.md).

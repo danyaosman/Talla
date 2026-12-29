@@ -183,7 +183,17 @@ export default function Studio() {
       }
       sid=selection.result?.sessionId || "";
       if(sid){
-        try{await request("/sessions/"+sid);}
+        try{
+          const {snapshot}=await request("/sessions/"+sid);
+          const shown=selection.result;
+          const latest=snapshot.currentLook;
+          if(!shown || !latest || latest.outfitId!==shown.outfitId || snapshot.version!==shown.version ||
+              snapshot.rank!==(shown.rank||1)){
+            pendingPreview.current=false;
+            setSpoken(latest?{...latest,sessionId:sid,rank:snapshot.rank}:null);
+            throw new Error("Your look changed. Review the selection before starting the call.");
+          }
+        }
         catch(e){
           if(!(e instanceof Error && e.message==="Session unavailable"))throw e;
           sid="";setSpoken(null);
@@ -201,7 +211,7 @@ export default function Studio() {
       if(ended) return;
       ws=new WebSocket(api.replace(/^http/,"ws")+"/sessions/"+sid+"/live");
       ws.binaryType="arraybuffer";
-      ws.onopen=()=>!ended && ws?.send(JSON.stringify({type:"auth",idToken,ticket,liveConsentId:permission.consentId}));
+      ws.onopen=()=>!ended && ws?.send(JSON.stringify({type:"auth",idToken,ticket,liveConsentId:permission.consentId,lookVersion:selection.result?.sessionId===sid?selection.result.version:0}));
       ws.onclose=()=>finish("Gemini Live connection closed. Start a new call.");
       ws.onmessage=event=>{
         if(ended) return;

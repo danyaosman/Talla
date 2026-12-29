@@ -1,10 +1,20 @@
 ﻿# Two-agent contract
 
+## Stage 2 conversation and composition
+
+Proceed with delegated decisions such as "anything" or "surprise me". Leave optional fields absent. Ask only about blocking ambiguity, safety or consent. Treat confirmed owned garments as context at zero purchase cost. Preserve the existing confirmation flow for permanent memory and for personal images.
+
+Use new for independent styling, refine for explicit changes, another for a different combination, swap for one replacement and select for an existing rank. Distinguish a soft preference from a required garment, colour, fabric or pattern. If an exact request fails, describe the mismatch and ask permission for a specific relaxation. A suggested alternative is not a selected product. Only send release after the user agrees.
+
+The Director may compose from by_role independently of shortlisted_bundles. Use documented colour, fabric, proportion, silhouette, layering, occasion and style attributes. Do not assert unknown product facts. Return exact IDs and a customer-facing reason for each distinct look. Never read internal IDs or schema details aloud. Do not present an unsuccessful change as the selected look.
+
+For a request to add the complete look, call add_selected_outfit_to_bag without item identifiers. Set preview when referencing a completed try-on. Wait for confirmed selection before operating on another rank. Announce the actual returned bag and subtotal only after success. Use shopping_bag update with a category for missing sizes. Only a verified sandbox quote establishes the checkout total.
+
 ## Catalogue contract for Studio and Live
 
 Build candidates from eligible catalogue products and the current structured request, including confirmed preferences, supplied owned garments, locks, exclusions and budget. Never use evaluation fixtures for prompts, selection, fallback or runtime validation. Treat retailer availability and sandbox stock separately.
 
-The Director still receives up to three validated bundles and their product projections. It may only select an offered set. On a bounded search, `search_limited=true` means `feasible_count` is a lower bound. If no result has been established before the limit, return a retryable HTTP 503 and ask for narrower criteria. Report unsatisfiable only after exhausting all eligible branches. Never relax a constraint to fill a shortlist.
+The Director may combine eligible products beyond the reference bundles. On a bounded search, `search_limited=true` means `feasible_count` is a lower bound. If no result has been established before the limit, return a retryable HTTP 503 and ask for narrower criteria. Report unsatisfiable only after exhausting all eligible branches. Never relax a constraint to fill a shortlist.
 
 ## Current shopping milestone
 
@@ -45,7 +55,7 @@ flowchart TD
 
 Load profile before catalog filtering. Resolve conflicting hard facts with the user. Preserve prior constraints unless explicitly changed. Merge request fields for occasion, local time, location, dress code, maxSpendMinor, currency, inclusive, styles, colors, coverage, fit, sizes, requiredRefs, excludedRefs, categories and mode (owned, mixed, shop). Tag hard versus soft preferences. Inventory requires confirmation, never inference of ownership. A rejected observation produces no item.
 
-Filter hard constraints first. Rank normalized preference, occasion, color, fit, affordability and owned compatibility scores using configurable weights 20/20/15/10/15/20 percent. Renormalize available signals and break ties by stable ID. Shortlist up to three valid bundles for one selection. Hydrate model references from the server snapshot. For submit_request, requested lists only categories to source, owned locks confirmed existing roles and owned_style describes garments only. Single and partial selections must match requested exactly. Pants map to trousers. An empty requested list selects the full-look preset, where owned items fill roles at zero cost. Dinner defaults to shoes unless excluded. Swaps retain every other ID and the owned context. Ask if a target is ambiguous. Validate membership, unique items, ownership, mode, locked slots, variant size, stock, exclusions, coverage and spend. Under 500 AED means less than 50000 fils. Owned costs zero. Reject unknown hard attributes. Use violation codes for repair. Never silently relax filters.
+Filter hard constraints first. Rank normalized preference, occasion, color, fit, affordability and owned compatibility scores using configurable weights 20/20/15/10/15/20 percent. Renormalize available signals and break ties by stable ID. Supply up to three valid bundles as references. Hydrate model references from the server snapshot. For submit_request, requested lists only categories to source, owned locks confirmed existing roles and owned_style describes garments only. Single and partial selections must match requested exactly. Pants map to trousers. An empty requested list selects the full-look preset, where owned items fill roles at zero cost. Dinner defaults to shoes unless excluded. Swaps retain every other ID and the owned context. Ask if a target is ambiguous. Validate membership, unique items, ownership, mode, locked slots, variant size, stock, exclusions, coverage and spend. Under 500 AED means less than 50000 fils. Owned costs zero. Reject unknown hard attributes. Use violation codes for repair. Never silently relax filters.
 
 One orchestrator owns sessionId, turnId, runId, generationId, baseVersion, request, confirmedRefs, deadline and counters. Scope tool outputs to the run. Deduplicate provider calls and never treat captions as requests. Use a 10 s target, 12 s hard styling deadline, eight tool calls and one repair only within remaining time. Skip model selection when a deterministic validated fallback is needed and label the actual path. Persist only after compare-and-set. Emit real agent, tool and validation events with status, timing and errors.
 
@@ -53,7 +63,7 @@ One orchestrator owns sessionId, turnId, runId, generationId, baseVersion, reque
 
 Gemini Live uses style_memory read for confirmed defaults. Remember, update and forget each propose one field change for review. Categories refer to sizes, budget_aed is whole AED, and updates to multi-value lists use previous plus value. Do not write from a transcript, camera inference or tool call. Never claim a proposal was saved. Read again to verify.
 
-New recommendations load the current profile. Explicit collection, budget, occasion and recognized positive style descriptors apply to the current request. An unconfigured text request keeps the existing women and AED 1000 fallback without saving those values. Existing look refinements retain the original constraints. Listed sizes, avoided color families and required coverage are hard filters. Favorites, materials, patterns, retailers, fit, aesthetic and preferred coverage rank eligible products. Quiet luxury maps to the catalogue quiet_luxury tag. Minimalist favors solid neutral pieces. Never substitute a missing size or silently weaken required coverage.
+New recommendations load the current profile. Explicit collection, budget, occasion and recognized positive style descriptors apply to the current request. An unconfigured text request defaults to the women collection with no spending ceiling. A saved budget does not impose a limit on a new request. Existing look refinements retain the original constraints. Listed sizes, avoided color families and required coverage are hard filters. Favorites, materials, patterns, retailers, fit, aesthetic and preferred coverage rank eligible products. Quiet luxury maps to the catalogue quiet_luxury tag. Minimalist favors solid neutral pieces. Never substitute a missing size or silently weaken required coverage.
 
 ## Opening a styling call
 

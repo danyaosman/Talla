@@ -83,7 +83,8 @@ def test_profile_isolated_per_user_and_applied_to_recommendations():
     body = rec.json()
     assert body["status"] == "ok" and body["mode"] == "mock" and body["vto"] == "blocked"
     assert body["outfits"]
-    assert all(o["total_minor"] <= 50000 for o in body["outfits"])
+    assert body["constraints"]["budget"] is None
+    assert body["constraints"]["gender"] == "men" and body["constraints"]["colors"] == ["white","navy"]
 
     # Impossible budget triggers refusal
     ref = client.post("/v1/outfits/recommend", json={"prompt": "Impossible budget", "budget_aed": 100})

@@ -1,12 +1,20 @@
 ﻿# Championship system design
 
+## Stage 2 styling flow
+
+Live translates conversation into typed changes. The authenticated session coordinator resolves a change against the selected look and its saved constraints. A new independent task starts with current profile preferences. A refinement inherits omitted requirements. A replacement removes one selected product from consideration, fixes the other IDs and evaluates the whole purchase total. Changing selection advances the version and invalidates preview state. An unsuccessful turn leaves the last valid look available.
+
+Catalogue filtering uses retailer colour labels and normalized garment subtypes for hard requirements. Stored colour families and editorial styling tags inform preferences. The bounded search below supplies evidence of feasibility. The Director receives an eligible product pool grouped by garment role, up to 12 entries per role, with up to three feasible references. It composes one to three looks in one quota-controlled request. The server checks pool membership, previous signatures, exact requirements, ownership, locked products, roles and the full total for each result. Invalid output never becomes an active look. The next user turn can request changes. No automatic paid retry is enabled.
+
+The existing preview, shopping and checkout services use the selected revision. A whole-look addition uses session ownership, server catalogue facts and sandbox mappings. Size ambiguity remains unresolved until the user chooses. Checkout continues to require a fresh quote and on-screen approval. No new service or persistent collection is needed.
+
 ## Production catalogue and bounded search
 
 Studio caches only `data/catalog/talla_catalog.json` and `talla_catalog_sources.json`. The loader validates product identity, AED prices, source URLs, image lists and variant data. Studio, preview preparation, bag validation and sandbox mapping share this snapshot or its image manifest. Offline evaluation separately reads `tests/fixtures/catalog/talla_outfit_examples.json`.
 
 After request and profile filtering, group eligible products by role and sort by price and ID. Resolve owned roles, required categories and locked replacements before traversal. For each allowed outfit shape, reserve the minimum cost of remaining roles before considering the next garment. Integer fils preserve strict and inclusive budget boundaries. Interleave shapes and batches of first garments, varying price order across branches. No full Cartesian product is stored.
 
-Search retains up to 1,024 valid candidates and examines up to 4,096 partial or complete paths. Filtering and sorting still scale with catalogue size. A bounded search can miss better alternatives. The highest ranked match stays first. The next two slots reward new products, style tags and price variation. The Director selects one exact bundle and the server validates it again.
+Search retains up to 1,024 valid candidates and examines up to 4,096 partial or complete paths. Filtering and sorting still scale with catalogue size. A bounded search can miss better alternatives. The highest ranked match stays first. The next two slots reward new products, style tags and price variation. These shortlisted references guide composition. The server validates each composed result again.
 
 ## Current shopping milestone
 
@@ -66,7 +74,7 @@ Proposed deployment uses one web deployment and one backend container on Cloud R
 
 ## Confirmed style preferences
 
-Both profile editing and conversational confirmation use the existing authenticated profile resource. Production code injects the same local Firestore store into REST and Live. Firestore reads for asynchronous styling run off the audio event loop. The Style Director receives a filtered shortlist plus applicable preferences. Do not introduce another memory agent, transcript store or database. The original process-only values cannot be recovered after the old process exits.
+Both profile editing and conversational confirmation use the existing authenticated profile resource. Production code injects the same local Firestore store into REST and Live. Firestore reads for asynchronous styling run off the audio event loop. The Style Director receives filtered products, feasible references and applicable preferences. Do not introduce another memory agent, transcript store or database. The original process-only values cannot be recovered after the old process exits.
 
 ## Live call startup
 

@@ -125,11 +125,15 @@ def slot(category: str) -> str:
 class Request(BaseModel):
     requested: list[Category] = []
     owned: list[Category] = []
+    garments: dict[str,str] = {}
+    exact_colors: dict[str,str] = {}
+    exact_patterns: dict[str,str] = {}
+    exact_fabrics: dict[str,str] = {}
     owned_style: str = Field(default="",max_length=100)
     model_config = ConfigDict(extra="forbid", strict=True)
     prompt: str = Field(min_length=3)
     gender: Literal["women","men"]
-    budget: int = Field(gt=0)
+    budget: int | None = Field(default=None, gt=0)
     sizes: dict[str,str] = {}
     modest: bool = False
     shoes: bool = False
@@ -178,6 +182,8 @@ def group(p):
 
 
 def within(total: int, q: Request) -> bool:
+    if q.budget is None:
+        return True
     return total <= q.budget if q.inclusive else total < q.budget
 
 
@@ -186,13 +192,47 @@ def color_family(value: str) -> str:
             "deep blue":"blue"}.get(value.casefold(),value.casefold())
 
 
+GARMENTS = {
+    "sweater":"top", "blouse":"top", "t-shirt":"top", "polo":"top", "shirt":"top",
+    "cardigan":"outerwear", "overshirt":"outerwear", "blazer":"outerwear",
+    "sneakers":"shoes", "loafers":"shoes", "sandals":"shoes", "chinos":"bottom",
+}
+
+
+def normalized(value: str) -> str:
+    term = " ".join(value.casefold().replace("-", " ").split()).replace("gray", "grey")
+    return {"tee":"t shirt","tshirt":"t shirt","stripe":"striped","jumper":"sweater"}.get(term,term)
+
+
+def garment_type(p: dict) -> str:
+    sub = normalized(p.get("subcategory", ""))
+    for name, role in GARMENTS.items():
+        if group(p) == role and (sub == normalized(name) or sub.endswith(" "+normalized(name))
+                                 or name == "loafers" and sub == "loafer"):
+            return name
+    return p["category"]
+
+
+def matches_exact(p: dict, q: Request) -> bool:
+    role = group(p)
+    a = p["attributes"]
+    return ((role not in q.garments or normalized(garment_type(p)) == normalized(q.garments[role]))
+            and (role not in q.exact_colors or normalized(a["primary_color"]) == normalized(q.exact_colors[role]))
+            and (role not in q.exact_patterns or normalized(a.get("pattern") or "") == normalized(q.exact_patterns[role]))
+            and (role not in q.exact_fabrics or f" {normalized(q.exact_fabrics[role])} " in f" {normalized(a.get('material') or '')} "))
+
+
+def exact_roles(q: Request) -> set[str]:
+    return set(q.garments) | set(q.exact_colors) | set(q.exact_patterns) | set(q.exact_fabrics)
+
+
 def search(items, q):
     found = {}
     for ref, p in items.items():
         a, cat = p["attributes"], p["category"]
         if p["gender"] != q.gender or ref in q.excluded or not within(price(p), q):
             continue
-        if group(p) in {slot(c) for c in q.owned}:
+        if not matches_exact(p,q) or group(p) in {slot(c) for c in q.owned}:
             continue
         if q.requested and not any(c in (cat,group(p)) for c in q.requested):
             continue
@@ -229,6 +269,7 @@ def validate(found, q, choice):
     check(len(ids) == len(selected) == len(search(selected, q)), "Unknown, repeated or ineligible ID")
     groups = [group(found[i]) for i in ids]
     cats = {found[i]["category"] for i in ids}
+    check(exact_roles(q) <= set(groups), "Missing exact garment")
     check(len(groups) == len(set(groups)), "Duplicate garment role")
     check(ids, "Empty recommendation")
     if q.requested:
@@ -256,7 +297,7 @@ WEIGHTS = dict(preference=20, occasion=20, color=15, fit=10, affordability=15, o
 def relevance(found: dict, ids: list[str], q: Request, weights: dict = WEIGHTS) -> float:
     """Renormalize applicable signals. Day 4 has no confirmed inventory."""
     attrs = [found[i]["attributes"] for i in ids]
-    signals = {"affordability": 1 - sum(price(found[i]) for i in ids) / q.budget}
+    signals = {"affordability": 1 - sum(price(found[i]) for i in ids) / q.budget} if q.budget else {}
 
     def fraction(matches):
         return sum(bool(matches(a)) for a in attrs) / len(attrs)
@@ -294,7 +335,7 @@ def relevance(found: dict, ids: list[str], q: Request, weights: dict = WEIGHTS) 
     if q.fits:
         signals["fit"] = fraction(lambda a: (a.get("fit") or "").casefold() in
                                   [x.casefold() for x in q.fits])
-    return sum(weights[k]*v for k,v in signals.items()) / sum(weights[k] for k in signals)
+    return 0.0 if not signals else sum(weights[k]*v for k,v in signals.items()) / sum(weights[k] for k in signals)
 
 
 # Bound work on partial paths as well as memory for completed candidates.
@@ -405,13 +446,15 @@ def generate(found: dict, q: Request, *, locked=(), swap=None, exclude=()) -> Se
         keys = set(roles)
         if not keys or len(keys) != len(roles) or not keys <= by_role.keys():
             continue
-        if not exact.keys() <= keys or not fixed.keys() <= keys:
+        if not exact_roles(q) <= keys or not exact.keys() <= keys or not fixed.keys() <= keys:
             continue
         if {"outerwear","abaya"} <= keys or ("shoes" in keys) != (q.shoes or "shoes" in q.requested):
             continue
         if swap and keys - fixed.keys() != {swap[1]}:
             continue
-        streams.append(_paths([by_role[r] for r in roles], q.budget - int(not q.inclusive)))
+        axes = [by_role[r] for r in roles]
+        ceiling = q.budget - int(not q.inclusive) if q.budget else sum(axis[-1][0] for axis in axes)
+        streams.append(_paths(axes, ceiling))
 
     ranked = []
     omitted = set(exclude)
@@ -438,6 +481,13 @@ def impossible(found: dict, q: Request, result: SearchResult | None = None) -> s
     if result.limited and not result.candidates:
         raise RuntimeError("Search incomplete; feasibility is unknown")
     if not result.candidates:
+        for role in sorted(exact_roles(q)):
+            if not any(group(p)==role for p in found.values()):
+                spec = " ".join(x for x in (q.exact_colors.get(role), q.exact_patterns.get(role),
+                                            q.exact_fabrics.get(role), q.garments.get(role,role)) if x)
+                return f"No exact match for {spec} with these constraints. Would you like a different colour or garment type?"
+        if not q.budget:
+            return "No selection meets all the requested attributes."
         bound = "at most" if q.inclusive else "under"
         return f"No selection meets the required attributes and {bound} AED {q.budget/100:.2f}."
     return None
@@ -455,7 +505,7 @@ def shortlist(candidates: list[dict], pool: dict, q: Request) -> list[dict]:
         tags = set().union(*(styles(b) for b in chosen))
         def score(b: dict) -> float:
             fresh = len(set(b["ids"]) - used) / len(b["ids"])
-            distance = min(abs(b["total_fils"]-x["total_fils"]) for x in chosen) / q.budget
+            distance = min(abs(b["total_fils"]-x["total_fils"]) for x in chosen) / (q.budget or max(1, b["total_fils"]))
             return (relevance(pool, b["ids"], q) + 0.08*fresh
                     + 0.04*bool(styles(b)-tags) + 0.08*distance)
         chosen.append(max((b for b in candidates if b not in chosen), key=score))

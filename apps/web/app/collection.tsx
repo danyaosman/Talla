@@ -16,7 +16,7 @@ type Product = {
 export type Recommendation = {
   sessionId:string; outfitId:string; version:number; rank?:number;
   mode:string; status:string; reason?:string; feasible_count:number;
-  constraints:{requested?:string[];owned?:string[];gender:string; budget:number; inclusive:boolean; occasion:string};
+  constraints:{requested?:string[];owned?:string[];gender:string; budget:number|null; inclusive:boolean; occasion:string};
   outfits:{rank:number; total_minor:number; reason:string; items:Product[]}[];
 };
 
@@ -213,7 +213,7 @@ export function OutfitPanel({result,onChange,intent,video,locks,toggleLock,shopp
           <summary>Styling notes</summary>
         <p>{look.reason}</p>
         {look.items.map(piece=><p key={piece.product_id}>{piece.brand} &middot; {piece.name} &middot; {piece.primary_color} &middot; {piece.material||"Material unknown"}</p>)}
-        {result.constraints.inclusive?"At most":"Under"} {money(result.constraints.budget)} &middot; Stock unverified
+        {result.constraints.budget == null ? "No budget limit" : `${result.constraints.inclusive?"At most":"Under"} ${money(result.constraints.budget)}`} &middot; Stock unverified
         </details>
       </div>
     </> : <div className="empty-look" role="status">
