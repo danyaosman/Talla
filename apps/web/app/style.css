@@ -104,6 +104,7 @@ input[type=checkbox]{width:1rem;height:1rem;flex:none}
 .welcome h1{font-size:clamp(1.875rem,3vw,2.5rem);letter-spacing:-.015em}
 .welcome p{color:var(--muted);max-width:38ch;margin:1rem auto}
 .welcome>button{min-width:12rem}
+button.logo-action,.welcome>button.logo-action{display:block;min-width:0;background:transparent;padding:0;border:0;border-radius:0}
 .acceptance{margin:1.75rem auto 1rem;display:flex;flex-wrap:wrap;justify-content:center;gap:.35rem;font-size:.9rem;align-items:center}
 .policy summary{list-style:none}
 .policy[open]{flex-basis:100%}

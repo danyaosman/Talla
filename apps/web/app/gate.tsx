@@ -129,12 +129,16 @@ export function Gate({children}: {children: React.ReactNode}) {
   }
   const opening=!ready || (!!uid && path==="/sign-in");
   const profile=path==="/profile";
+  const entryLabel=guest?"Enter Studio as guest":"Sign in to Studio";
+  const logo=<Image src="/brand/logo.png" alt={process.env.NEXT_PUBLIC_APP_NAME || "Talla"}
+    width={156} height={52} unoptimized loading="eager"/>;
   return <div className="mx-auto max-w-[1480px] px-4 md:px-7 pb-12">
     <header ref={header} className="flex flex-wrap items-center justify-between gap-2 py-1">
-      <Link href="/" className="brand-home">
-        <Image src="/brand/logo.png" alt={process.env.NEXT_PUBLIC_APP_NAME || "Talla"}
-          width={156} height={52} unoptimized loading="eager"/>
-      </Link>
+      {!opening && !uid ?
+        <button type="submit" form="studio-entry" className="brand-home logo-action"
+          aria-label={entryLabel} disabled={busy}>{logo}</button> :
+        <Link href="/" className="brand-home" aria-label="Go to Studio"
+          onClick={()=>{if(path==="/")window.scrollTo(0,0);}}>{logo}</Link>}
       {opening ? <NavigationSkeleton profile={profile}/> : uid && <nav className="flex flex-wrap items-center gap-4">
         <Link aria-current={path === "/" ? "page" : undefined} href="/">Studio</Link>
         <Link aria-current={path === "/profile" ? "page" : undefined} href="/profile">My Style &amp; Profile</Link>
@@ -145,11 +149,14 @@ export function Gate({children}: {children: React.ReactNode}) {
     {opening ? (
       profile ? <ProfileSkeleton/> : <StudioSkeleton/>
     ) : uid ? <BagSlot.Provider key={uid} value={bagSlot}>{children}</BagSlot.Provider> : <main className="welcome">
-      <Image className="mx-auto mb-4" src="/brand/icon.png" alt="" width={76} height={76} unoptimized/>
+      <button type="submit" form="studio-entry" className="logo-action mx-auto mb-4"
+        aria-label={entryLabel} disabled={busy}>
+        <Image src="/brand/icon.png" alt="" width={76} height={76} unoptimized/>
+      </button>
       <small>Your private fitting room</small>
       <h1>Personal Styling Studio</h1>
       <p>Speak with your stylist, explore the collection and try on a look.</p>
-      <form className="sign-in" onSubmit={enter}>
+      <form id="studio-entry" className="sign-in" onSubmit={enter}>
         {!guest && <>
           <label>Email<input name="email" type="email" required autoComplete="username"/></label>
           <label>Password<input name="password" type="password" required autoComplete="current-password"/></label>
