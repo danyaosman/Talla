@@ -15,7 +15,8 @@ from . import lab
 from .catalog_lab import (
     Choice,
     apply_profile,
-    bundles,
+    generate,
+    evaluation_examples,
     impossible,
     price,
     read,
@@ -91,7 +92,8 @@ async def evaluate(
     start = monotonic()
     effective_request = apply_profile(request, confirmed_profile)
     pool = search(items, effective_request)
-    valid_bundles = bundles(pool, effective_request)
+    result = generate(pool, effective_request)
+    valid_bundles = result.candidates
     shortlist = valid_bundles[:max_bundles]
     shortlist_ids = {i for b in shortlist for i in b["ids"]}
     row = dict(
@@ -99,7 +101,7 @@ async def evaluate(
         request=effective_request.model_dump(),
         candidates=list(pool),
         shortlist_count=len(shortlist),
-        feasible_count=len(valid_bundles),
+        feasible_count=len(valid_bundles), search_limited=result.limited,
         selected=[],
         total_aed=None,
         validation="pending",
@@ -114,7 +116,7 @@ async def evaluate(
         availability="unverified research snapshot",
     )
     try:
-        reason = impossible(pool, effective_request)
+        reason = impossible(pool, effective_request, result)
         if reason:
             row.update(validation="unsatisfiable", reason=reason)
             return row
@@ -166,9 +168,9 @@ async def evaluate(
 
 
 async def run(only: str):
-    items, manifest, examples = read(lab.ROOT/"data"/"catalog")
+    items, manifest = read(lab.ROOT/"data"/"catalog")
     save("manifest.json",manifest)
-    save("references.json",examples)
+    save("references.json",evaluation_examples(items))
     with lab.client() as api:
         model = Gemini(model=lab.MODELS["REASONING_MODEL"],client=api,use_interactions_api=False)
         for i,(name,q) in enumerate(scenarios(items).items()):

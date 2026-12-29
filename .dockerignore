@@ -1,4 +1,5 @@
 **
+.feasibility/
 !Dockerfile
 !pyproject.toml
 !uv.lock
@@ -7,4 +8,5 @@ apps/api/talla/experiments.py
 apps/api/talla/live_diagnostic.py
 !data/catalog/talla_catalog.json
 !data/catalog/talla_catalog_sources.json
-!data/catalog/talla_outfit_examples.json
+tests/
+**/talla_outfit_examples.json

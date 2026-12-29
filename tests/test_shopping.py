@@ -59,7 +59,7 @@ def test_catalog_and_fils():
     with pytest.raises(HTTPException):
         fils("0.001")
     plan=expected(bag.snapshot())
-    assert len({v["product"] for v in plan.values()})==30 and len(plan)==98
+    assert len({v["product"] for v in plan.values()})==59 and len(plan)==245
     q=bag.cat.Request(prompt="test",gender="men",budget=50000,inclusive=False)
     assert not bag.budget_ok(50000,[],q) and bag.budget_ok(49999,[],q)
     q.inclusive=True

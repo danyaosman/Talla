@@ -25,7 +25,7 @@ def test_ordered_gallery_and_first_only_reference(tmp_path, monkeypatch):
     urls = ["https://example.org/front", "https://example.org/back"]
     entry["image_urls"] = urls
     source.write_text(json.dumps(raw))
-    items, _, _ = cat.read(folder)
+    items, _ = cat.read(folder)
     assert _public_item(items[ref])["image_urls"] == urls
     assert _public_item(items[ref])["vto"] == "blocked"
     entry["image_permission"] = "verified"
@@ -34,7 +34,7 @@ def test_ordered_gallery_and_first_only_reference(tmp_path, monkeypatch):
     data = json.loads(catalog.read_text("utf-8-sig"))
     next(p for p in data["products"] if p["product_id"] == ref)["images"]["image_reuse_permission"] = "verified"
     catalog.write_text(json.dumps(data))
-    items, manifest, _ = cat.read(folder)
+    items, manifest = cat.read(folder)
     assert _public_item(items[ref])["image_urls"] == urls
     row = next(m for m in manifest if m["product_id"] == ref)
     row.update(vto="approved", external_edit="verified", visual_review="passed")
@@ -226,3 +226,75 @@ def test_confirmed_profile_applied_without_overriding_explicit_fields():
     assert merged.colors == ["navy"]
     assert merged.fits == ["slim"]
     assert merged.sizes == {"shirt": "M"}
+
+
+def test_evaluation_is_separate_from_runtime(tmp_path, monkeypatch):
+    import shutil
+    from talla import studio
+    from talla.personal_catalog import urls
+    from talla.shop_catalog import expected
+
+    source = cat.lab.ROOT / "data/catalog"
+    items, manifest = cat.read(source)
+    assert len(cat.evaluation_examples(items)) == 12
+    assert len(manifest) == len(items) == 59 and set(items) == set(urls())
+    assert len(expected(items)) == 245
+    folder = tmp_path / "data/catalog"
+    folder.mkdir(parents=True)
+    for filename in ("talla_catalog.json", "talla_catalog_sources.json"):
+        shutil.copyfile(source / filename, folder / filename)
+    monkeypatch.setattr(cat.lab, "ROOT", tmp_path)
+    studio._snapshot.cache_clear()
+    q = studio.interpret(studio.RecommendRequest(prompt="Women outfit with shoes"), studio.Profile())
+    pool = cat.search(studio.snapshot(), q)
+    assert len(pool) > 30
+    result = asyncio.run(studio.select_look(q))
+    assert result["status"] == "ok" and result["outfits"]
+    assert all(o["total_minor"] <= q.budget for o in result["outfits"])
+    studio._snapshot.cache_clear()
+
+
+def test_bounded_search_and_locked_replacement(monkeypatch):
+    from fastapi import HTTPException
+    from talla import studio
+
+    items = {f"{role}-{i}": item(role, 1000+i*100) for role in ("top","skirt","shoes")
+             for i in range(80)}
+    q = cat.Request(prompt="complete outfit", gender="women", budget=50000, shoes=True)
+    pool = cat.search(items, q)
+    result = cat.generate(pool, q)
+    assert result.limited and result.steps <= cat.MAX_STEPS
+    assert 3 <= len(result.candidates) <= cat.MAX_CANDIDATES
+    assert result == cat.generate(dict(reversed(list(pool.items()))), q)
+    assert len({b["total_fils"] for b in result.candidates}) > 10
+    assert len({i for b in result.candidates for i in b["ids"] if i.startswith("top-")}) > 10
+    locked = ("top-79","shoes-74")
+    swap = cat.generate(pool, q, locked=locked, swap=("skirt-0","bottom"))
+    assert not swap.limited and len(swap.candidates) == 79
+    for b in swap.candidates:
+        assert set(locked) <= set(b["ids"]) and "skirt-0" not in b["ids"]
+        assert cat.validate(pool, q, cat.Choice(ids=b["ids"], reason="test")) == b["total_fils"]
+
+    monkeypatch.setattr(cat, "MAX_STEPS", 1)
+    monkeypatch.setattr(studio, "snapshot", lambda: items)
+    with pytest.raises(HTTPException) as error:
+        asyncio.run(studio.select_look(q))
+    assert error.value.status_code == 503
+    q.budget = 3000
+    q.inclusive = False
+    empty = cat.generate(pool, q)
+    assert not empty.limited and not empty.candidates and empty.steps == 0
+    assert asyncio.run(studio.select_look(q))["status"] == "unsatisfiable"
+
+
+def test_budget_pruning_matches_exhaustive_small_pool():
+    from itertools import product
+    items = {f"{role}-{i}": item(role, 1000+i*100) for role in ("top","skirt","shoes")
+             for i in range(6)}
+    q = cat.Request(prompt="with shoes", gender="women", budget=3700, shoes=True, inclusive=False)
+    axes = [[f"{role}-{i}" for i in range(6)] for role in ("top","skirt","shoes")]
+    expected = {ids for ids in product(*axes) if sum(cat.price(items[i]) for i in ids) < q.budget}
+    result = cat.generate(cat.search(items,q),q)
+    assert not result.limited
+    assert len(result.candidates) == len(expected)
+    assert {tuple(b["ids"]) for b in result.candidates} == expected

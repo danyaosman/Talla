@@ -4,7 +4,7 @@ Day 4 update: [Local rehearsal](DEMO.md) uses the ADK runner, authenticated sess
 
 Day 3A passes locally. Day 3B and real Day 4 acceptance remain open. Keep the 20-product gate.
 
-Keep talla_catalog.json, talla_catalog_sources.json and talla_outfit_examples.json together in data/catalog. Refresh Studio after saving changes. Examples serve as cross-checks only.
+Stage 1 uses only talla_catalog.json and talla_catalog_sources.json in data/catalog. Keep talla_outfit_examples.json under tests/fixtures/catalog for offline evaluation. The older examples and thresholds below describe the original snapshot.
 
 Sign in as guest, search TALLA-W-009 and save the men's section with AED 457 in My Style & Profile. Request “Dinner with shoes” in Studio. At most admits AED 457 and Under refuses it. Mock styling request during a call uses a scripted request under AED 500 without speech recognition.
 

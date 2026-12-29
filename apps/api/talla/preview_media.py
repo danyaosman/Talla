@@ -95,7 +95,7 @@ def approved_images(garments: tuple[Garment,...]) -> list[tuple[str,bytes]]:
     """A reviewed private manifest binds product, color, variant, URL and file hash."""
     path = cat.OUTPUT / "approvals.json"
     grants = json.loads(path.read_text("utf8")) if path.is_file() else {}
-    _, manifest, _ = cat.read(lab.ROOT / "data/catalog")
+    _, manifest = cat.read(lab.ROOT / "data/catalog")
     rows = {m["product_id"]:m for m in manifest}
     images = []
     missing = []

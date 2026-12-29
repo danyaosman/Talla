@@ -1,9 +1,22 @@
 {
   "market": "AE",
-  "collected_at": "2026-12-26T19:46:00+03:00",
+  "collected_at": "2026-12-29T15:38:00+03:00",
   "sources": [
     {
       "product_id": "TALLA-W-001",
+      "source_url": "https://shop.mango.com/ae/en/p/women/shirts---blouses/blouses/cotton-blouse-with-tie-neck/37086746/02/00",
+      "verification_date": "2026-12-26",
+      "source_snapshot_age": "yesterday",
+      "source_method": "search_index_page_opened_not_live_http",
+      "image_sources": [
+        {
+          "url": "https://media.mango.com/is/image/punto/37086746-02-900?wid=2048",
+          "retrieval": "original record; not reverified"
+        }
+      ],
+      "verification_notes": [
+        "Unchanged original record. See original provenance."
+      ],
       "retailer": "Mango",
       "product_url": "https://shop.mango.com/ae/en/p/women/shirts---blouses/blouses/cotton-blouse-with-tie-neck/37086746/02/00",
       "verification_timestamp": "2026-12-26T19:46:00+03:00",
@@ -16,6 +29,27 @@
     },
     {
       "product_id": "TALLA-W-002",
+      "source_url": "https://www.next.ae/en/style/su763530/h54765",
+      "verification_date": "2026-12-26",
+      "source_snapshot_age": "today",
+      "source_method": "search_index_page_opened_not_live_http",
+      "image_sources": [
+        {
+          "url": "https://xcdn.next.co.uk/common/items/default/default/itemimages/3_4Ratio/product/lge/H54765s.jpg?im=Resize%2Cwidth%3D180",
+          "retrieval": "original record; not reverified"
+        },
+        {
+          "url": "https://xcdn.next.co.uk/common/items/default/default/itemimages/3_4Ratio/product/lge/H54765s2.jpg?im=Resize%2Cwidth%3D180",
+          "retrieval": "original record; not reverified"
+        },
+        {
+          "url": "https://xcdn.next.co.uk/common/items/default/default/itemimages/3_4Ratio/product/lge/H54765s5.jpg?im=Resize%2Cwidth%3D180",
+          "retrieval": "original record; not reverified"
+        }
+      ],
+      "verification_notes": [
+        "Unchanged original record. See original provenance."
+      ],
       "retailer": "Next",
       "product_url": "https://www.next.ae/en/style/su763530/h54765",
       "verification_timestamp": "2026-12-26T19:46:00+03:00",
@@ -30,6 +64,27 @@
     },
     {
       "product_id": "TALLA-W-003",
+      "source_url": "https://www.massimodutti.com/ae/flowing-satin-shirt-l05157557?pelement=71535190",
+      "verification_date": "2026-12-26",
+      "source_snapshot_age": "today",
+      "source_method": "search_index_page_opened_not_live_http",
+      "image_sources": [
+        {
+          "url": "https://static.massimodutti.net/assets/public/4aab/e8ba/95fd440195e2/1d745d9a7a51/05157557800-o6/05157557800-o6.jpg?f=auto&ts=1788361532748&w=4000",
+          "retrieval": "original record; not reverified"
+        },
+        {
+          "url": "https://static.massimodutti.net/assets/public/1798/ab1e/21564af7bab6/8036a3d0e23b/05157557800-o7/05157557800-o7.jpg?f=auto&ts=1788361532908&w=4000",
+          "retrieval": "original record; not reverified"
+        },
+        {
+          "url": "https://static.massimodutti.net/assets/public/ed75/fa0a/dee74ec59f4c/5363550f209d/05157557800-o1/05157557800-o1.jpg?f=auto&ts=1786030068149&w=4000",
+          "retrieval": "original record; not reverified"
+        }
+      ],
+      "verification_notes": [
+        "Unchanged original record. See original provenance."
+      ],
       "retailer": "Massimo Dutti",
       "product_url": "https://www.massimodutti.com/ae/flowing-satin-shirt-l05157557?pelement=71535190",
       "verification_timestamp": "2026-12-26T19:46:00+03:00",
@@ -44,6 +99,23 @@
     },
     {
       "product_id": "TALLA-W-004",
+      "source_url": "https://shop.mango.com/ae/en/p/women/trousers/skinny/tailored-trousers-with-slit-hem/37028289/92/00",
+      "verification_date": "2026-12-26",
+      "source_snapshot_age": "last week",
+      "source_method": "search_index_page_opened_not_live_http",
+      "image_sources": [
+        {
+          "url": "https://media.mango.com/is/image/punto/37028289-92-002?wid=640",
+          "retrieval": "original record; not reverified"
+        },
+        {
+          "url": "https://media.mango.com/is/image/punto/37028289-92-001?wid=640",
+          "retrieval": "original record; not reverified"
+        }
+      ],
+      "verification_notes": [
+        "Unchanged original record. See original provenance."
+      ],
       "retailer": "Mango",
       "product_url": "https://shop.mango.com/ae/en/p/women/trousers/skinny/tailored-trousers-with-slit-hem/37028289/92/00",
       "verification_timestamp": "2026-12-26T19:46:00+03:00",
@@ -57,56 +129,152 @@
     },
     {
       "product_id": "TALLA-W-005",
+      "source_url": "https://shop.mango.com/ae/en/p/women/trousers/casual/linen-wide-leg-trousers/37061437/01/00",
+      "verification_date": "2026-12-26",
+      "source_snapshot_age": "2 days ago",
+      "source_method": "search_index_page_opened_not_live_http",
+      "image_sources": [
+        {
+          "url": "https://media.mango.com/is/image/punto/37061437-01-002?wid=640",
+          "retrieval": "original record; not reverified"
+        }
+      ],
+      "verification_notes": [
+        "Unchanged original record. See original provenance."
+      ],
       "retailer": "Mango",
       "product_url": "https://shop.mango.com/ae/en/p/women/trousers/casual/linen-wide-leg-trousers/37061437/01/00",
       "verification_timestamp": "2026-12-26T19:46:00+03:00",
       "source_crawl_age": "2 days ago",
       "collection_method": "web search indexed official retailer page and product-page open",
       "link_verification": "search_index_page_opened_not_live_http",
-      "image_urls": ["https://media.mango.com/is/image/punto/37061437-01-002?wid=640"]
+      "image_urls": [
+        "https://media.mango.com/is/image/punto/37061437-01-002?wid=640"
+      ]
     },
     {
       "product_id": "TALLA-W-006",
+      "source_url": "https://shop.mango.com/ae/en/p/women/skirts/long/satin-maxi-skirt/37071457/PL/00",
+      "verification_date": "2026-12-26",
+      "source_snapshot_age": "6 days ago",
+      "source_method": "search_index_page_opened_not_live_http",
+      "image_sources": [
+        {
+          "url": "https://media.mango.com/is/image/punto/37071457-PL-002?wid=640",
+          "retrieval": "original record; not reverified"
+        }
+      ],
+      "verification_notes": [
+        "Unchanged original record. See original provenance."
+      ],
       "retailer": "Mango",
       "product_url": "https://shop.mango.com/ae/en/p/women/skirts/long/satin-maxi-skirt/37071457/PL/00",
       "verification_timestamp": "2026-12-26T19:46:00+03:00",
       "source_crawl_age": "6 days ago",
       "collection_method": "web search indexed official retailer page and product-page open",
       "link_verification": "search_index_page_opened_not_live_http",
-      "image_urls": ["https://media.mango.com/is/image/punto/37071457-PL-002?wid=640"]
+      "image_urls": [
+        "https://media.mango.com/is/image/punto/37071457-PL-002?wid=640"
+      ]
     },
     {
       "product_id": "TALLA-W-007",
+      "source_url": "https://shop.mango.com/ae/en/p/women/dresses-and-jumpsuits/casual/bow-shirt-dress/37007793/43/00",
+      "verification_date": "2026-12-26",
+      "source_snapshot_age": "6 days ago",
+      "source_method": "search_index_page_opened_not_live_http",
+      "image_sources": [
+        {
+          "url": "https://media.mango.com/is/image/punto/37007793-43-002?wid=640",
+          "retrieval": "original record; not reverified"
+        }
+      ],
+      "verification_notes": [
+        "Unchanged original record. See original provenance."
+      ],
       "retailer": "Mango",
       "product_url": "https://shop.mango.com/ae/en/p/women/dresses-and-jumpsuits/casual/bow-shirt-dress/37007793/43/00",
       "verification_timestamp": "2026-12-26T19:46:00+03:00",
       "source_crawl_age": "6 days ago",
       "collection_method": "web search indexed official retailer page and product-page open",
       "link_verification": "search_index_page_opened_not_live_http",
-      "image_urls": ["https://media.mango.com/is/image/punto/37007793-43-002?wid=640"]
+      "image_urls": [
+        "https://media.mango.com/is/image/punto/37007793-43-002?wid=640"
+      ]
     },
     {
       "product_id": "TALLA-W-008",
+      "source_url": "https://shop.mango.com/ae/en/p/women/dresses-and-jumpsuits/dresses/draped-midi-dress/37083893/99/01",
+      "verification_date": "2026-12-26",
+      "source_snapshot_age": "yesterday",
+      "source_method": "search_index_page_opened_not_live_http",
+      "image_sources": [
+        {
+          "url": "https://media.mango.com/is/image/punto/37083893-99-102?wid=1920",
+          "retrieval": "original record; not reverified"
+        }
+      ],
+      "verification_notes": [
+        "Unchanged original record. See original provenance."
+      ],
       "retailer": "Mango",
       "product_url": "https://shop.mango.com/ae/en/p/women/dresses-and-jumpsuits/dresses/draped-midi-dress/37083893/99/01",
       "verification_timestamp": "2026-12-26T19:46:00+03:00",
       "source_crawl_age": "yesterday",
       "collection_method": "web search indexed official retailer page and product-page open",
       "link_verification": "search_index_page_opened_not_live_http",
-      "image_urls": ["https://media.mango.com/is/image/punto/37083893-99-102?wid=1920"]
+      "image_urls": [
+        "https://media.mango.com/is/image/punto/37083893-99-102?wid=1920"
+      ]
     },
     {
       "product_id": "TALLA-W-009",
+      "source_url": "https://www.nm.namshi.com/uae-en/buy-ashita-fernandes-black-linen-abaya-minimalist-longline-elegance/Z66AA9CB32467CA46FCF8Z/p/",
+      "verification_date": "2026-12-26",
+      "source_snapshot_age": "today",
+      "source_method": "search_index_page_opened_not_live_http",
+      "image_sources": [
+        {
+          "url": "https://f.nooncdn.com/p/pzsku/Z66AA9CB32467CA46FCF8Z/45/1756535204/45689c2f-a318-454d-9b32-fda05c1db85f.jpg?format=webp&width=800",
+          "retrieval": "original record; not reverified"
+        }
+      ],
+      "verification_notes": [
+        "Unchanged original record. See original provenance."
+      ],
       "retailer": "Namshi",
       "product_url": "https://www.nm.namshi.com/uae-en/buy-ashita-fernandes-black-linen-abaya-minimalist-longline-elegance/Z66AA9CB32467CA46FCF8Z/p/",
       "verification_timestamp": "2026-12-26T19:46:00+03:00",
       "source_crawl_age": "today",
       "collection_method": "web search indexed official retailer page and product-page open",
       "link_verification": "search_index_page_opened_not_live_http",
-      "image_urls": ["https://f.nooncdn.com/p/pzsku/Z66AA9CB32467CA46FCF8Z/45/1756535204/45689c2f-a318-454d-9b32-fda05c1db85f.jpg?format=webp&width=800"]
+      "image_urls": [
+        "https://f.nooncdn.com/p/pzsku/Z66AA9CB32467CA46FCF8Z/45/1756535204/45689c2f-a318-454d-9b32-fda05c1db85f.jpg?format=webp&width=800"
+      ]
     },
     {
       "product_id": "TALLA-W-010",
+      "source_url": "https://www.zara.com/ae/en/zw-collection-tailored-blazer-p03811269.html?v1=545490666",
+      "verification_date": "2026-12-26",
+      "source_snapshot_age": "today",
+      "source_method": "search_index_page_opened_not_live_http",
+      "image_sources": [
+        {
+          "url": "https://static.zara.net/assets/public/ef1e/f957/04784a109251/cff8059a06bf/03811269800-p/03811269800-p.jpg?f=auto&ts=1790767261982&w=560",
+          "retrieval": "original record; not reverified"
+        },
+        {
+          "url": "https://static.zara.net/assets/public/6e88/2480/086243d2ada1/c0901617a03b/03811269800-a1/03811269800-a1.jpg?f=auto&ts=1790767260945&w=560",
+          "retrieval": "original record; not reverified"
+        },
+        {
+          "url": "https://static.zara.net/assets/public/10ee/591c/97f74629a83c/2c421205790a/03811269800-e2/03811269800-e2.jpg?f=auto&ts=1790670518281&w=560",
+          "retrieval": "original record; not reverified"
+        }
+      ],
+      "verification_notes": [
+        "Unchanged original record. See original provenance."
+      ],
       "retailer": "Zara",
       "product_url": "https://www.zara.com/ae/en/zw-collection-tailored-blazer-p03811269.html?v1=545490666",
       "verification_timestamp": "2026-12-26T19:46:00+03:00",
@@ -121,16 +289,52 @@
     },
     {
       "product_id": "TALLA-W-011",
+      "source_url": "https://shop.mango.com/ae/en/p/women/blazers/fitted/slim-fit-wool-blazer/37078640/30/00",
+      "verification_date": "2026-12-26",
+      "source_snapshot_age": "today",
+      "source_method": "search_index_page_opened_not_live_http",
+      "image_sources": [
+        {
+          "url": "https://media.mango.com/is/image/punto/37078640-30-002?wid=1920",
+          "retrieval": "original record; not reverified"
+        }
+      ],
+      "verification_notes": [
+        "Unchanged original record. See original provenance."
+      ],
       "retailer": "Mango",
       "product_url": "https://shop.mango.com/ae/en/p/women/blazers/fitted/slim-fit-wool-blazer/37078640/30/00",
       "verification_timestamp": "2026-12-26T19:46:00+03:00",
       "source_crawl_age": "today",
       "collection_method": "web search indexed official retailer page and product-page open",
       "link_verification": "search_index_page_opened_not_live_http",
-      "image_urls": ["https://media.mango.com/is/image/punto/37078640-30-002?wid=1920"]
+      "image_urls": [
+        "https://media.mango.com/is/image/punto/37078640-30-002?wid=1920"
+      ]
     },
     {
       "product_id": "TALLA-W-012",
+      "source_url": "https://www.massimodutti.com/ae/crossed-leather-ballerina-flat-l11584850",
+      "verification_date": "2026-12-26",
+      "source_snapshot_age": "today",
+      "source_method": "search_index_page_opened_not_live_http",
+      "image_sources": [
+        {
+          "url": "https://static.massimodutti.net/assets/public/0038/5d84/bc674818aad9/037012ee80fd/11584850700-o6/11584850700-o6.jpg?f=auto&ts=1793355085780&w=4000",
+          "retrieval": "original record; not reverified"
+        },
+        {
+          "url": "https://static.massimodutti.net/assets/public/2efc/10d3/23834d2c8e02/08fc7b063f85/11584850700-o2/11584850700-o2.jpg?f=auto&ts=1792400369219&w=4000",
+          "retrieval": "original record; not reverified"
+        },
+        {
+          "url": "https://static.massimodutti.net/assets/public/d5dd/8830/b3cc4e47a151/7031523766e3/11584850700-o1/11584850700-o1.jpg?f=auto&ts=1792400367915&w=4000",
+          "retrieval": "original record; not reverified"
+        }
+      ],
+      "verification_notes": [
+        "Unchanged original record. See original provenance."
+      ],
       "retailer": "Massimo Dutti",
       "product_url": "https://www.massimodutti.com/ae/crossed-leather-ballerina-flat-l11584850",
       "verification_timestamp": "2026-12-26T19:46:00+03:00",
@@ -145,6 +349,19 @@
     },
     {
       "product_id": "TALLA-W-013",
+      "source_url": "https://www.zara.com/ae/en/leather-heeled-sandals-p13310810.html",
+      "verification_date": "2026-12-26",
+      "source_snapshot_age": "4 months ago",
+      "source_method": "search_index_page_opened_not_live_http",
+      "image_sources": [
+        {
+          "url": "https://static.zara.net/assets/public/223a/4adc/3020434c9175/fb40384e2cde/13310810800-a1/13310810800-a1.jpg?ts=1781708789986&w=375",
+          "retrieval": "original record; not reverified"
+        }
+      ],
+      "verification_notes": [
+        "Unchanged original record. See original provenance."
+      ],
       "retailer": "Zara",
       "product_url": "https://www.zara.com/ae/en/leather-heeled-sandals-p13310810.html",
       "verification_timestamp": "2026-12-26T19:46:00+03:00",
@@ -157,26 +374,73 @@
     },
     {
       "product_id": "TALLA-W-014",
+      "source_url": "https://www.nm.namshi.com/uae-en/buy-call-it-spring-annabellll-ladies-black-tote-bag/Z86E7F199A47C1CAFDD12Z/p/",
+      "verification_date": "2026-12-26",
+      "source_snapshot_age": "today",
+      "source_method": "search_index_page_opened_not_live_http",
+      "image_sources": [
+        {
+          "url": "https://f.nooncdn.com/p/pzsku/Z86E7F199A47C1CAFDD12Z/45/_/1789392335/c2681b44-824c-4c71-9d3e-89384a89be21.jpg?format=webp&width=800",
+          "retrieval": "original record; not reverified"
+        }
+      ],
+      "verification_notes": [
+        "Unchanged original record. See original provenance."
+      ],
       "retailer": "Namshi",
       "product_url": "https://www.nm.namshi.com/uae-en/buy-call-it-spring-annabellll-ladies-black-tote-bag/Z86E7F199A47C1CAFDD12Z/p/",
       "verification_timestamp": "2026-12-26T19:46:00+03:00",
       "source_crawl_age": "today",
       "collection_method": "web search indexed official retailer page and product-page open",
       "link_verification": "search_index_page_opened_not_live_http",
-      "image_urls": ["https://f.nooncdn.com/p/pzsku/Z86E7F199A47C1CAFDD12Z/45/_/1789392335/c2681b44-824c-4c71-9d3e-89384a89be21.jpg?format=webp&width=800"]
+      "image_urls": [
+        "https://f.nooncdn.com/p/pzsku/Z86E7F199A47C1CAFDD12Z/45/_/1789392335/c2681b44-824c-4c71-9d3e-89384a89be21.jpg?format=webp&width=800"
+      ]
     },
     {
       "product_id": "TALLA-W-015",
+      "source_url": "https://www.namshi.com/uae-en/buy-amirah-beige-ready-to-wear-hijab/Z55C5BEE52095D5A8517BZ/p/",
+      "verification_date": "2026-12-26",
+      "source_snapshot_age": "7 months ago",
+      "source_method": "search_index_page_opened_not_live_http",
+      "image_sources": [
+        {
+          "url": "https://f.nooncdn.com/p/pzsku/Z55C5BEE52095D5A8517BZ/45/_/1773835060/ed9b7e5d-a199-45d6-af3f-b99f56f26b50.jpg?format=webp&width=800",
+          "retrieval": "original record; not reverified"
+        }
+      ],
+      "verification_notes": [
+        "Unchanged original record. See original provenance."
+      ],
       "retailer": "Namshi",
       "product_url": "https://www.namshi.com/uae-en/buy-amirah-beige-ready-to-wear-hijab/Z55C5BEE52095D5A8517BZ/p/",
       "verification_timestamp": "2026-12-26T19:46:00+03:00",
       "source_crawl_age": "7 months ago",
       "collection_method": "web search indexed official retailer page and product-page open",
       "link_verification": "search_index_page_opened_not_live_http",
-      "image_urls": ["https://f.nooncdn.com/p/pzsku/Z55C5BEE52095D5A8517BZ/45/_/1773835060/ed9b7e5d-a199-45d6-af3f-b99f56f26b50.jpg?format=webp&width=800"]
+      "image_urls": [
+        "https://f.nooncdn.com/p/pzsku/Z55C5BEE52095D5A8517BZ/45/_/1773835060/ed9b7e5d-a199-45d6-af3f-b99f56f26b50.jpg?format=webp&width=800"
+      ]
     },
     {
       "product_id": "TALLA-M-001",
+      "source_url": "https://www.massimodutti.com/ae/100-linen-regular-fit-stand-collar-shirt-l01972283?pelement=61729270",
+      "verification_date": "2026-12-26",
+      "source_snapshot_age": "today",
+      "source_method": "search_index_page_opened_not_live_http",
+      "image_sources": [
+        {
+          "url": "https://static.massimodutti.net/assets/public/f62b/72c2/e0414cce8c70/992688acd956/01972283250-o6/01972283250-o6.jpg?f=auto&ts=1777361346979&w=4000",
+          "retrieval": "original record; not reverified"
+        },
+        {
+          "url": "https://static.massimodutti.net/assets/public/ef9d/5ec0/ed634dbb8fd8/a1c2dd51a78f/01972283250-o7/01972283250-o7.jpg?f=auto&ts=1777361348422&w=4000",
+          "retrieval": "original record; not reverified"
+        }
+      ],
+      "verification_notes": [
+        "Unchanged original record. See original provenance."
+      ],
       "retailer": "Massimo Dutti",
       "product_url": "https://www.massimodutti.com/ae/100-linen-regular-fit-stand-collar-shirt-l01972283?pelement=61729270",
       "verification_timestamp": "2026-12-26T19:46:00+03:00",
@@ -190,6 +454,27 @@
     },
     {
       "product_id": "TALLA-M-002",
+      "source_url": "https://www.massimodutti.com/ae/regular-fit-100-linen-delave-shirt-l01974285?pelement=61729608",
+      "verification_date": "2026-12-26",
+      "source_snapshot_age": "today",
+      "source_method": "search_index_page_opened_not_live_http",
+      "image_sources": [
+        {
+          "url": "https://static.massimodutti.net/assets/public/fbd5/3f08/b99b44819f4d/cf9eecc620b6/01974285710-o6/01974285710-o6.jpg?f=auto&ts=1779186005965&w=4000",
+          "retrieval": "original record; not reverified"
+        },
+        {
+          "url": "https://static.massimodutti.net/assets/public/133c/27a0/0c9f418ab3cb/ebcdce038ef7/01974285710-o7/01974285710-o7.jpg?f=auto&ts=1779186008935&w=4000",
+          "retrieval": "original record; not reverified"
+        },
+        {
+          "url": "https://static.massimodutti.net/assets/public/e3ec/a3a6/e2984e0badcf/15749c81bb85/01974285710-o1/01974285710-o1.jpg?f=auto&ts=1778837924626&w=4000",
+          "retrieval": "original record; not reverified"
+        }
+      ],
+      "verification_notes": [
+        "Unchanged original record. See original provenance."
+      ],
       "retailer": "Massimo Dutti",
       "product_url": "https://www.massimodutti.com/ae/regular-fit-100-linen-delave-shirt-l01974285?pelement=61729608",
       "verification_timestamp": "2026-12-26T19:46:00+03:00",
@@ -204,6 +489,19 @@
     },
     {
       "product_id": "TALLA-M-003",
+      "source_url": "https://shop.mango.com/ae/en/p/men/shirts/linen/linen-cotton-blend-stripe-shirt/37082889/11/00",
+      "verification_date": "2026-12-26",
+      "source_snapshot_age": "4 days ago",
+      "source_method": "search_index_page_opened_not_live_http",
+      "image_sources": [
+        {
+          "url": "https://media.mango.com/is/image/punto/37082889-11-001?wid=2048",
+          "retrieval": "original record; not reverified"
+        }
+      ],
+      "verification_notes": [
+        "Unchanged original record. See original provenance."
+      ],
       "retailer": "Mango",
       "product_url": "https://shop.mango.com/ae/en/p/men/shirts/linen/linen-cotton-blend-stripe-shirt/37082889/11/00",
       "verification_timestamp": "2026-12-26T19:46:00+03:00",
@@ -216,6 +514,27 @@
     },
     {
       "product_id": "TALLA-M-004",
+      "source_url": "https://www.zara.com/ae/en/regular-fit-cotton-blend-knit-polo-shirt-p06674445.html",
+      "verification_date": "2026-12-26",
+      "source_snapshot_age": "today",
+      "source_method": "search_index_page_opened_not_live_http",
+      "image_sources": [
+        {
+          "url": "https://static.zara.net/assets/public/181c/a649/ee7c4b78a239/5f62a50ba419/06674445422-a1/06674445422-a1.jpg?f=auto&ts=1790669411553&w=560",
+          "retrieval": "original record; not reverified"
+        },
+        {
+          "url": "https://static.zara.net/assets/public/053f/e3a9/9a724e67a2af/407a000bc86d/06674445422-a2/06674445422-a2.jpg?f=auto&ts=1790669411054&w=560",
+          "retrieval": "original record; not reverified"
+        },
+        {
+          "url": "https://static.zara.net/assets/public/61f8/1f7c/8e0d4077b974/fe2b2eac9be8/06674445422-a5/06674445422-a5.jpg?f=auto&ts=1790669410867&w=560",
+          "retrieval": "original record; not reverified"
+        }
+      ],
+      "verification_notes": [
+        "Unchanged original record. See original provenance."
+      ],
       "retailer": "Zara",
       "product_url": "https://www.zara.com/ae/en/regular-fit-cotton-blend-knit-polo-shirt-p06674445.html",
       "verification_timestamp": "2026-12-26T19:46:00+03:00",
@@ -230,16 +549,44 @@
     },
     {
       "product_id": "TALLA-M-005",
+      "source_url": "https://shop.mango.com/ae/en/p/men/polos/knitwear/100-cotton-knitted-polo-structure/37037772/49/00",
+      "verification_date": "2026-12-26",
+      "source_snapshot_age": "3 days ago",
+      "source_method": "search_index_page_opened_not_live_http",
+      "image_sources": [
+        {
+          "url": "https://media.mango.com/is/image/punto/37037772-49-002?wid=1920",
+          "retrieval": "original record; not reverified"
+        }
+      ],
+      "verification_notes": [
+        "Unchanged original record. See original provenance."
+      ],
       "retailer": "Mango",
       "product_url": "https://shop.mango.com/ae/en/p/men/polos/knitwear/100-cotton-knitted-polo-structure/37037772/49/00",
       "verification_timestamp": "2026-12-26T19:46:00+03:00",
       "source_crawl_age": "3 days ago",
       "collection_method": "web search indexed official retailer page and product-page open",
       "link_verification": "search_index_page_opened_not_live_http",
-      "image_urls": ["https://media.mango.com/is/image/punto/37037772-49-002?wid=1920"]
+      "image_urls": [
+        "https://media.mango.com/is/image/punto/37037772-49-002?wid=1920"
+      ]
     },
     {
       "product_id": "TALLA-M-006",
+      "source_url": "https://shop.mango.com/ae/en/p/men/trousers/regular-fit/regular-fit-wool-blend-trousers-with-pleats/37007888/95/00",
+      "verification_date": "2026-12-26",
+      "source_snapshot_age": "today",
+      "source_method": "search_index_page_opened_not_live_http",
+      "image_sources": [
+        {
+          "url": "https://media.mango.com/is/image/punto/37007888-95-030?wid=2048",
+          "retrieval": "original record; not reverified"
+        }
+      ],
+      "verification_notes": [
+        "Unchanged original record. See original provenance."
+      ],
       "retailer": "Mango",
       "product_url": "https://shop.mango.com/ae/en/p/men/trousers/regular-fit/regular-fit-wool-blend-trousers-with-pleats/37007888/95/00",
       "verification_timestamp": "2026-12-26T19:46:00+03:00",
@@ -252,16 +599,52 @@
     },
     {
       "product_id": "TALLA-M-007",
+      "source_url": "https://shop.mango.com/ae/en/p/men/trousers/linen/slim-fit-100-linen-trousers/37097771/32/00",
+      "verification_date": "2026-12-26",
+      "source_snapshot_age": "yesterday",
+      "source_method": "search_index_page_opened_not_live_http",
+      "image_sources": [
+        {
+          "url": "https://media.mango.com/is/image/punto/37097771-32-002?wid=1920",
+          "retrieval": "original record; not reverified"
+        }
+      ],
+      "verification_notes": [
+        "Unchanged original record. See original provenance."
+      ],
       "retailer": "Mango",
       "product_url": "https://shop.mango.com/ae/en/p/men/trousers/linen/slim-fit-100-linen-trousers/37097771/32/00",
       "verification_timestamp": "2026-12-26T19:46:00+03:00",
       "source_crawl_age": "yesterday",
       "collection_method": "web search indexed official retailer page and product-page open",
       "link_verification": "search_index_page_opened_not_live_http",
-      "image_urls": ["https://media.mango.com/is/image/punto/37097771-32-002?wid=1920"]
+      "image_urls": [
+        "https://media.mango.com/is/image/punto/37097771-32-002?wid=1920"
+      ]
     },
     {
       "product_id": "TALLA-M-008",
+      "source_url": "https://www.zara.com/ae/en/comfort-slim-fit-trousers-p06861331.html",
+      "verification_date": "2026-12-26",
+      "source_snapshot_age": "yesterday",
+      "source_method": "search_index_page_opened_not_live_http",
+      "image_sources": [
+        {
+          "url": "https://static.zara.net/assets/public/1c20/f9a9/251f4935bec8/fff8c812d9fb/06861331401-p/06861331401-p.jpg?f=auto&ts=1794914708067&w=560",
+          "retrieval": "original record; not reverified"
+        },
+        {
+          "url": "https://static.zara.net/assets/public/91ce/679e/616043f6b072/9c9a93d9e40f/06861331401-a1/06861331401-a1.jpg?f=auto&ts=1794914707718&w=560",
+          "retrieval": "original record; not reverified"
+        },
+        {
+          "url": "https://static.zara.net/assets/public/ffa0/b2fa/8ccc43728d18/a8e1c1b4229c/06861331401-a4/06861331401-a4.jpg?f=auto&ts=1794914705288&w=560",
+          "retrieval": "original record; not reverified"
+        }
+      ],
+      "verification_notes": [
+        "Unchanged original record. See original provenance."
+      ],
       "retailer": "Zara",
       "product_url": "https://www.zara.com/ae/en/comfort-slim-fit-trousers-p06861331.html",
       "verification_timestamp": "2026-12-26T19:46:00+03:00",
@@ -276,6 +659,27 @@
     },
     {
       "product_id": "TALLA-M-009",
+      "source_url": "https://www.zara.com/ae/en/loose-fit-jeans-p03409407.html",
+      "verification_date": "2026-12-26",
+      "source_snapshot_age": "2 days ago",
+      "source_method": "search_index_page_opened_not_live_http",
+      "image_sources": [
+        {
+          "url": "https://static.zara.net/assets/public/38f2/823d/17984b94a2c7/63fc84f38792/03409407427-p/03409407427-p.jpg?f=auto&ts=1785919815145&w=560",
+          "retrieval": "original record; not reverified"
+        },
+        {
+          "url": "https://static.zara.net/assets/public/981d/4303/f7ea43129599/afc3ced8b644/03409407427-a1/03409407427-a1.jpg?f=auto&ts=1785919814766&w=560",
+          "retrieval": "original record; not reverified"
+        },
+        {
+          "url": "https://static.zara.net/assets/public/71aa/1ad2/56374ba485b9/1c980439da97/03409407427-a4/03409407427-a4.jpg?f=auto&ts=1785919814844&w=560",
+          "retrieval": "original record; not reverified"
+        }
+      ],
+      "verification_notes": [
+        "Unchanged original record. See original provenance."
+      ],
       "retailer": "Zara",
       "product_url": "https://www.zara.com/ae/en/loose-fit-jeans-p03409407.html",
       "verification_timestamp": "2026-12-26T19:46:00+03:00",
@@ -290,6 +694,27 @@
     },
     {
       "product_id": "TALLA-M-010",
+      "source_url": "https://www.zara.com/ae/en/washed-effect-relaxed-fit-suit-blazer-p06786011.html",
+      "verification_date": "2026-12-26",
+      "source_snapshot_age": "yesterday",
+      "source_method": "search_index_page_opened_not_live_http",
+      "image_sources": [
+        {
+          "url": "https://static.zara.net/assets/public/41e6/af3d/1ee94c26b2ac/38c48e483cea/06786011806-p/06786011806-p.jpg?f=auto&ts=1786365740373&w=560",
+          "retrieval": "original record; not reverified"
+        },
+        {
+          "url": "https://static.zara.net/assets/public/cc5a/37f8/0bdc4e87b32f/4f205b15b4c2/06786011806-a1/06786011806-a1.jpg?f=auto&ts=1786357380672&w=560",
+          "retrieval": "original record; not reverified"
+        },
+        {
+          "url": "https://static.zara.net/assets/public/4760/7747/d1f6450c8d20/63d07c99f822/06786011806-a4/06786011806-a4.jpg?f=auto&ts=1786357382424&w=560",
+          "retrieval": "original record; not reverified"
+        }
+      ],
+      "verification_notes": [
+        "Unchanged original record. See original provenance."
+      ],
       "retailer": "Zara",
       "product_url": "https://www.zara.com/ae/en/washed-effect-relaxed-fit-suit-blazer-p06786011.html",
       "verification_timestamp": "2026-12-26T19:46:00+03:00",
@@ -304,6 +729,27 @@
     },
     {
       "product_id": "TALLA-M-011",
+      "source_url": "https://www.massimodutti.com/ae/structured-cool-wool-blazer-l02584397",
+      "verification_date": "2026-12-26",
+      "source_snapshot_age": "today",
+      "source_method": "search_index_page_opened_not_live_http",
+      "image_sources": [
+        {
+          "url": "https://static.massimodutti.net/assets/public/2487/fe41/d8e94485b6f3/54a563ccead9/02584397462-o6/02584397462-o6.jpg?f=auto&ts=1792749135280&w=4000",
+          "retrieval": "original record; not reverified"
+        },
+        {
+          "url": "https://static.massimodutti.net/assets/public/812c/4d93/41214f33af9f/865578d4895b/02584397462-o7/02584397462-o7.jpg?f=auto&ts=1792749139437&w=4000",
+          "retrieval": "original record; not reverified"
+        },
+        {
+          "url": "https://static.massimodutti.net/assets/public/2a2d/4e9f/ed3f4a109ec0/a6b2bd2e3614/02584397462-o1/02584397462-o1.jpg?f=auto&ts=1782989171226&w=4000",
+          "retrieval": "original record; not reverified"
+        }
+      ],
+      "verification_notes": [
+        "Unchanged original record. See original provenance."
+      ],
       "retailer": "Massimo Dutti",
       "product_url": "https://www.massimodutti.com/ae/structured-cool-wool-blazer-l02584397",
       "verification_timestamp": "2026-12-26T19:46:00+03:00",
@@ -318,16 +764,52 @@
     },
     {
       "product_id": "TALLA-M-012",
+      "source_url": "https://www.nm.namshi.com/uae-en/buy-styli-white-lace-up-minimal-court-sneakers/Z7E6E2FD6A2862EA54FE6Z/p/",
+      "verification_date": "2026-12-26",
+      "source_snapshot_age": "today",
+      "source_method": "search_index_page_opened_not_live_http",
+      "image_sources": [
+        {
+          "url": "https://f.nooncdn.com/p/pzsku/Z7E6E2FD6A2862EA54FE6Z/45/_/1789372648/6e816842-8948-44ae-92c8-8a7e33d8fc5a.jpg?format=webp&width=800",
+          "retrieval": "original record; not reverified"
+        }
+      ],
+      "verification_notes": [
+        "Unchanged original record. See original provenance."
+      ],
       "retailer": "Namshi",
       "product_url": "https://www.nm.namshi.com/uae-en/buy-styli-white-lace-up-minimal-court-sneakers/Z7E6E2FD6A2862EA54FE6Z/p/",
       "verification_timestamp": "2026-12-26T19:46:00+03:00",
       "source_crawl_age": "today",
       "collection_method": "web search indexed official retailer page and product-page open",
       "link_verification": "search_index_page_opened_not_live_http",
-      "image_urls": ["https://f.nooncdn.com/p/pzsku/Z7E6E2FD6A2862EA54FE6Z/45/_/1789372648/6e816842-8948-44ae-92c8-8a7e33d8fc5a.jpg?format=webp&width=800"]
+      "image_urls": [
+        "https://f.nooncdn.com/p/pzsku/Z7E6E2FD6A2862EA54FE6Z/45/_/1789372648/6e816842-8948-44ae-92c8-8a7e33d8fc5a.jpg?format=webp&width=800"
+      ]
     },
     {
       "product_id": "TALLA-M-013",
+      "source_url": "https://www.zara.com/ae/en/penny-dress-loafers-p12629720.html?v1=545490365",
+      "verification_date": "2026-12-26",
+      "source_snapshot_age": "yesterday",
+      "source_method": "search_index_page_opened_not_live_http",
+      "image_sources": [
+        {
+          "url": "https://static.zara.net/assets/public/1c33/0c76/773843de9064/550ec04c86a9/12629720800-a2/12629720800-a2.jpg?f=auto&ts=1787827503918&w=560",
+          "retrieval": "original record; not reverified"
+        },
+        {
+          "url": "https://static.zara.net/assets/public/f5b1/95a6/15144d1e8f11/233ad427867b/12629720800-a1/12629720800-a1.jpg?f=auto&ts=1787827504056&w=560",
+          "retrieval": "original record; not reverified"
+        },
+        {
+          "url": "https://static.zara.net/assets/public/e372/8a2e/068f42f0a5ff/2348bf2b6e06/12629720800-e2/12629720800-e2.jpg?f=auto&ts=1797435937342&w=560",
+          "retrieval": "original record; not reverified"
+        }
+      ],
+      "verification_notes": [
+        "Unchanged original record. See original provenance."
+      ],
       "retailer": "Zara",
       "product_url": "https://www.zara.com/ae/en/penny-dress-loafers-p12629720.html?v1=545490365",
       "verification_timestamp": "2026-12-26T19:46:00+03:00",
@@ -342,6 +824,27 @@
     },
     {
       "product_id": "TALLA-M-014",
+      "source_url": "https://www.zara.com/ae/en/plain-100-leather-belt-p01736236.html",
+      "verification_date": "2026-12-26",
+      "source_snapshot_age": "today",
+      "source_method": "search_index_page_opened_not_live_http",
+      "image_sources": [
+        {
+          "url": "https://static.zara.net/assets/public/b63d/af4f/2367476c9df7/8b2cf522d0e6/01736236700-p/01736236700-p.jpg?f=auto&ts=1793785850088&w=560",
+          "retrieval": "original record; not reverified"
+        },
+        {
+          "url": "https://static.zara.net/assets/public/25e9/a8e4/c2144d698e67/69e754a701e4/01736236700-e1/01736236700-e1.jpg?f=auto&ts=1793700266593&w=560",
+          "retrieval": "original record; not reverified"
+        },
+        {
+          "url": "https://static.zara.net/assets/public/eb46/397c/e0014d3a9fbb/93b2aba91669/01736236700-e3/01736236700-e3.jpg?f=auto&ts=1793700266528&w=560",
+          "retrieval": "original record; not reverified"
+        }
+      ],
+      "verification_notes": [
+        "Unchanged original record. See original provenance."
+      ],
       "retailer": "Zara",
       "product_url": "https://www.zara.com/ae/en/plain-100-leather-belt-p01736236.html",
       "verification_timestamp": "2026-12-26T19:46:00+03:00",
@@ -356,6 +859,27 @@
     },
     {
       "product_id": "TALLA-M-015",
+      "source_url": "https://www.zara.com/ae/en/contrast-embroidery-cap-p03920313.html?v1=545485954",
+      "verification_date": "2026-12-26",
+      "source_snapshot_age": "today",
+      "source_method": "search_index_page_opened_not_live_http",
+      "image_sources": [
+        {
+          "url": "https://static.zara.net/assets/public/36bc/fa4d/e22c407aa638/aff699bdb936/03920313700-a1/03920313700-a1.jpg?f=auto&ts=1779205403876&w=560",
+          "retrieval": "original record; not reverified"
+        },
+        {
+          "url": "https://static.zara.net/assets/public/5566/ce7f/3e154077936d/46ff7e6c977e/03920313700-a2/03920313700-a2.jpg?f=auto&ts=1779205403346&w=560",
+          "retrieval": "original record; not reverified"
+        },
+        {
+          "url": "https://static.zara.net/assets/public/449a/5732/f5ad4ecfa383/ba5f791b873c/03920313700-e2/03920313700-e2.jpg?f=auto&ts=1784530579175&w=560",
+          "retrieval": "original record; not reverified"
+        }
+      ],
+      "verification_notes": [
+        "Unchanged original record. See original provenance."
+      ],
       "retailer": "Zara",
       "product_url": "https://www.zara.com/ae/en/contrast-embroidery-cap-p03920313.html?v1=545485954",
       "verification_timestamp": "2026-12-26T19:46:00+03:00",
@@ -366,6 +890,839 @@
         "https://static.zara.net/assets/public/36bc/fa4d/e22c407aa638/aff699bdb936/03920313700-a1/03920313700-a1.jpg?f=auto&ts=1779205403876&w=560",
         "https://static.zara.net/assets/public/5566/ce7f/3e154077936d/46ff7e6c977e/03920313700-a2/03920313700-a2.jpg?f=auto&ts=1779205403346&w=560",
         "https://static.zara.net/assets/public/449a/5732/f5ad4ecfa383/ba5f791b873c/03920313700-e2/03920313700-e2.jpg?f=auto&ts=1784530579175&w=560"
+      ]
+    },
+    {
+      "product_id": "TALLA-W-016",
+      "source_url": "https://www.nm.namshi.com/uae-en/buy-busem-busem-plain-crew-neck-cotton-t-shirt/ZB6FF12190060DD754BC4Z/p/",
+      "verification_date": "2026-12-28",
+      "source_snapshot_age": "4 days ago",
+      "source_ref": "turn128032398view0",
+      "source_method": "search_index_page_opened_not_live_http",
+      "image_sources": [],
+      "verification_notes": [
+        "Retailer indexed AED price; promotion and inventory may change.",
+        "No matching direct image URL verified.",
+        "Commercial data, image reuse and AI editing permissions not verified."
+      ],
+      "retailer": "Namshi",
+      "product_url": "https://www.nm.namshi.com/uae-en/buy-busem-busem-plain-crew-neck-cotton-t-shirt/ZB6FF12190060DD754BC4Z/p/",
+      "verification_timestamp": "2026-12-28T16:30:00+03:00",
+      "source_crawl_age": "4 days ago",
+      "collection_method": "web search indexed official retailer page and product-page open",
+      "link_verification": "search_index_page_opened_not_live_http",
+      "image_urls": [
+        "https://f.nooncdn.com/p/pzsku/ZB6FF12190060DD754BC4Z/45/_/1790987508/92e31406-f279-464f-b43c-a8baa73d2df7.jpg?format=webp&width=800"
+      ]
+    },
+    {
+      "product_id": "TALLA-W-017",
+      "source_url": "https://shop.mango.com/ae/en/p/women/shirts---blouses/long-sleeve/slim-fit-poplin-shirt/37054068/82/00",
+      "verification_date": "2026-12-28",
+      "source_snapshot_age": "last week",
+      "source_ref": "turn667083326view0",
+      "source_method": "search_index_page_opened_not_live_http",
+      "image_sources": [
+        {
+          "url": "https://media.mango.com/is/image/punto/37054068-82-002?wid=2048",
+          "retrieval": "retrieval_failed"
+        },
+        {
+          "url": "https://media.mango.com/is/image/punto/37054068-82-900?wid=2048",
+          "retrieval": "retrieval_failed"
+        }
+      ],
+      "verification_notes": [
+        "Retailer indexed AED price; promotion and inventory may change.",
+        "Retailer linked image URL found but image retrieval failed; do not assume accessible.",
+        "Commercial data, image reuse and AI editing permissions not verified."
+      ],
+      "retailer": "Mango",
+      "product_url": "https://shop.mango.com/ae/en/p/women/shirts---blouses/long-sleeve/slim-fit-poplin-shirt/37054068/82/00",
+      "verification_timestamp": "2026-12-28T16:30:00+03:00",
+      "source_crawl_age": "last week",
+      "collection_method": "web search indexed official retailer page and product-page open",
+      "link_verification": "search_index_page_opened_not_live_http",
+      "image_urls": [
+        "https://media.mango.com/is/image/punto/37054068-82-002?wid=2048"
+      ]
+    },
+    {
+      "product_id": "TALLA-W-018",
+      "source_url": "https://www.namshi.com/uae-en/buy-h-m-pintucked-cotton-blouse/Z5A74202EAF7215BD49B6Z/p/",
+      "verification_date": "2026-12-28",
+      "source_snapshot_age": "6 months ago",
+      "source_ref": "turn497099893view0",
+      "source_method": "search_index_page_opened_not_live_http",
+      "image_sources": [],
+      "verification_notes": [
+        "Retailer indexed AED price; promotion and inventory may change.",
+        "No matching direct image URL verified.",
+        "Commercial data, image reuse and AI editing permissions not verified."
+      ],
+      "retailer": "Namshi",
+      "product_url": "https://www.namshi.com/uae-en/buy-h-m-pintucked-cotton-blouse/Z5A74202EAF7215BD49B6Z/p/",
+      "verification_timestamp": "2026-12-28T16:30:00+03:00",
+      "source_crawl_age": "6 months ago",
+      "collection_method": "web search indexed official retailer page and product-page open",
+      "link_verification": "search_index_page_opened_not_live_http",
+      "image_urls": [
+        "https://f.nooncdn.com/p/pzsku/Z5A74202EAF7215BD49B6Z/31571/_/1797456586/3b13465a-c89b-482d-8530-a42396b3b8ba.jpg?format=webp&width=800",
+        "https://f.nooncdn.com/p/pzsku/Z5A74202EAF7215BD49B6Z/31571/_/1797456591/0896f151-dbb2-491e-a86c-ea23889d579b.jpg?format=webp&width=800"
+      ]
+    },
+    {
+      "product_id": "TALLA-W-019",
+      "source_url": "https://www.massimodutti.com/ae/poplin-shirt-with-button-detail-l05155855?pelement=70376519",
+      "verification_date": "2026-12-28",
+      "source_snapshot_age": "today",
+      "source_ref": "turn942453054view0",
+      "source_method": "search_index_page_opened_not_live_http",
+      "image_sources": [
+        {
+          "url": "https://static.massimodutti.net/assets/public/d80e/2c06/a4a049d8ba20/21163b709df4/05155855321-o6/05155855321-o6.jpg?f=auto&ts=1795598263293&w=4000",
+          "retrieval": "returned_image_response"
+        },
+        {
+          "url": "https://static.massimodutti.net/assets/public/de5f/e362/25d34346a929/4387f5cf84a0/05155855321-o7/05155855321-o7.jpg?f=auto&ts=1795598265249&w=4000",
+          "retrieval": "returned_image_response"
+        }
+      ],
+      "verification_notes": [
+        "Retailer indexed AED price; promotion and inventory may change.",
+        "Image URL returned from product-specific retailer link; visual suitability and rights require review.",
+        "Commercial data, image reuse and AI editing permissions not verified."
+      ],
+      "retailer": "Massimo Dutti",
+      "product_url": "https://www.massimodutti.com/ae/poplin-shirt-with-button-detail-l05155855?pelement=70376519",
+      "verification_timestamp": "2026-12-28T16:30:00+03:00",
+      "source_crawl_age": "today",
+      "collection_method": "web search indexed official retailer page and product-page open",
+      "link_verification": "search_index_page_opened_not_live_http",
+      "image_urls": [
+        "https://static.massimodutti.net/assets/public/d80e/2c06/a4a049d8ba20/21163b709df4/05155855321-o6/05155855321-o6.jpg?f=auto&ts=1795598263293&w=4000",
+        "https://static.massimodutti.net/assets/public/de5f/e362/25d34346a929/4387f5cf84a0/05155855321-o7/05155855321-o7.jpg?f=auto&ts=1795598265249&w=4000"
+      ]
+    },
+    {
+      "product_id": "TALLA-W-020",
+      "source_url": "https://www.namshi.com/uae-en/buy-styli-women-flowy-straight-leg-jeans/Z748B4BAC7D8062CD5370Z/p/",
+      "verification_date": "2026-12-28",
+      "source_snapshot_age": "3 months ago",
+      "source_ref": "turn181643427search1",
+      "source_method": "search_index_only_product_page_not_opened",
+      "image_sources": [],
+      "verification_notes": [
+        "Retailer indexed AED price; promotion and inventory may change.",
+        "No matching direct image URL verified.",
+        "Commercial data, image reuse and AI editing permissions not verified."
+      ],
+      "retailer": "Namshi",
+      "product_url": "https://www.namshi.com/uae-en/buy-styli-women-flowy-straight-leg-jeans/Z748B4BAC7D8062CD5370Z/p/",
+      "verification_timestamp": "2026-12-28T16:30:00+03:00",
+      "source_crawl_age": "3 months ago",
+      "collection_method": "web search indexed official retailer product page",
+      "link_verification": "search_index_only_product_page_not_opened",
+      "image_urls": [
+        "https://f.nooncdn.com/p/pzsku/Z748B4BAC7D8062CD5370Z/45/1768205799/846763c7-ddfa-4a45-b836-f0888ecdb0c2.jpg?format=webp&width=800"
+      ]
+    },
+    {
+      "product_id": "TALLA-W-021",
+      "source_url": "https://shop.mango.com/ae/en/p/women/trousers/casual/straight-fit-pleated-trousers/37094428/92/00",
+      "verification_date": "2026-12-28",
+      "source_snapshot_age": "last week",
+      "source_ref": "turn277711867view0",
+      "source_method": "search_index_page_opened_not_live_http",
+      "image_sources": [
+        {
+          "url": "https://media.mango.com/is/image/punto/37094428-92-001?wid=2048",
+          "retrieval": "retrieval_failed"
+        },
+        {
+          "url": "https://media.mango.com/is/image/punto/37094428-92-002?wid=2048",
+          "retrieval": "retrieval_failed"
+        }
+      ],
+      "verification_notes": [
+        "Retailer indexed AED price; promotion and inventory may change.",
+        "Retailer linked image URL found but image retrieval failed; do not assume accessible.",
+        "Commercial data, image reuse and AI editing permissions not verified."
+      ],
+      "retailer": "Mango",
+      "product_url": "https://shop.mango.com/ae/en/p/women/trousers/casual/straight-fit-pleated-trousers/37094428/92/00",
+      "verification_timestamp": "2026-12-28T16:30:00+03:00",
+      "source_crawl_age": "last week",
+      "collection_method": "web search indexed official retailer page and product-page open",
+      "link_verification": "search_index_page_opened_not_live_http",
+      "image_urls": [
+        "https://media.mango.com/is/image/punto/37094428-92-002?wid=1920"
+      ]
+    },
+    {
+      "product_id": "TALLA-W-022",
+      "source_url": "https://www.namshi.com/uae-en/buy-styli-styli-plus-black-wide-leg-trousers/Z16E3DBE94DF0DC2EDB3AZ/p/",
+      "verification_date": "2026-12-29",
+      "source_snapshot_age": "2 weeks ago",
+      "source_ref": "turn106909396search0",
+      "source_method": "search_index_only_product_page_not_opened",
+      "image_sources": [
+        {
+          "url": "https://f.nooncdn.com/p/pzsku/Z16E3DBE94DF0DC2EDB3AZ/45/1756712044/de2404c0-4e74-4f72-9497-913beeb478a6.jpg?format=webp&width=800",
+          "retrieval": "returned_image_response"
+        },
+        {
+          "url": "https://f.nooncdn.com/p/pzsku/Z16E3DBE94DF0DC2EDB3AZ/45/1756712044/a4001af2-9541-444b-934f-71d83b891790.jpg?format=webp&width=800",
+          "retrieval": "returned_image_response"
+        }
+      ],
+      "verification_notes": [
+        "Newer 29 December indexed listing reports AED 31 (was AED 89); older opened page reported AED 66. Images are from the older matching listing. Recheck price.",
+        "Image URL returned from product-specific retailer link; visual suitability and rights require review.",
+        "Commercial data, image reuse and AI editing permissions not verified."
+      ],
+      "retailer": "Namshi",
+      "product_url": "https://www.namshi.com/uae-en/buy-styli-styli-plus-black-wide-leg-trousers/Z16E3DBE94DF0DC2EDB3AZ/p/",
+      "verification_timestamp": "2026-12-29T15:38:00+03:00",
+      "source_crawl_age": "2 weeks ago",
+      "collection_method": "web search indexed official retailer product page",
+      "link_verification": "search_index_only_product_page_not_opened",
+      "image_urls": [
+        "https://f.nooncdn.com/p/pzsku/Z16E3DBE94DF0DC2EDB3AZ/45/1756712044/de2404c0-4e74-4f72-9497-913beeb478a6.jpg?format=webp&width=800",
+        "https://f.nooncdn.com/p/pzsku/Z16E3DBE94DF0DC2EDB3AZ/45/1756712044/a4001af2-9541-444b-934f-71d83b891790.jpg?format=webp&width=800"
+      ]
+    },
+    {
+      "product_id": "TALLA-W-023",
+      "source_url": "https://www.namshi.com/uae-en/buy-take-two-women-black-straight-leg-trousers/ZD5C7527EF9A7EFADD405Z/p/",
+      "verification_date": "2026-12-28",
+      "source_snapshot_age": "4 months ago",
+      "source_ref": "turn122562727view0",
+      "source_method": "search_index_page_opened_not_live_http",
+      "image_sources": [],
+      "verification_notes": [
+        "Retailer indexed AED price; promotion and inventory may change.",
+        "No matching direct image URL verified.",
+        "Commercial data, image reuse and AI editing permissions not verified."
+      ],
+      "retailer": "Namshi",
+      "product_url": "https://www.namshi.com/uae-en/buy-take-two-women-black-straight-leg-trousers/ZD5C7527EF9A7EFADD405Z/p/",
+      "verification_timestamp": "2026-12-28T16:30:00+03:00",
+      "source_crawl_age": "4 months ago",
+      "collection_method": "web search indexed official retailer page and product-page open",
+      "link_verification": "search_index_page_opened_not_live_http",
+      "image_urls": [
+        "https://f.nooncdn.com/p/pzsku/ZD5C7527EF9A7EFADD405Z/45/1762352671/20231ad6-a485-4b46-bc9c-587a5b34d583.jpg?format=webp&width=800"
+      ]
+    },
+    {
+      "product_id": "TALLA-W-024",
+      "source_url": "https://www.namshi.com/uae-en/buy-styli-pleated-satin-midi-skirt-with-side-slit-detail/ZD43F64E028B9AB3EAE01Z/p/",
+      "verification_date": "2026-12-28",
+      "source_snapshot_age": "2 months ago",
+      "source_ref": "turn539408289search0",
+      "source_method": "search_index_only_product_page_not_opened",
+      "image_sources": [],
+      "verification_notes": [
+        "Retailer indexed AED price; promotion and inventory may change.",
+        "No matching direct image URL verified.",
+        "Commercial data, image reuse and AI editing permissions not verified."
+      ],
+      "retailer": "Namshi",
+      "product_url": "https://www.namshi.com/uae-en/buy-styli-pleated-satin-midi-skirt-with-side-slit-detail/ZD43F64E028B9AB3EAE01Z/p/",
+      "verification_timestamp": "2026-12-28T16:30:00+03:00",
+      "source_crawl_age": "2 months ago",
+      "collection_method": "web search indexed official retailer product page",
+      "link_verification": "search_index_only_product_page_not_opened",
+      "image_urls": [
+        "https://f.nooncdn.com/p/pzsku/ZD43F64E028B9AB3EAE01Z/45/_/1740664577/78cf5f92-7ee6-4515-9f7f-2f6de91076de.jpg?format=webp&width=800"
+      ]
+    },
+    {
+      "product_id": "TALLA-W-025",
+      "source_url": "https://shop.mango.com/ae/en/p/women/skirts/long/checked-pleated-skirt/37095860/30/01",
+      "verification_date": "2026-12-28",
+      "source_snapshot_age": "last week",
+      "source_ref": "turn917477420view0",
+      "source_method": "search_index_page_opened_not_live_http",
+      "image_sources": [
+        {
+          "url": "https://media.mango.com/is/image/punto/37095860-30-900?wid=2048",
+          "retrieval": "returned_image_response"
+        },
+        {
+          "url": "https://media.mango.com/is/image/punto/37095860-30-102?wid=2048",
+          "retrieval": "retrieval_failed"
+        }
+      ],
+      "verification_notes": [
+        "Retailer indexed AED price; promotion and inventory may change.",
+        "Image URL returned from product-specific retailer link; visual suitability and rights require review.",
+        "Commercial data, image reuse and AI editing permissions not verified."
+      ],
+      "retailer": "Mango",
+      "product_url": "https://shop.mango.com/ae/en/p/women/skirts/long/checked-pleated-skirt/37095860/30/01",
+      "verification_timestamp": "2026-12-28T16:30:00+03:00",
+      "source_crawl_age": "last week",
+      "collection_method": "web search indexed official retailer page and product-page open",
+      "link_verification": "search_index_page_opened_not_live_http",
+      "image_urls": [
+        "https://media.mango.com/is/image/punto/37095860-30-900?wid=2048"
+      ]
+    },
+    {
+      "product_id": "TALLA-W-026",
+      "source_url": "https://shop.mango.com/ae/en/p/women/dresses-and-jumpsuits/dresses/linen-midi-dress-with-belt/37051414/32/00",
+      "verification_date": "2026-12-28",
+      "source_snapshot_age": "last week",
+      "source_ref": "turn633960099view0",
+      "source_method": "search_index_page_opened_not_live_http",
+      "image_sources": [
+        {
+          "url": "https://media.mango.com/is/image/punto/37051414-32-002?wid=2048",
+          "retrieval": "retrieval_failed"
+        },
+        {
+          "url": "https://media.mango.com/is/image/punto/37051414-32-007?wid=2048",
+          "retrieval": "retrieval_failed"
+        }
+      ],
+      "verification_notes": [
+        "Retailer indexed AED price; promotion and inventory may change.",
+        "Retailer linked image URL found but image retrieval failed; do not assume accessible.",
+        "Commercial data, image reuse and AI editing permissions not verified."
+      ],
+      "retailer": "Mango",
+      "product_url": "https://shop.mango.com/ae/en/p/women/dresses-and-jumpsuits/dresses/linen-midi-dress-with-belt/37051414/32/00",
+      "verification_timestamp": "2026-12-28T16:30:00+03:00",
+      "source_crawl_age": "last week",
+      "collection_method": "web search indexed official retailer page and product-page open",
+      "link_verification": "search_index_page_opened_not_live_http",
+      "image_urls": [
+        "https://media.mango.com/is/image/punto/37051414-32-900?wid=1920"
+      ]
+    },
+    {
+      "product_id": "TALLA-W-027",
+      "source_url": "https://www.zara.com/ae/en/combined-midi-dress-p00387159.html",
+      "verification_date": "2026-12-28",
+      "source_snapshot_age": "4 months ago",
+      "source_ref": "turn385029302view0",
+      "source_method": "search_index_page_opened_not_live_http",
+      "image_sources": [
+        {
+          "url": "https://static.zara.net/assets/public/10ef/e692/4c8948a99aa5/3102cbce4032/00387159441-p/00387159441-p.jpg?ts=1784122203303&w=375",
+          "retrieval": "returned_image_response"
+        }
+      ],
+      "verification_notes": [
+        "Retailer indexed AED price; promotion and inventory may change.",
+        "Image URL returned from product-specific retailer link; visual suitability and rights require review.",
+        "Commercial data, image reuse and AI editing permissions not verified."
+      ],
+      "retailer": "Zara",
+      "product_url": "https://www.zara.com/ae/en/combined-midi-dress-p00387159.html",
+      "verification_timestamp": "2026-12-28T16:30:00+03:00",
+      "source_crawl_age": "4 months ago",
+      "collection_method": "web search indexed official retailer page and product-page open",
+      "link_verification": "search_index_page_opened_not_live_http",
+      "image_urls": [
+        "https://static.zara.net/assets/public/10ef/e692/4c8948a99aa5/3102cbce4032/00387159441-p/00387159441-p.jpg?ts=1784122203303&w=375"
+      ]
+    },
+    {
+      "product_id": "TALLA-W-028",
+      "source_url": "https://www.namshi.com/uae-en/buy-styli-beige-textured-knit-midi-cardigan/Z5CA933BC14071808F7EEZ/p/",
+      "verification_date": "2026-12-28",
+      "source_snapshot_age": "2 months ago",
+      "source_ref": "turn762299728search0",
+      "source_method": "search_index_only_product_page_not_opened",
+      "image_sources": [],
+      "verification_notes": [
+        "Retailer indexed AED price; promotion and inventory may change.",
+        "No matching direct image URL verified.",
+        "Commercial data, image reuse and AI editing permissions not verified."
+      ],
+      "retailer": "Namshi",
+      "product_url": "https://www.namshi.com/uae-en/buy-styli-beige-textured-knit-midi-cardigan/Z5CA933BC14071808F7EEZ/p/",
+      "verification_timestamp": "2026-12-28T16:30:00+03:00",
+      "source_crawl_age": "2 months ago",
+      "collection_method": "web search indexed official retailer product page",
+      "link_verification": "search_index_only_product_page_not_opened",
+      "image_urls": [
+        "https://f.nooncdn.com/p/pzsku/Z5CA933BC14071808F7EEZ/45/_/1775025083/75a2a14e-14b0-4003-970c-b5ff7d7afb98.jpg?format=webp&width=800"
+      ]
+    },
+    {
+      "product_id": "TALLA-W-029",
+      "source_url": "https://shop.mango.com/ae/en/p/women/sweaters-and-cardigans/striped/striped-sweater-with-perkins-neck/37017792/30/00",
+      "verification_date": "2026-12-29",
+      "source_snapshot_age": "today",
+      "source_ref": "turn449117504view0",
+      "source_method": "search_index_page_opened_not_live_http",
+      "image_sources": [
+        {
+          "url": "https://media.mango.com/is/image/punto/37017792-30-002?wid=2048",
+          "retrieval": "validated_locally"
+        },
+        {
+          "url": "https://media.mango.com/is/image/punto/37017792-30-001?wid=2048",
+          "retrieval": "retrieval_failed"
+        },
+        {
+          "url": "https://media.mango.com/is/image/punto/37017792-30-003?wid=2048",
+          "retrieval": "retrieval_failed"
+        },
+        {
+          "url": "https://media.mango.com/is/image/punto/37017792-30-004?wid=2048",
+          "retrieval": "retrieval_failed"
+        },
+        {
+          "url": "https://media.mango.com/is/image/punto/37017792-30-900?wid=2048",
+          "retrieval": "retrieval_failed"
+        },
+        {
+          "url": "https://media.mango.com/is/image/punto/37017792-30-023?wid=2048",
+          "retrieval": "retrieval_failed"
+        },
+        {
+          "url": "https://media.mango.com/is/image/punto/37017792-30-030?wid=2048",
+          "retrieval": "retrieval_failed"
+        }
+      ],
+      "verification_notes": [
+        "Official UAE retailer listing displayed AED 139 current price and AED 209 original price.",
+        "Sizes XS, S, M, L and XL displayed delivery in 7 to 12 working days.",
+        "Sizes XXS and XXL were marked unavailable.",
+        "Product is designated Online Exclusive.",
+        "Exact fabric composition percentages were not exposed.",
+        "The supplied primary photo passed local image validation at 1464 x 2048. The other six URLs remain unverified.",
+        "Commercial data, image reuse and AI editing permissions not verified."
+      ],
+      "retailer": "Mango",
+      "product_url": "https://shop.mango.com/ae/en/p/women/sweaters-and-cardigans/striped/striped-sweater-with-perkins-neck/37017792/30/00",
+      "verification_timestamp": "2026-12-29T21:13:37+03:00",
+      "source_crawl_age": "today",
+      "collection_method": "web search indexed official retailer page and product-page open",
+      "link_verification": "search_index_page_opened_not_live_http",
+      "image_urls": [
+        "https://media.mango.com/is/image/punto/37017792-30-002?wid=2048"
+      ]
+    },
+    {
+      "product_id": "TALLA-W-030",
+      "source_url": "https://www.namshi.com/uae-en/buy-nikias-nikias-nida-fabric-closed-abaya-with-bahraini-cut/Z3D5836E88AC863DADE2DZ/p/",
+      "verification_date": "2026-12-28",
+      "source_snapshot_age": "6 months ago",
+      "source_ref": "turn649056415view0",
+      "source_method": "search_index_page_opened_not_live_http",
+      "image_sources": [],
+      "verification_notes": [
+        "Retailer indexed AED price; promotion and inventory may change.",
+        "No matching direct image URL verified.",
+        "Commercial data, image reuse and AI editing permissions not verified."
+      ],
+      "retailer": "Namshi",
+      "product_url": "https://www.namshi.com/uae-en/buy-nikias-nikias-nida-fabric-closed-abaya-with-bahraini-cut/Z3D5836E88AC863DADE2DZ/p/",
+      "verification_timestamp": "2026-12-28T16:30:00+03:00",
+      "source_crawl_age": "6 months ago",
+      "collection_method": "web search indexed official retailer page and product-page open",
+      "link_verification": "search_index_page_opened_not_live_http",
+      "image_urls": [
+        "https://f.nooncdn.com/p/54debbbbe3b952f0a7ff308ccc1c6a02%7Cpzsku/Z3D5836E88AC863DADE2DZ/45/1771240823/2757d865-6280-4832-9040-89c185b6c3d7.jpg?format=webp&width=800"
+      ]
+    },
+    {
+      "product_id": "TALLA-W-031",
+      "source_url": "https://www.namshi.com/uae-en/buy-reem-abayas-women-s-taupe-brown-embellished-open-front-abaya-modest-evening-wear/Z1DE99D30D8040C89E97BZ/p/",
+      "verification_date": "2026-12-28",
+      "source_snapshot_age": "5 months ago",
+      "source_ref": "turn822016095search0",
+      "source_method": "search_index_only_product_page_not_opened",
+      "image_sources": [],
+      "verification_notes": [
+        "Retailer indexed AED price; promotion and inventory may change.",
+        "No matching direct image URL verified.",
+        "Commercial data, image reuse and AI editing permissions not verified."
+      ],
+      "retailer": "Namshi",
+      "product_url": "https://www.namshi.com/uae-en/buy-reem-abayas-women-s-taupe-brown-embellished-open-front-abaya-modest-evening-wear/Z1DE99D30D8040C89E97BZ/p/",
+      "verification_timestamp": "2026-12-28T16:30:00+03:00",
+      "source_crawl_age": "5 months ago",
+      "collection_method": "web search indexed official retailer product page",
+      "link_verification": "search_index_only_product_page_not_opened",
+      "image_urls": [
+        "https://f.nooncdn.com/p/pzsku/Z1DE99D30D8040C89E97BZ/45/_/1771532796/aa150c87-2c55-401e-ab8e-47e56b9e363d.jpg?format=webp&width=800",
+        "https://f.nooncdn.com/p/pzsku/Z1DE99D30D8040C89E97BZ/45/_/1771532800/4e4f5d37-d0e6-415b-b9d7-9ec62d2acc2e.jpg?format=webp&width=800"
+      ]
+    },
+    {
+      "product_id": "TALLA-W-032",
+      "source_url": "https://www.nm.namshi.com/uae-en/buy-flora-bella-by-shoexpress-flora-bella-women-textured-slip-on-flat-sandals/ZC57902F9677A1DCA22EDZ/p/",
+      "verification_date": "2026-12-28",
+      "source_snapshot_age": "today",
+      "source_ref": "turn859358691view0",
+      "source_method": "search_index_page_opened_not_live_http",
+      "image_sources": [],
+      "verification_notes": [
+        "Retailer indexed AED price; promotion and inventory may change.",
+        "No matching direct image URL verified.",
+        "Commercial data, image reuse and AI editing permissions not verified."
+      ],
+      "retailer": "Namshi",
+      "product_url": "https://www.nm.namshi.com/uae-en/buy-flora-bella-by-shoexpress-flora-bella-women-textured-slip-on-flat-sandals/ZC57902F9677A1DCA22EDZ/p/",
+      "verification_timestamp": "2026-12-28T16:30:00+03:00",
+      "source_crawl_age": "today",
+      "collection_method": "web search indexed official retailer page and product-page open",
+      "link_verification": "search_index_page_opened_not_live_http",
+      "image_urls": [
+        "https://f.nooncdn.com/p/pzsku/ZC57902F9677A1DCA22EDZ/45/_/1780383706/60747a17-7473-4d51-a94f-0c7f0590cce8.jpg?format=webp&width=800",
+        "https://f.nooncdn.com/p/pzsku/ZC57902F9677A1DCA22EDZ/45/_/1780383706/3723fa39-00c8-4145-9966-fcfb60049b7f.jpg?format=webp&width=800"
+      ]
+    },
+    {
+      "product_id": "TALLA-W-033",
+      "source_url": "https://www.nm.namshi.com/uae-en/buy-ella-suede-buckle-detail-sling-back-ballet-flats/ZFE4D83154E987B8AE45CZ/p/",
+      "verification_date": "2026-12-28",
+      "source_snapshot_age": "today",
+      "source_ref": "turn862673262view0",
+      "source_method": "search_index_page_opened_not_live_http",
+      "image_sources": [],
+      "verification_notes": [
+        "Retailer indexed AED price; promotion and inventory may change.",
+        "No matching direct image URL verified.",
+        "Commercial data, image reuse and AI editing permissions not verified."
+      ],
+      "retailer": "Namshi",
+      "product_url": "https://www.nm.namshi.com/uae-en/buy-ella-suede-buckle-detail-sling-back-ballet-flats/ZFE4D83154E987B8AE45CZ/p/",
+      "verification_timestamp": "2026-12-28T16:30:00+03:00",
+      "source_crawl_age": "today",
+      "collection_method": "web search indexed official retailer page and product-page open",
+      "link_verification": "search_index_page_opened_not_live_http",
+      "image_urls": [
+        "https://f.nooncdn.com/p/pzsku/ZFE4D83154E987B8AE45CZ/45/_/1791871830/9add32a5-022e-43fc-a69c-a5a8212d5c5e.jpg?format=webp&width=800",
+        "https://f.nooncdn.com/p/pzsku/ZFE4D83154E987B8AE45CZ/45/_/1791871830/80fe036f-f375-4875-93e2-dfd39cac075c.jpg?format=webp&width=800"
+      ]
+    },
+    {
+      "product_id": "TALLA-W-034",
+      "source_url": "https://www.next.ae/en/style/sv242669/l93297",
+      "verification_date": "2026-12-28",
+      "source_snapshot_age": "2 days ago",
+      "source_ref": "turn850528752view0",
+      "source_method": "search_index_page_opened_not_live_http",
+      "image_sources": [
+        {
+          "url": "https://xcdn.next.co.uk/common/items/default/default/itemimages/3_4Ratio/product/lge/L93297s.jpg?im=Resize%2Cwidth%3D180",
+          "retrieval": "returned_image_response"
+        },
+        {
+          "url": "https://xcdn.next.co.uk/common/items/default/default/itemimages/3_4Ratio/product/lge/L93297s2.jpg?im=Resize%2Cwidth%3D180",
+          "retrieval": "returned_image_response"
+        }
+      ],
+      "verification_notes": [
+        "Retailer indexed AED price; promotion and inventory may change.",
+        "Image URL returned from product-specific retailer link; visual suitability and rights require review. Returned thumbnail 180 px; high-resolution image not verified.",
+        "Commercial data, image reuse and AI editing permissions not verified."
+      ],
+      "retailer": "Next",
+      "product_url": "https://www.next.ae/en/style/sv242669/l93297",
+      "verification_timestamp": "2026-12-28T16:30:00+03:00",
+      "source_crawl_age": "2 days ago",
+      "collection_method": "web search indexed official retailer page and product-page open",
+      "link_verification": "search_index_page_opened_not_live_http",
+      "image_urls": [
+        "https://xcdn.next.co.uk/common/items/default/default/itemimages/3_4Ratio/product/lge/L93297s.jpg?im=Resize%2Cwidth%3D180",
+        "https://xcdn.next.co.uk/common/items/default/default/itemimages/3_4Ratio/product/lge/L93297s2.jpg?im=Resize%2Cwidth%3D180"
+      ]
+    },
+    {
+      "product_id": "TALLA-W-035",
+      "source_url": "https://www.namshi.com/uae-en/buy-namshi-x-diamante-evening-shoulder-bag/ZFDD0B473FC3D31EF19BFZ/p/",
+      "verification_date": "2026-12-28",
+      "source_snapshot_age": "5 months ago",
+      "source_ref": "turn340552899search4",
+      "source_method": "search_index_only_product_page_not_opened",
+      "image_sources": [],
+      "verification_notes": [
+        "Retailer indexed AED price; promotion and inventory may change.",
+        "No matching direct image URL verified.",
+        "Commercial data, image reuse and AI editing permissions not verified."
+      ],
+      "retailer": "Namshi",
+      "product_url": "https://www.namshi.com/uae-en/buy-namshi-x-diamante-evening-shoulder-bag/ZFDD0B473FC3D31EF19BFZ/p/",
+      "verification_timestamp": "2026-12-28T16:30:00+03:00",
+      "source_crawl_age": "5 months ago",
+      "collection_method": "web search indexed official retailer product page",
+      "link_verification": "search_index_only_product_page_not_opened",
+      "image_urls": [
+        "https://f.nooncdn.com/p/pzsku/ZFDD0B473FC3D31EF19BFZ/45/_/1694675658/1f74c8b4-0812-4f58-88e7-6a399788613c.jpg?format=webp&width=800"
+      ]
+    },
+    {
+      "product_id": "TALLA-M-016",
+      "source_url": "https://www.zara.com/ae/en/basic-slim-fit-t-shirt--01-p05584401.html",
+      "verification_date": "2026-12-28",
+      "source_snapshot_age": "today",
+      "source_ref": "turn385852291view0",
+      "source_method": "search_index_page_opened_not_live_http",
+      "image_sources": [],
+      "verification_notes": [
+        "Retailer indexed AED price; promotion and inventory may change.",
+        "Rejected returned Zara image: asset article differs from product reference.",
+        "Commercial data, image reuse and AI editing permissions not verified."
+      ],
+      "retailer": "Zara",
+      "product_url": "https://www.zara.com/ae/en/basic-slim-fit-t-shirt--01-p05584401.html",
+      "verification_timestamp": "2026-12-28T16:30:00+03:00",
+      "source_crawl_age": "today",
+      "collection_method": "web search indexed official retailer page and product-page open",
+      "link_verification": "search_index_page_opened_not_live_http",
+      "image_urls": [
+        "https://static.zara.net/assets/public/cca4/7141/a73d4d25b58e/85743068d2b0/06019401250-p/06019401250-p.jpg?ts=1790768425578&w=957&f=auto"
+      ]
+    },
+    {
+      "product_id": "TALLA-M-017",
+      "source_url": "https://www.namshi.com/uae-en/buy-h-m-cotton-t-shirt-regular-fit/ZCB46FB855394EE2CB03BZ/p/",
+      "verification_date": "2026-12-28",
+      "source_snapshot_age": "6 months ago",
+      "source_ref": "turn964524154view0",
+      "source_method": "search_index_page_opened_not_live_http",
+      "image_sources": [],
+      "verification_notes": [
+        "Retailer indexed AED price; promotion and inventory may change.",
+        "No matching direct image URL verified.",
+        "Commercial data, image reuse and AI editing permissions not verified."
+      ],
+      "retailer": "Namshi",
+      "product_url": "https://www.namshi.com/uae-en/buy-h-m-cotton-t-shirt-regular-fit/ZCB46FB855394EE2CB03BZ/p/",
+      "verification_timestamp": "2026-12-28T16:30:00+03:00",
+      "source_crawl_age": "6 months ago",
+      "collection_method": "web search indexed official retailer page and product-page open",
+      "link_verification": "search_index_page_opened_not_live_http",
+      "image_urls": [
+        "https://f.nooncdn.com/p/pzsku/ZCB46FB855394EE2CB03BZ/45/_/1778132592/b9c6fa28-31d0-4388-b6f5-8b00d7f0ba44.jpg?format=webp&width=800"
+      ]
+    },
+    {
+      "product_id": "TALLA-M-018",
+      "source_url": "https://www.namshi.com/uae-en/buy-h-m-regular-fit-crease-leg-chinos/Z83121F28A902BE434687Z/p/",
+      "verification_date": "2026-12-28",
+      "source_snapshot_age": "3 months ago",
+      "source_ref": "turn909597434search0",
+      "source_method": "search_index_only_product_page_not_opened",
+      "image_sources": [
+        {
+          "url": "https://f.nooncdn.com/p/pzsku/Z83121F28A902BE434687Z/45/1761551710/7afb84af-d214-4e32-8ff8-f6c18e783271.jpg?format=webp&width=800",
+          "retrieval": "returned_image_response"
+        },
+        {
+          "url": "https://f.nooncdn.com/p/pzsku/Z83121F28A902BE434687Z/45/1761551710/9d5869cb-9e1f-4103-8c65-df8d77fca439.jpg?format=webp&width=800",
+          "retrieval": "returned_image_response"
+        }
+      ],
+      "verification_notes": [
+        "More recent indexed page reports AED 80; older opened page reports AED 100. Use snapshot only; recheck price.",
+        "Image URL returned from product-specific retailer link; visual suitability and rights require review.",
+        "Commercial data, image reuse and AI editing permissions not verified."
+      ],
+      "retailer": "Namshi",
+      "product_url": "https://www.namshi.com/uae-en/buy-h-m-regular-fit-crease-leg-chinos/Z83121F28A902BE434687Z/p/",
+      "verification_timestamp": "2026-12-28T16:30:00+03:00",
+      "source_crawl_age": "3 months ago",
+      "collection_method": "web search indexed official retailer product page",
+      "link_verification": "search_index_only_product_page_not_opened",
+      "image_urls": [
+        "https://f.nooncdn.com/p/pzsku/Z83121F28A902BE434687Z/45/1761551710/7afb84af-d214-4e32-8ff8-f6c18e783271.jpg?format=webp&width=800",
+        "https://f.nooncdn.com/p/pzsku/Z83121F28A902BE434687Z/45/1761551710/9d5869cb-9e1f-4103-8c65-df8d77fca439.jpg?format=webp&width=800"
+      ]
+    },
+    {
+      "product_id": "TALLA-M-020",
+      "source_url": "https://www.zara.com/ae/en/comfort-overshirt-with-pockets-p03183511.html",
+      "verification_date": "2026-12-28",
+      "source_snapshot_age": "yesterday",
+      "source_ref": "turn438958832view0",
+      "source_method": "search_index_page_opened_not_live_http",
+      "image_sources": [
+        {
+          "url": "https://static.zara.net/assets/public/3267/b779/fb3d416d8036/0b624a792f2f/03183511052-e1/03183511052-e1.jpg?f=auto&ts=1785746125487&w=560",
+          "retrieval": "returned_image_response"
+        },
+        {
+          "url": "https://static.zara.net/assets/public/aa65/79fa/0db34215a357/ceee5bcac714/03183511052-e2/03183511052-e2.jpg?f=auto&ts=1785746125621&w=560",
+          "retrieval": "returned_image_response"
+        }
+      ],
+      "verification_notes": [
+        "Retailer indexed AED price; promotion and inventory may change.",
+        "Image URL returned from product-specific retailer link; visual suitability and rights require review.",
+        "Commercial data, image reuse and AI editing permissions not verified."
+      ],
+      "retailer": "Zara",
+      "product_url": "https://www.zara.com/ae/en/comfort-overshirt-with-pockets-p03183511.html",
+      "verification_timestamp": "2026-12-28T16:30:00+03:00",
+      "source_crawl_age": "yesterday",
+      "collection_method": "web search indexed official retailer page and product-page open",
+      "link_verification": "search_index_page_opened_not_live_http",
+      "image_urls": [
+        "https://static.zara.net/assets/public/3267/b779/fb3d416d8036/0b624a792f2f/03183511052-e1/03183511052-e1.jpg?f=auto&ts=1785746125487&w=560",
+        "https://static.zara.net/assets/public/aa65/79fa/0db34215a357/ceee5bcac714/03183511052-e2/03183511052-e2.jpg?f=auto&ts=1785746125621&w=560"
+      ]
+    },
+    {
+      "product_id": "TALLA-M-021",
+      "source_url": "https://www.zara.com/ae/en/relaxed-fit-zip-overshirt-p06987394.html",
+      "verification_date": "2026-12-28",
+      "source_snapshot_age": "2 days ago",
+      "source_ref": "turn630737187view0",
+      "source_method": "search_index_page_opened_not_live_http",
+      "image_sources": [
+        {
+          "url": "https://static.zara.net/assets/public/c492/1964/394541a28f4f/ba9a82f5e71d/06987394700-p/06987394700-p.jpg?f=auto&ts=1788438075958&w=560",
+          "retrieval": "returned_image_response"
+        },
+        {
+          "url": "https://static.zara.net/assets/public/a7e5/2b55/d5814d87a810/4186b3b76337/06987394700-a1/06987394700-a1.jpg?f=auto&ts=1788438080626&w=560",
+          "retrieval": "returned_image_response"
+        }
+      ],
+      "verification_notes": [
+        "Retailer indexed AED price; promotion and inventory may change.",
+        "Image URL returned from product-specific retailer link; visual suitability and rights require review.",
+        "Commercial data, image reuse and AI editing permissions not verified."
+      ],
+      "retailer": "Zara",
+      "product_url": "https://www.zara.com/ae/en/relaxed-fit-zip-overshirt-p06987394.html",
+      "verification_timestamp": "2026-12-28T16:30:00+03:00",
+      "source_crawl_age": "2 days ago",
+      "collection_method": "web search indexed official retailer page and product-page open",
+      "link_verification": "search_index_page_opened_not_live_http",
+      "image_urls": [
+        "https://static.zara.net/assets/public/c492/1964/394541a28f4f/ba9a82f5e71d/06987394700-p/06987394700-p.jpg?f=auto&ts=1788438075958&w=560",
+        "https://static.zara.net/assets/public/a7e5/2b55/d5814d87a810/4186b3b76337/06987394700-a1/06987394700-a1.jpg?f=auto&ts=1788438080626&w=560"
+      ]
+    },
+    {
+      "product_id": "TALLA-M-022",
+      "source_url": "https://www.next.ae/en/style/sv029324/y77382",
+      "verification_date": "2026-12-28",
+      "source_snapshot_age": "today",
+      "source_ref": "turn233175544view0",
+      "source_method": "search_index_page_opened_not_live_http",
+      "image_sources": [
+        {
+          "url": "https://xcdn.next.co.uk/common/items/default/default/itemimages/3_4Ratio/product/lge/Y77382s.jpg?im=Resize%2Cwidth%3D180",
+          "retrieval": "returned_image_response"
+        },
+        {
+          "url": "https://xcdn.next.co.uk/common/items/default/default/itemimages/3_4Ratio/product/lge/Y77382s2.jpg?im=Resize%2Cwidth%3D180",
+          "retrieval": "returned_image_response"
+        }
+      ],
+      "verification_notes": [
+        "Retailer indexed AED price; promotion and inventory may change.",
+        "Image URL returned from product-specific retailer link; visual suitability and rights require review. Returned thumbnail 180 px; high-resolution image not verified.",
+        "Commercial data, image reuse and AI editing permissions not verified."
+      ],
+      "retailer": "Next",
+      "product_url": "https://www.next.ae/en/style/sv029324/y77382",
+      "verification_timestamp": "2026-12-28T16:30:00+03:00",
+      "source_crawl_age": "today",
+      "collection_method": "web search indexed official retailer page and product-page open",
+      "link_verification": "search_index_page_opened_not_live_http",
+      "image_urls": [
+        "https://xcdn.next.co.uk/common/items/default/default/itemimages/3_4Ratio/product/lge/Y77382s.jpg?im=Resize%2Cwidth%3D180",
+        "https://xcdn.next.co.uk/common/items/default/default/itemimages/3_4Ratio/product/lge/Y77382s2.jpg?im=Resize%2Cwidth%3D180"
+      ]
+    },
+    {
+      "product_id": "TALLA-M-023",
+      "source_url": "https://shop.mango.com/ae/en/p/men/shoes/leather/split-leather-shoes/37051357/TA/00",
+      "verification_date": "2026-12-28",
+      "source_snapshot_age": "today",
+      "source_ref": "turn283346274view0",
+      "source_method": "search_index_page_opened_not_live_http",
+      "image_sources": [
+        {
+          "url": "https://media.mango.com/is/image/punto/37051357-TA-900?wid=2048",
+          "retrieval": "retrieval_failed"
+        },
+        {
+          "url": "https://media.mango.com/is/image/punto/37051357-TA-052?wid=2048",
+          "retrieval": "retrieval_failed"
+        }
+      ],
+      "verification_notes": [
+        "Retailer indexed AED price; promotion and inventory may change.",
+        "Retailer linked image URL found but image retrieval failed; do not assume accessible.",
+        "Commercial data, image reuse and AI editing permissions not verified."
+      ],
+      "retailer": "Mango",
+      "product_url": "https://shop.mango.com/ae/en/p/men/shoes/leather/split-leather-shoes/37051357/TA/00",
+      "verification_timestamp": "2026-12-28T16:30:00+03:00",
+      "source_crawl_age": "today",
+      "collection_method": "web search indexed official retailer page and product-page open",
+      "link_verification": "search_index_page_opened_not_live_http",
+      "image_urls": [
+        "https://media.mango.com/is/image/punto/37051357-TA-052?wid=1920"
+      ]
+    },
+    {
+      "product_id": "TALLA-M-024",
+      "source_url": "https://www.namshi.com/uae-en/buy-teakwood-teakwood-genuine-leather-belt-for-men-black-casual-belt-with-matte-black-metal-buckle/ZFABB5E58709028100EE1Z/p/",
+      "verification_date": "2026-12-28",
+      "source_snapshot_age": "last month",
+      "source_ref": "turn470977166search0",
+      "source_method": "search_index_only_product_page_not_opened",
+      "image_sources": [],
+      "verification_notes": [
+        "Retailer indexed AED price; promotion and inventory may change.",
+        "No matching direct image URL verified.",
+        "Commercial data, image reuse and AI editing permissions not verified."
+      ],
+      "retailer": "Namshi",
+      "product_url": "https://www.namshi.com/uae-en/buy-teakwood-teakwood-genuine-leather-belt-for-men-black-casual-belt-with-matte-black-metal-buckle/ZFABB5E58709028100EE1Z/p/",
+      "verification_timestamp": "2026-12-28T16:30:00+03:00",
+      "source_crawl_age": "last month",
+      "collection_method": "web search indexed official retailer product page",
+      "link_verification": "search_index_only_product_page_not_opened",
+      "image_urls": [
+        "https://f.nooncdn.com/p/pzsku/ZFABB5E58709028100EE1Z/45/_/1778324978/92d1ebd1-bbe7-4385-b1f8-620406575fb8.jpg?format=webp&width=800"
+      ]
+    },
+    {
+      "product_id": "TALLA-M-025",
+      "source_url": "https://shop.mango.com/ae/en/p/men/sunglasses/rectangular-frame-sunglasses/37061392/32/00",
+      "verification_date": "2026-12-28",
+      "source_snapshot_age": "today",
+      "source_ref": "turn545124622view0",
+      "source_method": "search_index_page_opened_not_live_http",
+      "image_sources": [
+        {
+          "url": "https://media.mango.com/is/image/punto/37061392-32-900?wid=2048",
+          "retrieval": "retrieval_failed"
+        },
+        {
+          "url": "https://media.mango.com/is/image/punto/37061392-32-052?wid=2048",
+          "retrieval": "retrieval_failed"
+        }
+      ],
+      "verification_notes": [
+        "Retailer indexed AED price; promotion and inventory may change.",
+        "Retailer linked image URL found but image retrieval failed; do not assume accessible.",
+        "Commercial data, image reuse and AI editing permissions not verified."
+      ],
+      "retailer": "Mango",
+      "product_url": "https://shop.mango.com/ae/en/p/men/sunglasses/rectangular-frame-sunglasses/37061392/32/00",
+      "verification_timestamp": "2026-12-28T16:30:00+03:00",
+      "source_crawl_age": "today",
+      "collection_method": "web search indexed official retailer page and product-page open",
+      "link_verification": "search_index_page_opened_not_live_http",
+      "image_urls": [
+        "https://media.mango.com/is/image/punto/37061392-32-900?wid=1920"
       ]
     }
   ],
@@ -432,5 +1789,6 @@
       "permission": "Site terms reserve intellectual property rights; automated access permission not confirmed.",
       "integration": "Use licensed Alshaya feeds if available."
     }
-  ]
+  ],
+  "verification_date": "2026-12-29"
 }

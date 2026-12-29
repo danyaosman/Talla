@@ -46,7 +46,7 @@ def test_catalog_reports_research_snapshot_and_zero_authorized():
     data = res.json()
     assert data["subset"] == "uae_research_snapshot"
     assert data["authorized_count"] == 0
-    assert len(data["items"]) == 30
+    assert len(data["items"]) == 59
     assert all(len(i["image_urls"]) == i["image_count"] for i in data["items"])
     assert all(i["authorizationStatus"] == "research_only" and i["vto"] == "blocked" for i in data["items"])
 
@@ -130,8 +130,8 @@ def test_director_sample(monkeypatch):
     result, response, events = dispatch(args)
     assert slots == ["style-adk"]
     assert result["mode"] == "adk" and result["version"] == 1
-    assert result["outfits"][0]["total_minor"] == 45700
-    assert response["looks"][0]["total_aed"] == 457
+    assert result["outfits"][0]["total_minor"] == 36800
+    assert response["looks"][0]["total_aed"] == 368
     assert events.index("validation.passed") < events.index("outfit.ready")
 
     async def fake(model, payload, row):
@@ -147,7 +147,7 @@ def test_unknown_size_and_prompt_budget():
     client = make_client()
     url = "/v1/outfits/recommend"
     prompt = "Men dinner with shoes under AED 457.01"
-    assert client.post(url,json={"prompt":prompt}).json()["outfits"][0]["total_minor"] == 45700
+    assert client.post(url,json={"prompt":prompt}).json()["outfits"][0]["total_minor"] == 36800
     assert client.post(url,json={"prompt":prompt,"budget_aed":700}).status_code == 422
     assert client.put("/v1/profile",json={"sizes":{"shoes":"not listed"}}).status_code == 200
     assert client.post(url,json={"prompt":prompt}).json()["status"] == "unsatisfiable"

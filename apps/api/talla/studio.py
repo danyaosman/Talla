@@ -35,7 +35,7 @@ class RecommendRequest(BaseModel):
 def snapshot() -> dict:
     try:
         folder = lab.ROOT / "data" / "catalog"
-        names = ("catalog", "catalog_sources", "outfit_examples")
+        names = ("catalog", "catalog_sources")
         return _snapshot(tuple((folder / f"talla_{name}.json").stat().st_mtime_ns for name in names))
     except (OSError, ValueError, KeyError, TypeError) as error:
         raise HTTPException(503, "Research catalog unavailable or invalid") from error
@@ -219,26 +219,22 @@ async def select_look(q: cat.Request, model=None, *, notify=None, locked=(), swa
     if notify:
         await notify("tool.started", name="search_catalog", attempt=1)
     pool = cat.search(snapshot(), q)
-    valid = cat.bundles(pool, q)
-    if swap:
-        old,role = swap
-        valid = [b for b in valid if set(locked) <= set(b["ids"]) and old not in b["ids"]
-                 and len(b["ids"])==len(locked)+1
-                 and any(cat.group(pool[i])==role for i in b["ids"] if i not in locked)]
-        if not valid:
-            raise HTTPException(409,"No replacement keeps the other pieces and your constraints.")
-    if exclude:
-        valid = [b for b in valid if set(b["ids"]) != set(exclude)]
-        if not valid:
-            raise HTTPException(422,"No different outfit matches those constraints.")
-    shortlist = valid[:3]
+    result = cat.generate(pool, q, locked=locked, swap=swap, exclude=exclude)
+    valid = result.candidates
+    if not valid and result.limited:
+        raise HTTPException(503, "Outfit search limit reached. Please narrow the request.")
+    if not valid and swap:
+        raise HTTPException(409,"No replacement keeps the other pieces and your constraints.")
+    if not valid and exclude:
+        raise HTTPException(422,"No different outfit matches those constraints.")
+    shortlist = cat.shortlist(valid, pool, q)
     if notify:
         await notify("tool.completed", name="search_catalog", attempt=1, count=len(shortlist))
     mode = "adk" if model else "mock"
-    response = dict(mode=mode, feasible_count=len(valid), shortlist_count=len(shortlist),
+    response = dict(mode=mode, feasible_count=len(valid), search_limited=result.limited, shortlist_count=len(shortlist),
                     vto="personal" if lab.personal() else "blocked", outfits=[], constraints=q.model_dump(exclude={"prompt"}))
     if not shortlist:
-        return dict(response, status="unsatisfiable", reason=cat.impossible(pool, q))
+        return dict(response, status="unsatisfiable", reason=cat.impossible(pool, q, result))
 
     if model:
         from . import allowance

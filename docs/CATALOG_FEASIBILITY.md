@@ -1,5 +1,15 @@
 # UAE research snapshot feasibility — 26 December 2026
 
+## Stage 1 audit, 29 December 2026
+
+The current snapshot has 59 unique products, 35 women's and 24 men's. The original 30 plus 29 supplied expansion records account for all IDs. The expansion metadata declared 30, but the sources and examples referenced TALLA-M-019 without a matching product record. Leave it absent until a complete record is available.
+
+There are 12 tops, 9 trousers, 8 shoes, 7 outerwear, 4 dresses, 3 each of shirts, skirts, abayas, handbags and accessories, plus 2 jeans and 2 belts. Current prices span AED 26-1,300. The 221 retailer size rows include 27 observed unavailable sizes. Another 24 products have no variant rows and receive a sandbox-only unspecified size. All 245 sandbox SKUs matched Shopify and hosted Firestore on readback. This is a point-in-time check, not a stock guarantee.
+
+The offline fixture lives in `tests/fixtures/catalog/`. The lab commands validate the original twelve reference outfits and export `references.json`. Additional scenarios and replacements remain evaluation data. Run the deterministic checks with `python -m pytest tests/test_catalog_lab.py`. The separate real Director evaluation requires paid-test approval.
+
+Local Docker measurements used 1 CPU, 1 GiB, networking disabled and 11 warm runs per scenario. Median times for filtering, generation and shortlist selection were 109 ms for a women's outfit with shoes (31 eligible, 1,024 retained, limited), 46 ms for women's dinner with shoes under AED 500 (390 feasible, exhaustive), and 93 ms for a synthetic 100-fold repetition (3,100 eligible, limited). Peak process RSS was 137 MiB across the run. These measurements exclude network, model latency and concurrent calls.
+
 See [27 December Studio readiness](STUDIO_READINESS.md) for updated results. Earlier findings below are historical.
 
 ## Post-credit retry ? supersedes initial results

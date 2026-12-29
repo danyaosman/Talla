@@ -18,7 +18,7 @@ from .preview_media import MAX_BYTES, Garment, clean_image
 
 CACHE = lab.OUT / "personal-garments"
 HOSTS = {"media.mango.com","static.zara.net","static.massimodutti.net","xcdn.next.co.uk","f.nooncdn.com"}
-APPROVED = "9c1af80e35480469dba5f9414a6cf63e66927d57bec4a22fdad3bf5708e1baeb"
+APPROVED = "7185ddffd3f3ce079ead7a248d13fb7f53705d3a8e094815a24112914fefaa85"
 
 
 def urls() -> dict[str,str]:
@@ -26,7 +26,7 @@ def urls() -> dict[str,str]:
     mapping = {p["product_id"]:p["image_urls"] for p in rows}
     if hashlib.sha256(json.dumps(mapping,sort_keys=True).encode()).hexdigest()!=APPROVED:
         raise HTTPException(409,"The catalog image set changed. Confirm the new references first.")
-    return {k:v[0] for k,v in mapping.items()}
+    return {k:v[0] for k,v in mapping.items() if v}
 
 
 @lru_cache

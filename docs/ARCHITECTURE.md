@@ -1,5 +1,13 @@
 ﻿# Championship system design
 
+## Production catalogue and bounded search
+
+Studio caches only `data/catalog/talla_catalog.json` and `talla_catalog_sources.json`. The loader validates product identity, AED prices, source URLs, image lists and variant data. Studio, preview preparation, bag validation and sandbox mapping share this snapshot or its image manifest. Offline evaluation separately reads `tests/fixtures/catalog/talla_outfit_examples.json`.
+
+After request and profile filtering, group eligible products by role and sort by price and ID. Resolve owned roles, required categories and locked replacements before traversal. For each allowed outfit shape, reserve the minimum cost of remaining roles before considering the next garment. Integer fils preserve strict and inclusive budget boundaries. Interleave shapes and batches of first garments, varying price order across branches. No full Cartesian product is stored.
+
+Search retains up to 1,024 valid candidates and examines up to 4,096 partial or complete paths. Filtering and sorting still scale with catalogue size. A bounded search can miss better alternatives. The highest ranked match stays first. The next two slots reward new products, style tags and price variation. The Director selects one exact bundle and the server validates it again.
+
 ## Current shopping milestone
 
 FastAPI shopping.py and bag.py share a deterministic shopping service between Live and Studio. checkout.py exclusively handles on-screen authorization, attempt reservation and receipt reconciliation. shopify.py holds Admin API credentials server-side. shop_catalog.py validates the original snapshot and maps sandbox SKUs. Use Firebase Auth and Firestore in one project for private hosting and isolated emulators for development. The [entry flow](DEPLOYMENT.md) verifies the active Firebase identity and configured access policy before mounting either page. Cloud Run uses one worker with ephemeral sessions, Firestore usage transactions and a private GCS garment cache. See [Shopify setup and acceptance](SHOPIFY_INTEGRATION.md).

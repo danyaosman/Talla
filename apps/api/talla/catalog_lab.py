@@ -1,5 +1,10 @@
-"""Read-only UAE snapshot adapter for the bounded lab only."""
+"""Catalogue validation, constraint filtering and bounded outfit search."""
+from bisect import bisect_right
+from collections import deque
+from collections.abc import Iterator
+from dataclasses import dataclass
 import json
+from math import gcd
 from decimal import Decimal
 from pathlib import Path
 from typing import Literal
@@ -51,9 +56,10 @@ def read(folder: Path):
     sources = provenance["sources"]
     source = {s["product_id"]: s for s in sources}
     check(raw["market"] == provenance["market"] == "AE" and raw["currency"] == "AED", "market")
-    check(len(items) == len(raw["products"]) == raw["product_count"] == 30, "product IDs")
-    check(len(sources) == 30 and items.keys() == source.keys(), "sources")
-    check(len({p["commerce"]["product_url"] for p in items.values()}) == 30, "duplicate URL")
+    count = raw["product_count"]
+    check(type(count) is int and count > 0 and len(items) == len(raw["products"]) == count, "product IDs")
+    check(len(sources) == count and items.keys() == source.keys(), "sources")
+    check(len({p["commerce"]["product_url"] for p in items.values()}) == count, "duplicate URL")
     manifest = []
     for ref, p in items.items():
         s, a, im = source[ref], p["attributes"], p["images"]
@@ -85,7 +91,13 @@ def read(folder: Path):
                              external_edit=im["ai_editing_permission"], visual_review="not inspected",
                              snapshot_assessment=im["virtual_try_on_suitability"] if previous == primary else "needs_review", vto="blocked",
                              reason="No verified AI editing rights" + ("; no image" if not images else "")))
-    outfits = load("outfit_examples")["outfits"]
+    return items, manifest
+
+
+def evaluation_examples(items: dict) -> list[dict]:
+    """Offline reference checks only. Never called from the Studio loader."""
+    path = lab.ROOT / "tests/fixtures/catalog/talla_outfit_examples.json"
+    outfits = json.loads(path.read_text(encoding="utf-8-sig"))["outfits"]
     check(len(outfits) == len({o["outfit_id"] for o in outfits}) == 12, "example IDs")
     examples = []
     for o in outfits:
@@ -99,7 +111,7 @@ def read(folder: Path):
                              palette=[items[i]["attributes"]["primary_color"] for i in ids],
                              missing_sizes=[i for i in ids if not labels(items[i])],
                              occasion_matches=[i for i in ids if o["occasion"] in items[i]["attributes"]["occasion_tags"]]))
-    return items, manifest, examples
+    return examples
 
 
 Category = Literal["top","shirt","bottom","trousers","jeans","skirt","dress","outerwear",
@@ -285,43 +297,169 @@ def relevance(found: dict, ids: list[str], q: Request, weights: dict = WEIGHTS) 
     return sum(weights[k]*v for k,v in signals.items()) / sum(weights[k] for k in signals)
 
 
-def bundles(found, q):
-    """Enumerate the small snapshot only. Fail closed if the search cap is exceeded."""
-    from itertools import product
-    from math import prod
+# Bound work on partial paths as well as memory for completed candidates.
+MAX_STEPS = 4096
+MAX_CANDIDATES = 1024
 
-    check(len(found) <= 30, "Research snapshot limit exceeded")
-    def role(*names):
-        return sorted(i for i, p in found.items() if group(p) in names)
 
+@dataclass
+class SearchResult:
+    candidates: list[dict]
+    steps: int = 0
+    limited: bool = False
+
+
+def _shapes(q: Request) -> Iterator[tuple[str, ...]]:
     if q.requested:
-        bases = [()]
-        extras = [sorted(i for i,p in found.items() if c in (group(p),p["category"])) for c in q.requested]
-    else:
-        owned = {slot(c) for c in q.owned}
-        bases = [ids for shape in (("top","bottom"),("dress",))
-                 if owned.intersection({"top","bottom","dress"}).issubset(shape)
-                 for ids in product(*(role(c) for c in shape if c not in owned))]
-        layers = role("outerwear", "abaya")
-        extras = [[None, *layers], *([role("shoes")] if q.shoes else []),
-                  *(role(name) for name in q.accessories)]
-    check(len(bases) * prod(map(len, extras)) <= 4096, "Combination limit exceeded")
-    ranked = []
-    for base, suffix in product(bases, product(*extras)):
-        ids = [*base, *(x for x in suffix if x)]
-        try:
-            total = validate(found, q, Choice(ids=ids, reason="candidate"))
-        except ValueError:
+        yield tuple(map(slot, q.requested))
+        return
+    owned = set(map(slot, q.owned))
+    extras = (("shoes",) if q.shoes else ()) + tuple(q.accessories)
+    for base in (("top", "bottom"), ("dress",)):
+        if not (owned & {"top", "bottom", "dress"}).issubset(base):
             continue
+        for layer in ((), ("outerwear",), ("abaya",)):
+            yield tuple(role for role in base if role not in owned) + layer + extras
+
+
+def _paths(axes: list[list[tuple[int, str]]], budget: int) -> Iterator[list[str] | None]:
+    """Visit only affordable prefixes. Each yield charges one search step."""
+    suffix = [0] * (len(axes) + 1)
+    for i in reversed(range(len(axes))):
+        suffix[i] = axes[i][0][0] + suffix[i+1]
+    if suffix[0] > budget:
+        return
+
+    def descend(i: int, left: int, ids: list[str], offset: int) -> Iterator[list[str] | None]:
+        axis = axes[i]
+        n = bisect_right(axis, left - suffix[i+1], key=lambda pair: pair[0])
+        # Alternate low and high prices, rotating the start across parent branches.
+        for j in range(n):
+            pos = (j + offset) % n
+            cost, ref = axis[pos // 2 if pos % 2 == 0 else n - 1 - pos // 2]
+            path = [*ids, ref]
+            if i + 1 == len(axes):
+                yield path
+            else:
+                yield None
+                yield from descend(i+1, left-cost, path, offset+j+1)
+
+    # Interleave up to 32 first-role branches without holding the cross product.
+    if len(axes) == 1:
+        yield from descend(0, budget, [], 0)
+        return
+    axis = axes[0]
+    n = bisect_right(axis, budget - suffix[1], key=lambda pair: pair[0])
+    # A coprime stride samples the entire price range even in the first batch
+    # and visits every index once if the search runs to completion.
+    stride = max(1, n // 3)
+    while gcd(stride, n) != 1:
+        stride -= 1
+    for start in range(0, n, 32):
+        branches = deque()
+        for j in range(start, min(n, start+32)):
+            cost, ref = axis[(j * stride) % n]
+            yield None
+            branches.append(descend(1, budget-cost, [ref], j))
+        yield from _interleave(branches)
+
+
+def _interleave(streams: deque) -> Iterator[list[str] | None]:
+    while streams:
+        stream = streams.popleft()
+        try:
+            yield next(stream)
+        except StopIteration:
+            continue
+        streams.append(stream)
+
+
+def generate(found: dict, q: Request, *, locked=(), swap=None, exclude=()) -> SearchResult:
+    """Use an eligible pool from search(). A limited result is never proof of infeasibility."""
+    result = SearchResult([])
+    required = set(q.required_categories) | set(q.materials) | set(q.accessories)
+    if q.structure == "abaya":
+        required.add("abaya")
+    if q.shoes:
+        required.add("shoes")
+    required.update(c for c in q.requested if c != slot(c))
+    exact = {slot(c): c for c in required}
+    if len(exact) != len(required) or any(i not in found for i in locked):
+        return result
+    fixed = {group(found[i]): i for i in locked}
+    if len(fixed) != len(locked):
+        return result
+    by_role: dict[str, list[tuple[int, str]]] = {}
+    for ref, item in found.items():
+        role = group(item)
+        if role in exact and item["category"] != exact[role]:
+            continue
+        if fixed.get(role, ref) != ref or (swap and ref == swap[0]):
+            continue
+        by_role.setdefault(role, []).append((price(item), ref))
+    for axis in by_role.values():
+        axis.sort()
+
+    streams = deque()
+    for roles in _shapes(q):
+        keys = set(roles)
+        if not keys or len(keys) != len(roles) or not keys <= by_role.keys():
+            continue
+        if not exact.keys() <= keys or not fixed.keys() <= keys:
+            continue
+        if {"outerwear","abaya"} <= keys or ("shoes" in keys) != (q.shoes or "shoes" in q.requested):
+            continue
+        if swap and keys - fixed.keys() != {swap[1]}:
+            continue
+        streams.append(_paths([by_role[r] for r in roles], q.budget - int(not q.inclusive)))
+
+    ranked = []
+    omitted = set(exclude)
+    for ids in _interleave(streams):
+        if result.steps >= MAX_STEPS or len(ranked) >= MAX_CANDIDATES:
+            result.limited = True
+            break
+        result.steps += 1
+        if not ids or set(ids) == omitted:
+            continue
+        total = validate(found, q, Choice(ids=ids, reason="candidate"))
         ranked.append((relevance(found, ids, q), total, ids))
     ranked.sort(key=lambda b: (-b[0], b[1], b[2]))
-    return [dict(ids=ids, total_fils=total) for _, total, ids in ranked]
+    result.candidates = [dict(ids=ids, total_fils=total) for _, total, ids in ranked]
+    return result
 
 
-def impossible(found, q):
-    if not bundles(found, q):
+def bundles(found: dict, q: Request) -> list[dict]:
+    return generate(found, q).candidates
+
+
+def impossible(found: dict, q: Request, result: SearchResult | None = None) -> str | None:
+    result = result or generate(found, q)
+    if result.limited and not result.candidates:
+        raise RuntimeError("Search incomplete; feasibility is unknown")
+    if not result.candidates:
         bound = "at most" if q.inclusive else "under"
         return f"No selection meets the required attributes and {bound} AED {q.budget/100:.2f}."
+    return None
+
+
+def shortlist(candidates: list[dict], pool: dict, q: Request) -> list[dict]:
+    """Keep the best match and favor variety among similarly ranked alternatives."""
+    if len(candidates) <= 3:
+        return candidates
+    chosen = candidates[:1]
+    def styles(b: dict) -> set[str]:
+        return {s for i in b["ids"] for s in pool[i]["attributes"].get("style_tags", [])}
+    while len(chosen) < 3:
+        used = {i for b in chosen for i in b["ids"]}
+        tags = set().union(*(styles(b) for b in chosen))
+        def score(b: dict) -> float:
+            fresh = len(set(b["ids"]) - used) / len(b["ids"])
+            distance = min(abs(b["total_fils"]-x["total_fils"]) for x in chosen) / q.budget
+            return (relevance(pool, b["ids"], q) + 0.08*fresh
+                    + 0.04*bool(styles(b)-tags) + 0.08*distance)
+        chosen.append(max((b for b in candidates if b not in chosen), key=score))
+    return chosen
 
 
 def apply_profile(request, confirmed=None):
@@ -363,14 +501,15 @@ def resolve_references(ids, manifest, approved):
 
 
 if __name__=="__main__":
-    items, manifest, examples=read(lab.ROOT/"data"/"catalog")
+    items, manifest=read(lab.ROOT/"data"/"catalog")
     save("manifest.json",manifest)
-    save("references.json",examples)
+    save("references.json",evaluation_examples(items))
     report = {}
     for k, q in scenarios(items).items():
         pool = search(items, q)
-        valid = bundles(pool, q)
+        result = generate(pool, q)
+        valid = result.candidates
         report[k] = dict(request=q.model_dump(), candidate_ids=list(pool),
-                         feasible=len(valid), shortlist=valid[:3], refusal=impossible(pool, q))
+                         feasible=len(valid), limited=result.limited, shortlist=valid[:3], refusal=impossible(pool, q, result))
         print(k, len(pool), len(valid), valid[:3])
     save("bundle-audit.json", report)

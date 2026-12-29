@@ -1,5 +1,11 @@
 ﻿# Two-agent contract
 
+## Catalogue contract for Studio and Live
+
+Build candidates from eligible catalogue products and the current structured request, including confirmed preferences, supplied owned garments, locks, exclusions and budget. Never use evaluation fixtures for prompts, selection, fallback or runtime validation. Treat retailer availability and sandbox stock separately.
+
+The Director still receives up to three validated bundles and their product projections. It may only select an offered set. On a bounded search, `search_limited=true` means `feasible_count` is a lower bound. If no result has been established before the limit, return a retryable HTTP 503 and ask for narrower criteria. Report unsatisfiable only after exhausting all eligible branches. Never relax a constraint to fill a shortlist.
+
 ## Current shopping milestone
 
 Live can call shopping_bag with action get, add, remove, update, replace, clear or quote. Optional items, exclude and owned arrays identify unambiguous catalog IDs or categories. size, quantity, cheaper and preview refine the action. Never supply prices, credentials or approval. Return missing-size options and distinguish catalog subtotal from the quoted sandbox total. A voice order request leads to on-screen confirmation. Director selection preserves locked positions. Only the backend submits orders. See [Shopify setup and acceptance](SHOPIFY_INTEGRATION.md).

@@ -106,9 +106,9 @@ def test_authenticated_adk_turn(client):
     snap = client.get(path).json()["snapshot"]
     assert snap["lastTurn"]["runId"] == response.json()["runId"]
     assert snap["version"] == 1 and snap["currentLook"]["mode"] == "mock"
-    assert snap["currentLook"]["outfits"][0]["total_minor"] == 45700
+    assert snap["currentLook"]["outfits"][0]["total_minor"] == 36800
     headers["Idempotency-Key"] = str(uuid4())
-    body.update(turnId="next", text="Men dinner with shoes under AED 457")
+    body.update(turnId="next", text="Men dinner with shoes under AED 1")
     assert client.post(path+"/turns", json=body, headers=headers).status_code == 409
     body.update(baseVersion=1)
     assert client.post(path+"/turns", json=body, headers=headers).status_code == 202

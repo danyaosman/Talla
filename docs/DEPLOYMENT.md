@@ -1,5 +1,30 @@
 # Talla competition deployment
 
+## Stage 1 deployed on 29 December 2026
+
+Cloud Run service `talla-api` in `me-central1` serves 100% of traffic on `talla-api-stage1-8bbee014`. The previous serving revision was `talla-api-sweater029`. After excluding the image, the revision specs were identical. Scaling and billing annotations matched.
+
+- Artifact Registry image index `me-central1-docker.pkg.dev/gen-lang-client-0670783460/talla-backend/talla-api@sha256:8bbee014e79c32fd4e9bb3fd498c4869e85cc077b5b510bd03d112d7042ab009`
+- Cloud Run Linux amd64 manifest `sha256:3b8c8895d228f4f1bec18bf4e727baf8a48e94e6c514260bed14a1ae5eb7cb49`
+- All 25 runtime files matched the tested local image. Only catalogue and source JSON ship. Evaluation fixtures stay outside the image.
+- The production health endpoint returned 200. Missing and invalid tokens returned 401. A temporary guest read all 59 matching products through the production API and was removed. The Vercel origin passed CORS. No AI request, order or Shopify mapping change was needed.
+
+The release used the following commands with the recorded image and revision names. Do not repeat an existing revision suffix.
+
+```powershell
+docker tag sha256:8bbee014e79c32fd4e9bb3fd498c4869e85cc077b5b510bd03d112d7042ab009 me-central1-docker.pkg.dev/gen-lang-client-0670783460/talla-backend/talla-api:stage1-8bbee014
+docker push me-central1-docker.pkg.dev/gen-lang-client-0670783460/talla-backend/talla-api:stage1-8bbee014
+gcloud.cmd run deploy talla-api --region me-central1 --project gen-lang-client-0670783460 --image me-central1-docker.pkg.dev/gen-lang-client-0670783460/talla-backend/talla-api@sha256:8bbee014e79c32fd4e9bb3fd498c4869e85cc077b5b510bd03d112d7042ab009 --revision-suffix stage1-8bbee014 --no-traffic --quiet
+# Check configuration parity and image digest before routing traffic.
+gcloud.cmd run services update-traffic talla-api --region me-central1 --project gen-lang-client-0670783460 --to-revisions talla-api-stage1-8bbee014=100 --quiet
+```
+
+For traffic rollback, run the following command and repeat the health and authentication checks. No mapping rollback is needed for this release.
+
+```powershell
+gcloud.cmd run services update-traffic talla-api --region me-central1 --project gen-lang-client-0670783460 --to-revisions talla-api-sweater029=100
+```
+
 ## Judge access on 29 December 2026
 
 Use https://talla-woad.vercel.app. Judges accept privacy terms on the sign-in or registration form and proceed directly to Studio. The judge release uses TALLA_REQUIRE_VERIFIED_EMAIL=false and the limits from section C. The shared budget is available to every signed-in user. The staging YAML intentionally keeps AI disabled. No automatic paid health tests.
@@ -42,7 +67,7 @@ The deployer passed project permission checks for image upload, service creation
 ## Release gates
 
 - Use Docker Desktop's Linux engine for local builds. Do not create resources or enable APIs.
-- The three tracked catalogue files pass the existing URL fingerprint and offline variant checks. They contain 30 products and 98 variants. The older decision specifies 20 authorized products, the catalogue endpoint reports zero authorized and the first-image set is marked internal use. Confirm competition display, retrieval, editing and Gemini media processing permissions before exposing the collection. A hash verifies integrity only.
+- The two runtime catalogue files cover 59 products and 245 sandbox variants. The image fingerprint and offline variant checks pass. The older decision specifies 20 authorized products, the catalogue endpoint reports zero authorized and the first-image set is marked internal use. Confirm competition display, retrieval, editing and Gemini media processing permissions before exposing the collection. A hash verifies integrity only.
 - The hosted store path `shopifyStores/talla-hid6hxqs.myshopify.com/products` initially returned zero mappings and is now populated. The image ships the SKU plan generator and mapping reader. Actual variant IDs and inventory come from the approved development store via Firestore. Do not copy emulator state. Verify the domain, location and pinned API version in scripts/cloud-run.yaml before any future separately approved sync.
 - Current wardrobe support is conversational. Save Look downloads a preview. The profile wardrobe editor and saved-look library are placeholders. Session photos, previews, sockets and tickets are ephemeral and can disappear on scale-down or revision replacement. Profiles, shopping state and usage persist in Firestore. Only cleaned catalogue images are cached in GCS. Clients poll active preview jobs to keep requests running under request-based CPU. A disconnected browser can interrupt generation.
 - The [Cloud Run memory range](https://cloud.google.com/run/docs/configuring/services/memory-limits) allows 1 GiB at 1 CPU. One worker and eight concurrent HTTP requests leave room for REST during WSS. Only one Live call is allowed. Peak memory for large photos plus ADK has not been load-tested. Avoid overlapping deployments during calls.

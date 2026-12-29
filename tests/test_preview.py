@@ -256,7 +256,7 @@ def test_approved_first_image_and_hash(tmp_path,monkeypatch):
     data = image("PNG",(1024,1024))
     monkeypatch.setattr(cat,"OUTPUT",tmp_path)
     monkeypatch.setattr(cat,"read",lambda path:({},[dict(product_id=ref,image_url=url,
-        image_urls=[url],reuse="verified",external_edit="verified",source_permission="verified")],[]))
+        image_urls=[url],reuse="verified",external_edit="verified",source_permission="verified")]))
     (tmp_path/"garments").mkdir()
     file = tmp_path/"garments"/(ref+".png")
     file.write_bytes(data)

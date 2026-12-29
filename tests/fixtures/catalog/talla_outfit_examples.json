@@ -1,0 +1,5254 @@
+{
+  "catalog_version": "2.0.0",
+  "market": "AE",
+  "currency": "AED",
+  "outfit_count": 12,
+  "outfits": [
+    {
+      "outfit_id": "TALLA-OUT-W-01",
+      "name": "Summer daytime",
+      "gender": "women",
+      "occasion": "casual",
+      "product_ids": [
+        "TALLA-W-002",
+        "TALLA-W-005",
+        "TALLA-W-012",
+        "TALLA-W-014"
+      ],
+      "total_price_minor": 94500,
+      "total_price_aed": 945,
+      "currency": "AED",
+      "styling_explanation": "Blue shirt with airy white trousers, brown flats and black tote.",
+      "color_compatibility": "Blue, white and brown with neutral black.",
+      "coverage_characteristics": "Short sleeves; full-length trousers; not full modest coverage.",
+      "climate_considerations": "Linen blend and linen trousers are preferable in heat.",
+      "availability": "not_validated_live",
+      "price_basis": "sum of observed listing prices; excludes delivery and later price changes"
+    },
+    {
+      "outfit_id": "TALLA-OUT-W-02",
+      "name": "Office tailoring",
+      "gender": "women",
+      "occasion": "business",
+      "product_ids": [
+        "TALLA-W-001",
+        "TALLA-W-004",
+        "TALLA-W-010",
+        "TALLA-W-012",
+        "TALLA-W-014"
+      ],
+      "total_price_minor": 129100,
+      "total_price_aed": 1291,
+      "currency": "AED",
+      "styling_explanation": "Off-white blouse and grey flares under black blazer with flats and tote.",
+      "color_compatibility": "Off-white, grey, black and brown are neutral.",
+      "coverage_characteristics": "Long sleeves and trousers; blouse side slits; check opacity.",
+      "climate_considerations": "Blazer for air-conditioned office.",
+      "availability": "not_validated_live",
+      "price_basis": "sum of observed listing prices; excludes delivery and later price changes"
+    },
+    {
+      "outfit_id": "TALLA-OUT-W-03",
+      "name": "Evening silver",
+      "gender": "women",
+      "occasion": "evening",
+      "product_ids": [
+        "TALLA-W-003",
+        "TALLA-W-006",
+        "TALLA-W-013",
+        "TALLA-W-014"
+      ],
+      "total_price_minor": 176300,
+      "total_price_aed": 1763,
+      "currency": "AED",
+      "styling_explanation": "Black satin shirt and silver maxi skirt with black heeled sandals and tote.",
+      "color_compatibility": "Black and silver form a monochrome evening palette.",
+      "coverage_characteristics": "Long sleeves and maxi length; fabric opacity unverified.",
+      "climate_considerations": "Indoor evening; satin may retain heat.",
+      "availability": "not_validated_live",
+      "price_basis": "sum of observed listing prices; excludes delivery and later price changes"
+    },
+    {
+      "outfit_id": "TALLA-OUT-W-04",
+      "name": "Green day-to-dinner",
+      "gender": "women",
+      "occasion": "smart casual",
+      "product_ids": [
+        "TALLA-W-007",
+        "TALLA-W-012",
+        "TALLA-W-014"
+      ],
+      "total_price_minor": 90300,
+      "total_price_aed": 903,
+      "currency": "AED",
+      "styling_explanation": "Green midi shirt dress, brown flats and black tote.",
+      "color_compatibility": "Earthy green and brown with black.",
+      "coverage_characteristics": "Long sleeves, midi length; no guarantee of opacity.",
+      "climate_considerations": "Fluid unlined dress; suitable for daytime with indoor breaks.",
+      "availability": "not_validated_live",
+      "price_basis": "sum of observed listing prices; excludes delivery and later price changes"
+    },
+    {
+      "outfit_id": "TALLA-OUT-W-05",
+      "name": "Black evening",
+      "gender": "women",
+      "occasion": "evening",
+      "product_ids": [
+        "TALLA-W-008",
+        "TALLA-W-010",
+        "TALLA-W-013",
+        "TALLA-W-014"
+      ],
+      "total_price_minor": 79100,
+      "total_price_aed": 791,
+      "currency": "AED",
+      "styling_explanation": "Ruched black midi dress, fitted black blazer and heels.",
+      "color_compatibility": "All-black tonal outfit.",
+      "coverage_characteristics": "Sleeveless dress covered at shoulders when blazer worn; midi length.",
+      "climate_considerations": "Indoor evening and air conditioning.",
+      "availability": "not_validated_live",
+      "price_basis": "sum of observed listing prices; excludes delivery and later price changes"
+    },
+    {
+      "outfit_id": "TALLA-OUT-W-06",
+      "name": "Linen abaya modest ensemble",
+      "gender": "women",
+      "occasion": "modest",
+      "product_ids": [
+        "TALLA-W-009",
+        "TALLA-W-001",
+        "TALLA-W-005",
+        "TALLA-W-015",
+        "TALLA-W-012",
+        "TALLA-W-014"
+      ],
+      "total_price_minor": 116700,
+      "total_price_aed": 1167,
+      "currency": "AED",
+      "styling_explanation": "Open black linen abaya over long-sleeved blouse and long white trousers, with beige hijab, brown flats and tote.",
+      "color_compatibility": "Black, beige, off-white, white and brown are coordinated neutrals.",
+      "coverage_characteristics": "Full sleeves on blouse, trousers and hijab. Abaya open front; check opacity and fit; not a certified coverage guarantee.",
+      "climate_considerations": "Linen/lyocell abaya and linen trousers suit hot weather; layering adds warmth.",
+      "availability": "not_validated_live",
+      "price_basis": "sum of observed listing prices; excludes delivery and later price changes"
+    },
+    {
+      "outfit_id": "TALLA-OUT-M-01",
+      "name": "Weekend denim",
+      "gender": "men",
+      "occasion": "casual",
+      "product_ids": [
+        "TALLA-M-005",
+        "TALLA-M-009",
+        "TALLA-M-012",
+        "TALLA-M-015"
+      ],
+      "total_price_minor": 53100,
+      "total_price_aed": 531,
+      "currency": "AED",
+      "styling_explanation": "Green cotton polo, blue denim, white sneakers and brown cap.",
+      "color_compatibility": "Green and mid-blue with white and earthy brown.",
+      "coverage_characteristics": "Short sleeves and long jeans.",
+      "climate_considerations": "Cotton knit and denim; better during mild hours.",
+      "availability": "not_validated_live",
+      "price_basis": "sum of observed listing prices; excludes delivery and later price changes"
+    },
+    {
+      "outfit_id": "TALLA-OUT-M-02",
+      "name": "Linen summer",
+      "gender": "men",
+      "occasion": "hot weather",
+      "product_ids": [
+        "TALLA-M-001",
+        "TALLA-M-007",
+        "TALLA-M-012",
+        "TALLA-M-014"
+      ],
+      "total_price_minor": 74000,
+      "total_price_aed": 740,
+      "currency": "AED",
+      "styling_explanation": "White linen stand-collar shirt, chocolate linen trousers, sneakers and brown belt.",
+      "color_compatibility": "White, chocolate and warm brown.",
+      "coverage_characteristics": "Long sleeves, full-length trousers.",
+      "climate_considerations": "Linen separates preferred for warm weather.",
+      "availability": "not_validated_live",
+      "price_basis": "sum of observed listing prices; excludes delivery and later price changes"
+    },
+    {
+      "outfit_id": "TALLA-OUT-M-03",
+      "name": "Smart-casual city",
+      "gender": "men",
+      "occasion": "smart casual",
+      "product_ids": [
+        "TALLA-M-003",
+        "TALLA-M-008",
+        "TALLA-M-012",
+        "TALLA-M-015"
+      ],
+      "total_price_minor": 54100,
+      "total_price_aed": 541,
+      "currency": "AED",
+      "styling_explanation": "Pastel striped shirt with navy trousers, white sneakers and cap.",
+      "color_compatibility": "Pastel yellow with navy and white; brown accent.",
+      "coverage_characteristics": "Long sleeves and trousers.",
+      "climate_considerations": "Linen blend upper, stretch trousers for indoor/outdoor transitions.",
+      "availability": "not_validated_live",
+      "price_basis": "sum of observed listing prices; excludes delivery and later price changes"
+    },
+    {
+      "outfit_id": "TALLA-OUT-M-04",
+      "name": "Business tailoring",
+      "gender": "men",
+      "occasion": "business",
+      "product_ids": [
+        "TALLA-M-001",
+        "TALLA-M-006",
+        "TALLA-M-011",
+        "TALLA-M-013"
+      ],
+      "total_price_minor": 209800,
+      "total_price_aed": 2098,
+      "currency": "AED",
+      "styling_explanation": "White linen shirt, charcoal pleated trousers, deep blue wool blazer and black loafers.",
+      "color_compatibility": "White, charcoal, deep blue and black.",
+      "coverage_characteristics": "Long sleeves, trousers and closed shoes.",
+      "climate_considerations": "Air-conditioned office; wool blazer is not ideal outdoors in extreme heat.",
+      "availability": "not_validated_live",
+      "price_basis": "sum of observed listing prices; excludes delivery and later price changes"
+    },
+    {
+      "outfit_id": "TALLA-OUT-M-05",
+      "name": "Relaxed evening",
+      "gender": "men",
+      "occasion": "evening",
+      "product_ids": [
+        "TALLA-M-004",
+        "TALLA-M-006",
+        "TALLA-M-010",
+        "TALLA-M-013"
+      ],
+      "total_price_minor": 114100,
+      "total_price_aed": 1141,
+      "currency": "AED",
+      "styling_explanation": "Navy knit polo, charcoal trousers, stone unlined blazer and black loafers.",
+      "color_compatibility": "Stone, navy and charcoal contrasted with black.",
+      "coverage_characteristics": "Short sleeves under long-sleeve blazer; full trousers.",
+      "climate_considerations": "Unlined cotton-linen blazer for evening; layers indoors.",
+      "availability": "not_validated_live",
+      "price_basis": "sum of observed listing prices; excludes delivery and later price changes"
+    },
+    {
+      "outfit_id": "TALLA-OUT-M-06",
+      "name": "Quiet luxury casual",
+      "gender": "men",
+      "occasion": "smart casual",
+      "product_ids": [
+        "TALLA-M-002",
+        "TALLA-M-007",
+        "TALLA-M-014",
+        "TALLA-M-013"
+      ],
+      "total_price_minor": 92500,
+      "total_price_aed": 925,
+      "currency": "AED",
+      "styling_explanation": "Beige linen shirt with chocolate linen trousers, brown belt and black loafers.",
+      "color_compatibility": "Tonal brown/beige with black shoes.",
+      "coverage_characteristics": "Long sleeves and full-length trousers.",
+      "climate_considerations": "Lightweight linen separates; suitable for warm-season dinners.",
+      "availability": "not_validated_live",
+      "price_basis": "sum of observed listing prices; excludes delivery and later price changes"
+    }
+  ],
+  "evaluation_date": "2026-12-29",
+  "evaluation_scope": "Curated styling candidates with exact snapshot-price arithmetic; no individualized measurements or live stock validation.",
+  "scenarios": [
+    {
+      "scenario_id": "S01",
+      "scenario": "Women's professional outfit under AED 500",
+      "gender": "women",
+      "budget_aed": 500,
+      "budget_rule": "strictly below limit",
+      "allowed_purchase_categories": [
+        "top",
+        "trousers",
+        "shoes"
+      ],
+      "owned_items": [],
+      "recommendations": [
+        {
+          "recommendation_id": "S01-R1",
+          "product_ids": [
+            "TALLA-W-018",
+            "TALLA-W-023",
+            "TALLA-W-033"
+          ],
+          "items": [
+            {
+              "product_id": "TALLA-W-018",
+              "name": "Pintucked cotton blouse",
+              "retailer": "Namshi",
+              "category": "top",
+              "price_minor": 8500,
+              "price_aed": 85.0,
+              "style_tags": [
+                "classic",
+                "modest"
+              ],
+              "occasion_tags": [
+                "office",
+                "casual",
+                "modest"
+              ],
+              "coverage_tags": [
+                "long_sleeves"
+              ],
+              "sizes_displayed": [
+                "XS",
+                "S",
+                "M",
+                "L"
+              ],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "unknown",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            },
+            {
+              "product_id": "TALLA-W-023",
+              "name": "Women Black Straight Leg Trousers",
+              "retailer": "Namshi",
+              "category": "trousers",
+              "price_minor": 5100,
+              "price_aed": 51.0,
+              "style_tags": [
+                "classic",
+                "minimalist"
+              ],
+              "occasion_tags": [
+                "office",
+                "smart casual",
+                "casual"
+              ],
+              "coverage_tags": [
+                "leg_cover"
+              ],
+              "sizes_displayed": [
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "observed_low_stock",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            },
+            {
+              "product_id": "TALLA-W-033",
+              "name": "Suede Buckle Detail Sling Back Ballet Flats",
+              "retailer": "Namshi",
+              "category": "shoes",
+              "price_minor": 10500,
+              "price_aed": 105.0,
+              "style_tags": [
+                "classic",
+                "contemporary"
+              ],
+              "occasion_tags": [
+                "office",
+                "evening",
+                "smart casual"
+              ],
+              "coverage_tags": [],
+              "sizes_displayed": [
+                "36",
+                "37",
+                "38",
+                "39",
+                "40",
+                "41"
+              ],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "observed_low_stock",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            }
+          ],
+          "total_price_minor": 24100,
+          "total_price_aed": 241.0,
+          "currency": "AED",
+          "compatibility_explanation": "Crisp white high-neck blouse and black tailored trousers create a polished office base; red slingbacks add restrained color.",
+          "style_and_occasion_tags": [
+            "casual",
+            "classic",
+            "contemporary",
+            "evening",
+            "minimalist",
+            "modest",
+            "office",
+            "smart casual"
+          ],
+          "limitations": [
+            "Styling and budget valid at catalogue snapshot prices; live stock and individual sizing not confirmed."
+          ],
+          "owned_items_excluded": []
+        },
+        {
+          "recommendation_id": "S01-R2",
+          "product_ids": [
+            "TALLA-W-017",
+            "TALLA-W-005",
+            "TALLA-W-033"
+          ],
+          "items": [
+            {
+              "product_id": "TALLA-W-017",
+              "name": "Slim-fit poplin shirt",
+              "retailer": "Mango",
+              "category": "top",
+              "price_minor": 16900,
+              "price_aed": 169.0,
+              "style_tags": [
+                "classic",
+                "smart casual"
+              ],
+              "occasion_tags": [
+                "office",
+                "smart casual",
+                "casual"
+              ],
+              "coverage_tags": [
+                "long_sleeves"
+              ],
+              "sizes_displayed": [
+                "XXS",
+                "XS",
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "observed_unavailable_sizes": [
+                "XXS",
+                "XL",
+                "XXL"
+              ],
+              "availability_snapshot": "observed_some_sizes_available",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            },
+            {
+              "product_id": "TALLA-W-005",
+              "name": "Linen wide-leg trousers",
+              "retailer": "Mango",
+              "category": "trousers",
+              "price_minor": 21900,
+              "price_aed": 219.0,
+              "style_tags": [
+                "casual"
+              ],
+              "occasion_tags": [
+                "casual",
+                "summer",
+                "modest"
+              ],
+              "coverage_tags": [
+                "leg_cover"
+              ],
+              "sizes_displayed": [
+                "XXS",
+                "XS",
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "observed_unavailable_sizes": [
+                "XS"
+              ],
+              "availability_snapshot": "observed_some_sizes_available",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            },
+            {
+              "product_id": "TALLA-W-033",
+              "name": "Suede Buckle Detail Sling Back Ballet Flats",
+              "retailer": "Namshi",
+              "category": "shoes",
+              "price_minor": 10500,
+              "price_aed": 105.0,
+              "style_tags": [
+                "classic",
+                "contemporary"
+              ],
+              "occasion_tags": [
+                "office",
+                "evening",
+                "smart casual"
+              ],
+              "coverage_tags": [],
+              "sizes_displayed": [
+                "36",
+                "37",
+                "38",
+                "39",
+                "40",
+                "41"
+              ],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "observed_low_stock",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            }
+          ],
+          "total_price_minor": 49300,
+          "total_price_aed": 493.0,
+          "currency": "AED",
+          "compatibility_explanation": "Pink poplin and white linen create a light, tailored office look; red flats echo the warm pink. White trousers require opacity check.",
+          "style_and_occasion_tags": [
+            "casual",
+            "classic",
+            "contemporary",
+            "evening",
+            "modest",
+            "office",
+            "smart casual",
+            "summer"
+          ],
+          "limitations": [
+            "Styling and budget valid at catalogue snapshot prices; live stock and individual sizing not confirmed."
+          ],
+          "owned_items_excluded": []
+        },
+        {
+          "recommendation_id": "S01-R3",
+          "product_ids": [
+            "TALLA-W-019",
+            "TALLA-W-023",
+            "TALLA-W-033"
+          ],
+          "items": [
+            {
+              "product_id": "TALLA-W-019",
+              "name": "Poplin shirt with button detail",
+              "retailer": "Massimo Dutti",
+              "category": "top",
+              "price_minor": 28000,
+              "price_aed": 280.0,
+              "style_tags": [
+                "quiet_luxury",
+                "classic"
+              ],
+              "occasion_tags": [
+                "office",
+                "smart casual"
+              ],
+              "coverage_tags": [
+                "long_sleeves"
+              ],
+              "sizes_displayed": [],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "unknown",
+              "size_note": "No size list exposed; verify size and live stock."
+            },
+            {
+              "product_id": "TALLA-W-023",
+              "name": "Women Black Straight Leg Trousers",
+              "retailer": "Namshi",
+              "category": "trousers",
+              "price_minor": 5100,
+              "price_aed": 51.0,
+              "style_tags": [
+                "classic",
+                "minimalist"
+              ],
+              "occasion_tags": [
+                "office",
+                "smart casual",
+                "casual"
+              ],
+              "coverage_tags": [
+                "leg_cover"
+              ],
+              "sizes_displayed": [
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "observed_low_stock",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            },
+            {
+              "product_id": "TALLA-W-033",
+              "name": "Suede Buckle Detail Sling Back Ballet Flats",
+              "retailer": "Namshi",
+              "category": "shoes",
+              "price_minor": 10500,
+              "price_aed": 105.0,
+              "style_tags": [
+                "classic",
+                "contemporary"
+              ],
+              "occasion_tags": [
+                "office",
+                "evening",
+                "smart casual"
+              ],
+              "coverage_tags": [],
+              "sizes_displayed": [
+                "36",
+                "37",
+                "38",
+                "39",
+                "40",
+                "41"
+              ],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "observed_low_stock",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            }
+          ],
+          "total_price_minor": 43600,
+          "total_price_aed": 436.0,
+          "currency": "AED",
+          "compatibility_explanation": "Mustard cotton poplin adds color against black trousers; red flats provide a complementary warm accent. Best for modern rather than conservative offices.",
+          "style_and_occasion_tags": [
+            "casual",
+            "classic",
+            "contemporary",
+            "evening",
+            "minimalist",
+            "office",
+            "quiet_luxury",
+            "smart casual"
+          ],
+          "limitations": [
+            "Styling and budget valid at catalogue snapshot prices; live stock and individual sizing not confirmed."
+          ],
+          "owned_items_excluded": []
+        }
+      ],
+      "valid_styling_candidates": 3,
+      "status": "3 styling/budget candidates; purchase eligibility conditional"
+    },
+    {
+      "scenario_id": "S02",
+      "scenario": "Women's dinner outfit under AED 500",
+      "gender": "women",
+      "budget_aed": 500,
+      "budget_rule": "strictly below limit",
+      "allowed_purchase_categories": [
+        "dress",
+        "top",
+        "skirt",
+        "shoes",
+        "handbag"
+      ],
+      "owned_items": [],
+      "recommendations": [
+        {
+          "recommendation_id": "S02-R1",
+          "product_ids": [
+            "TALLA-W-008",
+            "TALLA-W-033",
+            "TALLA-W-035"
+          ],
+          "items": [
+            {
+              "product_id": "TALLA-W-008",
+              "name": "Draped midi-dress",
+              "retailer": "Mango",
+              "category": "dress",
+              "price_minor": 16900,
+              "price_aed": 169.0,
+              "style_tags": [
+                "evening"
+              ],
+              "occasion_tags": [
+                "evening",
+                "party"
+              ],
+              "coverage_tags": [
+                "sleeveless",
+                "midi_length"
+              ],
+              "sizes_displayed": [
+                "XS",
+                "S",
+                "M",
+                "L",
+                "XL"
+              ],
+              "observed_unavailable_sizes": [
+                "XL"
+              ],
+              "availability_snapshot": "observed_some_sizes_available",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            },
+            {
+              "product_id": "TALLA-W-033",
+              "name": "Suede Buckle Detail Sling Back Ballet Flats",
+              "retailer": "Namshi",
+              "category": "shoes",
+              "price_minor": 10500,
+              "price_aed": 105.0,
+              "style_tags": [
+                "classic",
+                "contemporary"
+              ],
+              "occasion_tags": [
+                "office",
+                "evening",
+                "smart casual"
+              ],
+              "coverage_tags": [],
+              "sizes_displayed": [
+                "36",
+                "37",
+                "38",
+                "39",
+                "40",
+                "41"
+              ],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "observed_low_stock",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            },
+            {
+              "product_id": "TALLA-W-035",
+              "name": "Diamante Evening Shoulder Bag",
+              "retailer": "Namshi",
+              "category": "handbag",
+              "price_minor": 15900,
+              "price_aed": 159.0,
+              "style_tags": [
+                "evening",
+                "contemporary"
+              ],
+              "occasion_tags": [
+                "evening",
+                "party",
+                "formal"
+              ],
+              "coverage_tags": [],
+              "sizes_displayed": [],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "unknown",
+              "size_note": "No size list exposed; verify size and live stock."
+            }
+          ],
+          "total_price_minor": 43300,
+          "total_price_aed": 433.0,
+          "currency": "AED",
+          "compatibility_explanation": "Black midi dress, red slingbacks and gold crystal shoulder bag make a coordinated evening outfit. Sleeveless dress is conventional coverage.",
+          "style_and_occasion_tags": [
+            "classic",
+            "contemporary",
+            "evening",
+            "formal",
+            "office",
+            "party",
+            "smart casual"
+          ],
+          "limitations": [
+            "Styling and budget valid at catalogue snapshot prices; live stock and individual sizing not confirmed."
+          ],
+          "owned_items_excluded": []
+        },
+        {
+          "recommendation_id": "S02-R2",
+          "product_ids": [
+            "TALLA-W-027",
+            "TALLA-W-033",
+            "TALLA-W-034"
+          ],
+          "items": [
+            {
+              "product_id": "TALLA-W-027",
+              "name": "COMBINED MIDI DRESS",
+              "retailer": "Zara",
+              "category": "dress",
+              "price_minor": 21900,
+              "price_aed": 219.0,
+              "style_tags": [
+                "contemporary",
+                "evening"
+              ],
+              "occasion_tags": [
+                "evening",
+                "party",
+                "summer"
+              ],
+              "coverage_tags": [
+                "sleeveless",
+                "midi_length"
+              ],
+              "sizes_displayed": [],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "unknown",
+              "size_note": "No size list exposed; verify size and live stock."
+            },
+            {
+              "product_id": "TALLA-W-033",
+              "name": "Suede Buckle Detail Sling Back Ballet Flats",
+              "retailer": "Namshi",
+              "category": "shoes",
+              "price_minor": 10500,
+              "price_aed": 105.0,
+              "style_tags": [
+                "classic",
+                "contemporary"
+              ],
+              "occasion_tags": [
+                "office",
+                "evening",
+                "smart casual"
+              ],
+              "coverage_tags": [],
+              "sizes_displayed": [
+                "36",
+                "37",
+                "38",
+                "39",
+                "40",
+                "41"
+              ],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "observed_low_stock",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            },
+            {
+              "product_id": "TALLA-W-034",
+              "name": "Tan Brown Envelope Cross-Body Bag",
+              "retailer": "Next",
+              "category": "handbag",
+              "price_minor": 11700,
+              "price_aed": 117.0,
+              "style_tags": [
+                "classic",
+                "minimalist"
+              ],
+              "occasion_tags": [
+                "office",
+                "casual",
+                "evening"
+              ],
+              "coverage_tags": [],
+              "sizes_displayed": [],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "unknown",
+              "size_note": "No size list exposed; verify size and live stock."
+            }
+          ],
+          "total_price_minor": 44100,
+          "total_price_aed": 441.0,
+          "currency": "AED",
+          "compatibility_explanation": "Light blue midi dress with a red accent shoe and understated tan crossbody; conventional thin straps.",
+          "style_and_occasion_tags": [
+            "casual",
+            "classic",
+            "contemporary",
+            "evening",
+            "minimalist",
+            "office",
+            "party",
+            "smart casual",
+            "summer"
+          ],
+          "limitations": [
+            "Styling and budget valid at catalogue snapshot prices; live stock and individual sizing not confirmed."
+          ],
+          "owned_items_excluded": []
+        },
+        {
+          "recommendation_id": "S02-R3",
+          "product_ids": [
+            "TALLA-W-018",
+            "TALLA-W-024",
+            "TALLA-W-033",
+            "TALLA-W-035"
+          ],
+          "items": [
+            {
+              "product_id": "TALLA-W-018",
+              "name": "Pintucked cotton blouse",
+              "retailer": "Namshi",
+              "category": "top",
+              "price_minor": 8500,
+              "price_aed": 85.0,
+              "style_tags": [
+                "classic",
+                "modest"
+              ],
+              "occasion_tags": [
+                "office",
+                "casual",
+                "modest"
+              ],
+              "coverage_tags": [
+                "long_sleeves"
+              ],
+              "sizes_displayed": [
+                "XS",
+                "S",
+                "M",
+                "L"
+              ],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "unknown",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            },
+            {
+              "product_id": "TALLA-W-024",
+              "name": "Pleated Satin Midi Skirt With Side Slit Detail",
+              "retailer": "Namshi",
+              "category": "skirt",
+              "price_minor": 8300,
+              "price_aed": 83.0,
+              "style_tags": [
+                "contemporary",
+                "evening"
+              ],
+              "occasion_tags": [
+                "evening",
+                "party",
+                "smart casual"
+              ],
+              "coverage_tags": [
+                "midi_length",
+                "side_slit"
+              ],
+              "sizes_displayed": [
+                "XS",
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "observed_low_stock",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            },
+            {
+              "product_id": "TALLA-W-033",
+              "name": "Suede Buckle Detail Sling Back Ballet Flats",
+              "retailer": "Namshi",
+              "category": "shoes",
+              "price_minor": 10500,
+              "price_aed": 105.0,
+              "style_tags": [
+                "classic",
+                "contemporary"
+              ],
+              "occasion_tags": [
+                "office",
+                "evening",
+                "smart casual"
+              ],
+              "coverage_tags": [],
+              "sizes_displayed": [
+                "36",
+                "37",
+                "38",
+                "39",
+                "40",
+                "41"
+              ],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "observed_low_stock",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            },
+            {
+              "product_id": "TALLA-W-035",
+              "name": "Diamante Evening Shoulder Bag",
+              "retailer": "Namshi",
+              "category": "handbag",
+              "price_minor": 15900,
+              "price_aed": 159.0,
+              "style_tags": [
+                "evening",
+                "contemporary"
+              ],
+              "occasion_tags": [
+                "evening",
+                "party",
+                "formal"
+              ],
+              "coverage_tags": [],
+              "sizes_displayed": [],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "unknown",
+              "size_note": "No size list exposed; verify size and live stock."
+            }
+          ],
+          "total_price_minor": 43200,
+          "total_price_aed": 432.0,
+          "currency": "AED",
+          "compatibility_explanation": "White blouse and chocolate satin-look skirt provide soft and warm contrast; red flats and gold bag echo the warm palette. Skirt has a side slit.",
+          "style_and_occasion_tags": [
+            "casual",
+            "classic",
+            "contemporary",
+            "evening",
+            "formal",
+            "modest",
+            "office",
+            "party",
+            "smart casual"
+          ],
+          "limitations": [
+            "Styling and budget valid at catalogue snapshot prices; live stock and individual sizing not confirmed."
+          ],
+          "owned_items_excluded": []
+        }
+      ],
+      "valid_styling_candidates": 3,
+      "status": "3 styling/budget candidates; purchase eligibility conditional"
+    },
+    {
+      "scenario_id": "S03",
+      "scenario": "Women's casual summer outfit under AED 300",
+      "gender": "women",
+      "budget_aed": 300,
+      "budget_rule": "strictly below limit",
+      "allowed_purchase_categories": [
+        "top",
+        "trousers",
+        "jeans",
+        "shoes"
+      ],
+      "owned_items": [],
+      "recommendations": [
+        {
+          "recommendation_id": "S03-R1",
+          "product_ids": [
+            "TALLA-W-016",
+            "TALLA-W-020",
+            "TALLA-W-032"
+          ],
+          "items": [
+            {
+              "product_id": "TALLA-W-016",
+              "name": "BUSEM Plain Crew Neck Cotton T-Shirt",
+              "retailer": "Namshi",
+              "category": "top",
+              "price_minor": 5500,
+              "price_aed": 55.0,
+              "style_tags": [
+                "casual",
+                "minimalist"
+              ],
+              "occasion_tags": [
+                "casual",
+                "summer"
+              ],
+              "coverage_tags": [
+                "short_sleeves"
+              ],
+              "sizes_displayed": [
+                "S",
+                "M",
+                "L"
+              ],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "observed_low_stock",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            },
+            {
+              "product_id": "TALLA-W-020",
+              "name": "Women Flowy Straight Leg Jeans",
+              "retailer": "Namshi",
+              "category": "jeans",
+              "price_minor": 4300,
+              "price_aed": 43.0,
+              "style_tags": [
+                "casual",
+                "contemporary"
+              ],
+              "occasion_tags": [
+                "casual",
+                "summer"
+              ],
+              "coverage_tags": [
+                "leg_cover"
+              ],
+              "sizes_displayed": [
+                "XS",
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "observed_low_stock",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            },
+            {
+              "product_id": "TALLA-W-032",
+              "name": "Flora Bella Women Textured Slip-On Flat Sandals",
+              "retailer": "Namshi",
+              "category": "shoes",
+              "price_minor": 4600,
+              "price_aed": 46.0,
+              "style_tags": [
+                "casual",
+                "minimalist"
+              ],
+              "occasion_tags": [
+                "casual",
+                "summer",
+                "daytime"
+              ],
+              "coverage_tags": [],
+              "sizes_displayed": [
+                "36",
+                "37",
+                "38",
+                "39",
+                "40",
+                "41"
+              ],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "observed_low_stock",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            }
+          ],
+          "total_price_minor": 14400,
+          "total_price_aed": 144.0,
+          "currency": "AED",
+          "compatibility_explanation": "White cotton tee, light-wash jeans and beige flat sandals are an affordable casual summer look. Denim is warmer than linen.",
+          "style_and_occasion_tags": [
+            "casual",
+            "contemporary",
+            "daytime",
+            "minimalist",
+            "summer"
+          ],
+          "limitations": [
+            "Styling and budget valid at catalogue snapshot prices; live stock and individual sizing not confirmed."
+          ],
+          "owned_items_excluded": []
+        },
+        {
+          "recommendation_id": "S03-R2",
+          "product_ids": [
+            "TALLA-W-002",
+            "TALLA-W-023",
+            "TALLA-W-032"
+          ],
+          "items": [
+            {
+              "product_id": "TALLA-W-002",
+              "name": "Animal Blue Womens Nova Linen Shirt",
+              "retailer": "Next",
+              "category": "top",
+              "price_minor": 12200,
+              "price_aed": 122.0,
+              "style_tags": [
+                "casual"
+              ],
+              "occasion_tags": [
+                "casual",
+                "summer"
+              ],
+              "coverage_tags": [
+                "short_sleeves"
+              ],
+              "sizes_displayed": [],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "unknown",
+              "size_note": "No size list exposed; verify size and live stock."
+            },
+            {
+              "product_id": "TALLA-W-023",
+              "name": "Women Black Straight Leg Trousers",
+              "retailer": "Namshi",
+              "category": "trousers",
+              "price_minor": 5100,
+              "price_aed": 51.0,
+              "style_tags": [
+                "classic",
+                "minimalist"
+              ],
+              "occasion_tags": [
+                "office",
+                "smart casual",
+                "casual"
+              ],
+              "coverage_tags": [
+                "leg_cover"
+              ],
+              "sizes_displayed": [
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "observed_low_stock",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            },
+            {
+              "product_id": "TALLA-W-032",
+              "name": "Flora Bella Women Textured Slip-On Flat Sandals",
+              "retailer": "Namshi",
+              "category": "shoes",
+              "price_minor": 4600,
+              "price_aed": 46.0,
+              "style_tags": [
+                "casual",
+                "minimalist"
+              ],
+              "occasion_tags": [
+                "casual",
+                "summer",
+                "daytime"
+              ],
+              "coverage_tags": [],
+              "sizes_displayed": [
+                "36",
+                "37",
+                "38",
+                "39",
+                "40",
+                "41"
+              ],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "observed_low_stock",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            }
+          ],
+          "total_price_minor": 21900,
+          "total_price_aed": 219.0,
+          "currency": "AED",
+          "compatibility_explanation": "Relaxed blue shirt with black trousers and neutral slip-on sandals; best for city errands or air-conditioned settings.",
+          "style_and_occasion_tags": [
+            "casual",
+            "classic",
+            "daytime",
+            "minimalist",
+            "office",
+            "smart casual",
+            "summer"
+          ],
+          "limitations": [
+            "Styling and budget valid at catalogue snapshot prices; live stock and individual sizing not confirmed."
+          ],
+          "owned_items_excluded": []
+        },
+        {
+          "recommendation_id": "S03-R3",
+          "product_ids": [
+            "TALLA-W-017",
+            "TALLA-W-020",
+            "TALLA-W-032"
+          ],
+          "items": [
+            {
+              "product_id": "TALLA-W-017",
+              "name": "Slim-fit poplin shirt",
+              "retailer": "Mango",
+              "category": "top",
+              "price_minor": 16900,
+              "price_aed": 169.0,
+              "style_tags": [
+                "classic",
+                "smart casual"
+              ],
+              "occasion_tags": [
+                "office",
+                "smart casual",
+                "casual"
+              ],
+              "coverage_tags": [
+                "long_sleeves"
+              ],
+              "sizes_displayed": [
+                "XXS",
+                "XS",
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "observed_unavailable_sizes": [
+                "XXS",
+                "XL",
+                "XXL"
+              ],
+              "availability_snapshot": "observed_some_sizes_available",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            },
+            {
+              "product_id": "TALLA-W-020",
+              "name": "Women Flowy Straight Leg Jeans",
+              "retailer": "Namshi",
+              "category": "jeans",
+              "price_minor": 4300,
+              "price_aed": 43.0,
+              "style_tags": [
+                "casual",
+                "contemporary"
+              ],
+              "occasion_tags": [
+                "casual",
+                "summer"
+              ],
+              "coverage_tags": [
+                "leg_cover"
+              ],
+              "sizes_displayed": [
+                "XS",
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "observed_low_stock",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            },
+            {
+              "product_id": "TALLA-W-032",
+              "name": "Flora Bella Women Textured Slip-On Flat Sandals",
+              "retailer": "Namshi",
+              "category": "shoes",
+              "price_minor": 4600,
+              "price_aed": 46.0,
+              "style_tags": [
+                "casual",
+                "minimalist"
+              ],
+              "occasion_tags": [
+                "casual",
+                "summer",
+                "daytime"
+              ],
+              "coverage_tags": [],
+              "sizes_displayed": [
+                "36",
+                "37",
+                "38",
+                "39",
+                "40",
+                "41"
+              ],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "observed_low_stock",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            }
+          ],
+          "total_price_minor": 25800,
+          "total_price_aed": 258.0,
+          "currency": "AED",
+          "compatibility_explanation": "Light pink poplin with washed blue denim and beige sandals gives an alternative that is more polished and covers arms.",
+          "style_and_occasion_tags": [
+            "casual",
+            "classic",
+            "contemporary",
+            "daytime",
+            "minimalist",
+            "office",
+            "smart casual",
+            "summer"
+          ],
+          "limitations": [
+            "Styling and budget valid at catalogue snapshot prices; live stock and individual sizing not confirmed."
+          ],
+          "owned_items_excluded": []
+        }
+      ],
+      "valid_styling_candidates": 3,
+      "status": "3 styling/budget candidates; purchase eligibility conditional"
+    },
+    {
+      "scenario_id": "S04",
+      "scenario": "Modest everyday outfit",
+      "gender": "women",
+      "budget_aed": null,
+      "budget_rule": "no specified limit",
+      "allowed_purchase_categories": [
+        "top",
+        "trousers",
+        "abaya",
+        "accessory",
+        "shoes"
+      ],
+      "owned_items": [],
+      "recommendations": [
+        {
+          "recommendation_id": "S04-R1",
+          "product_ids": [
+            "TALLA-W-018",
+            "TALLA-W-023",
+            "TALLA-W-015",
+            "TALLA-W-032"
+          ],
+          "items": [
+            {
+              "product_id": "TALLA-W-018",
+              "name": "Pintucked cotton blouse",
+              "retailer": "Namshi",
+              "category": "top",
+              "price_minor": 8500,
+              "price_aed": 85.0,
+              "style_tags": [
+                "classic",
+                "modest"
+              ],
+              "occasion_tags": [
+                "office",
+                "casual",
+                "modest"
+              ],
+              "coverage_tags": [
+                "long_sleeves"
+              ],
+              "sizes_displayed": [
+                "XS",
+                "S",
+                "M",
+                "L"
+              ],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "unknown",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            },
+            {
+              "product_id": "TALLA-W-023",
+              "name": "Women Black Straight Leg Trousers",
+              "retailer": "Namshi",
+              "category": "trousers",
+              "price_minor": 5100,
+              "price_aed": 51.0,
+              "style_tags": [
+                "classic",
+                "minimalist"
+              ],
+              "occasion_tags": [
+                "office",
+                "smart casual",
+                "casual"
+              ],
+              "coverage_tags": [
+                "leg_cover"
+              ],
+              "sizes_displayed": [
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "observed_low_stock",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            },
+            {
+              "product_id": "TALLA-W-015",
+              "name": "Beige Ready-to-Wear Hijab",
+              "retailer": "Namshi",
+              "category": "accessory",
+              "price_minor": 2600,
+              "price_aed": 26.0,
+              "style_tags": [
+                "casual",
+                "modest"
+              ],
+              "occasion_tags": [
+                "modest",
+                "casual",
+                "office"
+              ],
+              "coverage_tags": [
+                "head_cover"
+              ],
+              "sizes_displayed": [],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "unknown",
+              "size_note": "No size list exposed; verify size and live stock."
+            },
+            {
+              "product_id": "TALLA-W-032",
+              "name": "Flora Bella Women Textured Slip-On Flat Sandals",
+              "retailer": "Namshi",
+              "category": "shoes",
+              "price_minor": 4600,
+              "price_aed": 46.0,
+              "style_tags": [
+                "casual",
+                "minimalist"
+              ],
+              "occasion_tags": [
+                "casual",
+                "summer",
+                "daytime"
+              ],
+              "coverage_tags": [],
+              "sizes_displayed": [
+                "36",
+                "37",
+                "38",
+                "39",
+                "40",
+                "41"
+              ],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "observed_low_stock",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            }
+          ],
+          "total_price_minor": 20800,
+          "total_price_aed": 208.0,
+          "currency": "AED",
+          "compatibility_explanation": "High-neck long sleeve blouse, full-length trousers and hijab provide a modest base; flat sandals suit everyday use. Verify opacity and hem length.",
+          "style_and_occasion_tags": [
+            "casual",
+            "classic",
+            "daytime",
+            "minimalist",
+            "modest",
+            "office",
+            "smart casual",
+            "summer"
+          ],
+          "limitations": [
+            "Styling and budget valid at catalogue snapshot prices; live stock, individual measurements, retailer size systems, and checkout must be verified.",
+            "Any open-front or transparent item requires suitable coverage and underlayer; head/neck/ankle coverage cannot be guaranteed solely from tags."
+          ],
+          "owned_items_excluded": []
+        },
+        {
+          "recommendation_id": "S04-R2",
+          "product_ids": [
+            "TALLA-W-001",
+            "TALLA-W-005",
+            "TALLA-W-015",
+            "TALLA-W-033"
+          ],
+          "items": [
+            {
+              "product_id": "TALLA-W-001",
+              "name": "Cotton blouse with tie neck",
+              "retailer": "Mango",
+              "category": "top",
+              "price_minor": 14900,
+              "price_aed": 149.0,
+              "style_tags": [
+                "smart casual"
+              ],
+              "occasion_tags": [
+                "casual",
+                "office",
+                "smart casual"
+              ],
+              "coverage_tags": [
+                "long_sleeves"
+              ],
+              "sizes_displayed": [
+                "XS",
+                "S",
+                "M",
+                "L",
+                "XL"
+              ],
+              "observed_unavailable_sizes": [
+                "XS",
+                "M",
+                "L",
+                "XL"
+              ],
+              "availability_snapshot": "observed_some_sizes_available",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            },
+            {
+              "product_id": "TALLA-W-005",
+              "name": "Linen wide-leg trousers",
+              "retailer": "Mango",
+              "category": "trousers",
+              "price_minor": 21900,
+              "price_aed": 219.0,
+              "style_tags": [
+                "casual"
+              ],
+              "occasion_tags": [
+                "casual",
+                "summer",
+                "modest"
+              ],
+              "coverage_tags": [
+                "leg_cover"
+              ],
+              "sizes_displayed": [
+                "XXS",
+                "XS",
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "observed_unavailable_sizes": [
+                "XS"
+              ],
+              "availability_snapshot": "observed_some_sizes_available",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            },
+            {
+              "product_id": "TALLA-W-015",
+              "name": "Beige Ready-to-Wear Hijab",
+              "retailer": "Namshi",
+              "category": "accessory",
+              "price_minor": 2600,
+              "price_aed": 26.0,
+              "style_tags": [
+                "casual",
+                "modest"
+              ],
+              "occasion_tags": [
+                "modest",
+                "casual",
+                "office"
+              ],
+              "coverage_tags": [
+                "head_cover"
+              ],
+              "sizes_displayed": [],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "unknown",
+              "size_note": "No size list exposed; verify size and live stock."
+            },
+            {
+              "product_id": "TALLA-W-033",
+              "name": "Suede Buckle Detail Sling Back Ballet Flats",
+              "retailer": "Namshi",
+              "category": "shoes",
+              "price_minor": 10500,
+              "price_aed": 105.0,
+              "style_tags": [
+                "classic",
+                "contemporary"
+              ],
+              "occasion_tags": [
+                "office",
+                "evening",
+                "smart casual"
+              ],
+              "coverage_tags": [],
+              "sizes_displayed": [
+                "36",
+                "37",
+                "38",
+                "39",
+                "40",
+                "41"
+              ],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "observed_low_stock",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            }
+          ],
+          "total_price_minor": 49900,
+          "total_price_aed": 499.0,
+          "currency": "AED",
+          "compatibility_explanation": "Off-white long-sleeve blouse and white linen trousers give a neutral modest look with beige hijab and a red accent flat. Verify opacity and neck coverage.",
+          "style_and_occasion_tags": [
+            "casual",
+            "classic",
+            "contemporary",
+            "evening",
+            "modest",
+            "office",
+            "smart casual",
+            "summer"
+          ],
+          "limitations": [
+            "Styling and budget valid at catalogue snapshot prices; live stock, individual measurements, retailer size systems, and checkout must be verified.",
+            "Any open-front or transparent item requires suitable coverage and underlayer; head/neck/ankle coverage cannot be guaranteed solely from tags."
+          ],
+          "owned_items_excluded": []
+        },
+        {
+          "recommendation_id": "S04-R3",
+          "product_ids": [
+            "TALLA-W-030",
+            "TALLA-W-018",
+            "TALLA-W-023",
+            "TALLA-W-015",
+            "TALLA-W-032"
+          ],
+          "items": [
+            {
+              "product_id": "TALLA-W-030",
+              "name": "Nikias Nida fabric closed abaya with bahraini cut",
+              "retailer": "Namshi",
+              "category": "abaya",
+              "price_minor": 24900,
+              "price_aed": 249.0,
+              "style_tags": [
+                "modest",
+                "classic"
+              ],
+              "occasion_tags": [
+                "modest",
+                "casual",
+                "office",
+                "evening"
+              ],
+              "coverage_tags": [
+                "long_sleeves",
+                "maxi_length",
+                "closed_front"
+              ],
+              "sizes_displayed": [
+                "50",
+                "52",
+                "54",
+                "56",
+                "58",
+                "60",
+                "62"
+              ],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "unknown",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            },
+            {
+              "product_id": "TALLA-W-018",
+              "name": "Pintucked cotton blouse",
+              "retailer": "Namshi",
+              "category": "top",
+              "price_minor": 8500,
+              "price_aed": 85.0,
+              "style_tags": [
+                "classic",
+                "modest"
+              ],
+              "occasion_tags": [
+                "office",
+                "casual",
+                "modest"
+              ],
+              "coverage_tags": [
+                "long_sleeves"
+              ],
+              "sizes_displayed": [
+                "XS",
+                "S",
+                "M",
+                "L"
+              ],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "unknown",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            },
+            {
+              "product_id": "TALLA-W-023",
+              "name": "Women Black Straight Leg Trousers",
+              "retailer": "Namshi",
+              "category": "trousers",
+              "price_minor": 5100,
+              "price_aed": 51.0,
+              "style_tags": [
+                "classic",
+                "minimalist"
+              ],
+              "occasion_tags": [
+                "office",
+                "smart casual",
+                "casual"
+              ],
+              "coverage_tags": [
+                "leg_cover"
+              ],
+              "sizes_displayed": [
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "observed_low_stock",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            },
+            {
+              "product_id": "TALLA-W-015",
+              "name": "Beige Ready-to-Wear Hijab",
+              "retailer": "Namshi",
+              "category": "accessory",
+              "price_minor": 2600,
+              "price_aed": 26.0,
+              "style_tags": [
+                "casual",
+                "modest"
+              ],
+              "occasion_tags": [
+                "modest",
+                "casual",
+                "office"
+              ],
+              "coverage_tags": [
+                "head_cover"
+              ],
+              "sizes_displayed": [],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "unknown",
+              "size_note": "No size list exposed; verify size and live stock."
+            },
+            {
+              "product_id": "TALLA-W-032",
+              "name": "Flora Bella Women Textured Slip-On Flat Sandals",
+              "retailer": "Namshi",
+              "category": "shoes",
+              "price_minor": 4600,
+              "price_aed": 46.0,
+              "style_tags": [
+                "casual",
+                "minimalist"
+              ],
+              "occasion_tags": [
+                "casual",
+                "summer",
+                "daytime"
+              ],
+              "coverage_tags": [],
+              "sizes_displayed": [
+                "36",
+                "37",
+                "38",
+                "39",
+                "40",
+                "41"
+              ],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "observed_low_stock",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            }
+          ],
+          "total_price_minor": 45700,
+          "total_price_aed": 457.0,
+          "currency": "AED",
+          "compatibility_explanation": "Closed abaya over a high-neck blouse and full-length trousers, with hijab and sandals. Underlayer addresses V-neck and hem coverage if needed.",
+          "style_and_occasion_tags": [
+            "casual",
+            "classic",
+            "daytime",
+            "evening",
+            "minimalist",
+            "modest",
+            "office",
+            "smart casual",
+            "summer"
+          ],
+          "limitations": [
+            "Styling and budget valid at catalogue snapshot prices; live stock, individual measurements, retailer size systems, and checkout must be verified.",
+            "Any open-front or transparent item requires suitable coverage and underlayer; head/neck/ankle coverage cannot be guaranteed solely from tags."
+          ],
+          "owned_items_excluded": []
+        }
+      ],
+      "valid_styling_candidates": 3,
+      "status": "3 styling/budget candidates; purchase eligibility conditional"
+    },
+    {
+      "scenario_id": "S05",
+      "scenario": "Elegant abaya-based outfit",
+      "gender": "women",
+      "budget_aed": null,
+      "budget_rule": "no specified limit",
+      "allowed_purchase_categories": [
+        "abaya",
+        "top",
+        "trousers",
+        "accessory",
+        "shoes",
+        "handbag"
+      ],
+      "owned_items": [],
+      "recommendations": [
+        {
+          "recommendation_id": "S05-R1",
+          "product_ids": [
+            "TALLA-W-009",
+            "TALLA-W-018",
+            "TALLA-W-023",
+            "TALLA-W-015",
+            "TALLA-W-033",
+            "TALLA-W-035"
+          ],
+          "items": [
+            {
+              "product_id": "TALLA-W-009",
+              "name": "Black Linen Abaya – Minimalist Longline Elegance",
+              "retailer": "Namshi",
+              "category": "abaya",
+              "price_minor": 16900,
+              "price_aed": 169.0,
+              "style_tags": [
+                "smart casual",
+                "modest"
+              ],
+              "occasion_tags": [
+                "modest",
+                "casual",
+                "evening"
+              ],
+              "coverage_tags": [
+                "open_front",
+                "requires_underlayer"
+              ],
+              "sizes_displayed": [
+                "XS",
+                "S",
+                "M",
+                "L",
+                "XL"
+              ],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "observed_low_stock",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            },
+            {
+              "product_id": "TALLA-W-018",
+              "name": "Pintucked cotton blouse",
+              "retailer": "Namshi",
+              "category": "top",
+              "price_minor": 8500,
+              "price_aed": 85.0,
+              "style_tags": [
+                "classic",
+                "modest"
+              ],
+              "occasion_tags": [
+                "office",
+                "casual",
+                "modest"
+              ],
+              "coverage_tags": [
+                "long_sleeves"
+              ],
+              "sizes_displayed": [
+                "XS",
+                "S",
+                "M",
+                "L"
+              ],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "unknown",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            },
+            {
+              "product_id": "TALLA-W-023",
+              "name": "Women Black Straight Leg Trousers",
+              "retailer": "Namshi",
+              "category": "trousers",
+              "price_minor": 5100,
+              "price_aed": 51.0,
+              "style_tags": [
+                "classic",
+                "minimalist"
+              ],
+              "occasion_tags": [
+                "office",
+                "smart casual",
+                "casual"
+              ],
+              "coverage_tags": [
+                "leg_cover"
+              ],
+              "sizes_displayed": [
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "observed_low_stock",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            },
+            {
+              "product_id": "TALLA-W-015",
+              "name": "Beige Ready-to-Wear Hijab",
+              "retailer": "Namshi",
+              "category": "accessory",
+              "price_minor": 2600,
+              "price_aed": 26.0,
+              "style_tags": [
+                "casual",
+                "modest"
+              ],
+              "occasion_tags": [
+                "modest",
+                "casual",
+                "office"
+              ],
+              "coverage_tags": [
+                "head_cover"
+              ],
+              "sizes_displayed": [],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "unknown",
+              "size_note": "No size list exposed; verify size and live stock."
+            },
+            {
+              "product_id": "TALLA-W-033",
+              "name": "Suede Buckle Detail Sling Back Ballet Flats",
+              "retailer": "Namshi",
+              "category": "shoes",
+              "price_minor": 10500,
+              "price_aed": 105.0,
+              "style_tags": [
+                "classic",
+                "contemporary"
+              ],
+              "occasion_tags": [
+                "office",
+                "evening",
+                "smart casual"
+              ],
+              "coverage_tags": [],
+              "sizes_displayed": [
+                "36",
+                "37",
+                "38",
+                "39",
+                "40",
+                "41"
+              ],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "observed_low_stock",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            },
+            {
+              "product_id": "TALLA-W-035",
+              "name": "Diamante Evening Shoulder Bag",
+              "retailer": "Namshi",
+              "category": "handbag",
+              "price_minor": 15900,
+              "price_aed": 159.0,
+              "style_tags": [
+                "evening",
+                "contemporary"
+              ],
+              "occasion_tags": [
+                "evening",
+                "party",
+                "formal"
+              ],
+              "coverage_tags": [],
+              "sizes_displayed": [],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "unknown",
+              "size_note": "No size list exposed; verify size and live stock."
+            }
+          ],
+          "total_price_minor": 59500,
+          "total_price_aed": 595.0,
+          "currency": "AED",
+          "compatibility_explanation": "Black open abaya over white high-neck blouse and black trousers, beige hijab, red slingbacks and gold evening bag. Required underlayer included.",
+          "style_and_occasion_tags": [
+            "casual",
+            "classic",
+            "contemporary",
+            "evening",
+            "formal",
+            "minimalist",
+            "modest",
+            "office",
+            "party",
+            "smart casual"
+          ],
+          "limitations": [
+            "Styling and budget valid at catalogue snapshot prices; live stock, individual measurements, retailer size systems, and checkout must be verified.",
+            "Any open-front or transparent item requires suitable coverage and underlayer; head/neck/ankle coverage cannot be guaranteed solely from tags."
+          ],
+          "owned_items_excluded": []
+        },
+        {
+          "recommendation_id": "S05-R2",
+          "product_ids": [
+            "TALLA-W-031",
+            "TALLA-W-017",
+            "TALLA-W-005",
+            "TALLA-W-015",
+            "TALLA-W-033",
+            "TALLA-W-034"
+          ],
+          "items": [
+            {
+              "product_id": "TALLA-W-031",
+              "name": "Women's Taupe Brown Embellished Open Front Abaya - Modest Evening Wear",
+              "retailer": "Namshi",
+              "category": "abaya",
+              "price_minor": 18900,
+              "price_aed": 189.0,
+              "style_tags": [
+                "modest",
+                "evening"
+              ],
+              "occasion_tags": [
+                "evening",
+                "modest",
+                "formal"
+              ],
+              "coverage_tags": [
+                "long_sleeves",
+                "maxi_length",
+                "open_front",
+                "requires_underlayer"
+              ],
+              "sizes_displayed": [
+                "S-52",
+                "M-54",
+                "L-56",
+                "XL-58",
+                "2XL-60",
+                "3XL-62"
+              ],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "observed_some_sizes_available",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            },
+            {
+              "product_id": "TALLA-W-017",
+              "name": "Slim-fit poplin shirt",
+              "retailer": "Mango",
+              "category": "top",
+              "price_minor": 16900,
+              "price_aed": 169.0,
+              "style_tags": [
+                "classic",
+                "smart casual"
+              ],
+              "occasion_tags": [
+                "office",
+                "smart casual",
+                "casual"
+              ],
+              "coverage_tags": [
+                "long_sleeves"
+              ],
+              "sizes_displayed": [
+                "XXS",
+                "XS",
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "observed_unavailable_sizes": [
+                "XXS",
+                "XL",
+                "XXL"
+              ],
+              "availability_snapshot": "observed_some_sizes_available",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            },
+            {
+              "product_id": "TALLA-W-005",
+              "name": "Linen wide-leg trousers",
+              "retailer": "Mango",
+              "category": "trousers",
+              "price_minor": 21900,
+              "price_aed": 219.0,
+              "style_tags": [
+                "casual"
+              ],
+              "occasion_tags": [
+                "casual",
+                "summer",
+                "modest"
+              ],
+              "coverage_tags": [
+                "leg_cover"
+              ],
+              "sizes_displayed": [
+                "XXS",
+                "XS",
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "observed_unavailable_sizes": [
+                "XS"
+              ],
+              "availability_snapshot": "observed_some_sizes_available",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            },
+            {
+              "product_id": "TALLA-W-015",
+              "name": "Beige Ready-to-Wear Hijab",
+              "retailer": "Namshi",
+              "category": "accessory",
+              "price_minor": 2600,
+              "price_aed": 26.0,
+              "style_tags": [
+                "casual",
+                "modest"
+              ],
+              "occasion_tags": [
+                "modest",
+                "casual",
+                "office"
+              ],
+              "coverage_tags": [
+                "head_cover"
+              ],
+              "sizes_displayed": [],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "unknown",
+              "size_note": "No size list exposed; verify size and live stock."
+            },
+            {
+              "product_id": "TALLA-W-033",
+              "name": "Suede Buckle Detail Sling Back Ballet Flats",
+              "retailer": "Namshi",
+              "category": "shoes",
+              "price_minor": 10500,
+              "price_aed": 105.0,
+              "style_tags": [
+                "classic",
+                "contemporary"
+              ],
+              "occasion_tags": [
+                "office",
+                "evening",
+                "smart casual"
+              ],
+              "coverage_tags": [],
+              "sizes_displayed": [
+                "36",
+                "37",
+                "38",
+                "39",
+                "40",
+                "41"
+              ],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "observed_low_stock",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            },
+            {
+              "product_id": "TALLA-W-034",
+              "name": "Tan Brown Envelope Cross-Body Bag",
+              "retailer": "Next",
+              "category": "handbag",
+              "price_minor": 11700,
+              "price_aed": 117.0,
+              "style_tags": [
+                "classic",
+                "minimalist"
+              ],
+              "occasion_tags": [
+                "office",
+                "casual",
+                "evening"
+              ],
+              "coverage_tags": [],
+              "sizes_displayed": [],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "unknown",
+              "size_note": "No size list exposed; verify size and live stock."
+            }
+          ],
+          "total_price_minor": 82500,
+          "total_price_aed": 825.0,
+          "currency": "AED",
+          "compatibility_explanation": "Taupe embellished open abaya over pink long-sleeve shirt and white wide-leg linen trousers, with beige hijab, red shoe and tan bag. Verify neckline and opacity.",
+          "style_and_occasion_tags": [
+            "casual",
+            "classic",
+            "contemporary",
+            "evening",
+            "formal",
+            "minimalist",
+            "modest",
+            "office",
+            "smart casual",
+            "summer"
+          ],
+          "limitations": [
+            "Styling and budget valid at catalogue snapshot prices; live stock, individual measurements, retailer size systems, and checkout must be verified.",
+            "Any open-front or transparent item requires suitable coverage and underlayer; head/neck/ankle coverage cannot be guaranteed solely from tags."
+          ],
+          "owned_items_excluded": []
+        },
+        {
+          "recommendation_id": "S05-R3",
+          "product_ids": [
+            "TALLA-W-030",
+            "TALLA-W-018",
+            "TALLA-W-023",
+            "TALLA-W-015",
+            "TALLA-W-033",
+            "TALLA-W-035"
+          ],
+          "items": [
+            {
+              "product_id": "TALLA-W-030",
+              "name": "Nikias Nida fabric closed abaya with bahraini cut",
+              "retailer": "Namshi",
+              "category": "abaya",
+              "price_minor": 24900,
+              "price_aed": 249.0,
+              "style_tags": [
+                "modest",
+                "classic"
+              ],
+              "occasion_tags": [
+                "modest",
+                "casual",
+                "office",
+                "evening"
+              ],
+              "coverage_tags": [
+                "long_sleeves",
+                "maxi_length",
+                "closed_front"
+              ],
+              "sizes_displayed": [
+                "50",
+                "52",
+                "54",
+                "56",
+                "58",
+                "60",
+                "62"
+              ],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "unknown",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            },
+            {
+              "product_id": "TALLA-W-018",
+              "name": "Pintucked cotton blouse",
+              "retailer": "Namshi",
+              "category": "top",
+              "price_minor": 8500,
+              "price_aed": 85.0,
+              "style_tags": [
+                "classic",
+                "modest"
+              ],
+              "occasion_tags": [
+                "office",
+                "casual",
+                "modest"
+              ],
+              "coverage_tags": [
+                "long_sleeves"
+              ],
+              "sizes_displayed": [
+                "XS",
+                "S",
+                "M",
+                "L"
+              ],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "unknown",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            },
+            {
+              "product_id": "TALLA-W-023",
+              "name": "Women Black Straight Leg Trousers",
+              "retailer": "Namshi",
+              "category": "trousers",
+              "price_minor": 5100,
+              "price_aed": 51.0,
+              "style_tags": [
+                "classic",
+                "minimalist"
+              ],
+              "occasion_tags": [
+                "office",
+                "smart casual",
+                "casual"
+              ],
+              "coverage_tags": [
+                "leg_cover"
+              ],
+              "sizes_displayed": [
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "observed_low_stock",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            },
+            {
+              "product_id": "TALLA-W-015",
+              "name": "Beige Ready-to-Wear Hijab",
+              "retailer": "Namshi",
+              "category": "accessory",
+              "price_minor": 2600,
+              "price_aed": 26.0,
+              "style_tags": [
+                "casual",
+                "modest"
+              ],
+              "occasion_tags": [
+                "modest",
+                "casual",
+                "office"
+              ],
+              "coverage_tags": [
+                "head_cover"
+              ],
+              "sizes_displayed": [],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "unknown",
+              "size_note": "No size list exposed; verify size and live stock."
+            },
+            {
+              "product_id": "TALLA-W-033",
+              "name": "Suede Buckle Detail Sling Back Ballet Flats",
+              "retailer": "Namshi",
+              "category": "shoes",
+              "price_minor": 10500,
+              "price_aed": 105.0,
+              "style_tags": [
+                "classic",
+                "contemporary"
+              ],
+              "occasion_tags": [
+                "office",
+                "evening",
+                "smart casual"
+              ],
+              "coverage_tags": [],
+              "sizes_displayed": [
+                "36",
+                "37",
+                "38",
+                "39",
+                "40",
+                "41"
+              ],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "observed_low_stock",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            },
+            {
+              "product_id": "TALLA-W-035",
+              "name": "Diamante Evening Shoulder Bag",
+              "retailer": "Namshi",
+              "category": "handbag",
+              "price_minor": 15900,
+              "price_aed": 159.0,
+              "style_tags": [
+                "evening",
+                "contemporary"
+              ],
+              "occasion_tags": [
+                "evening",
+                "party",
+                "formal"
+              ],
+              "coverage_tags": [],
+              "sizes_displayed": [],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "unknown",
+              "size_note": "No size list exposed; verify size and live stock."
+            }
+          ],
+          "total_price_minor": 67500,
+          "total_price_aed": 675.0,
+          "currency": "AED",
+          "compatibility_explanation": "Closed black Nida abaya over covered separates, beige hijab, red flats and gold bag for elegant contrast. Verify V-neck underlayer.",
+          "style_and_occasion_tags": [
+            "casual",
+            "classic",
+            "contemporary",
+            "evening",
+            "formal",
+            "minimalist",
+            "modest",
+            "office",
+            "party",
+            "smart casual"
+          ],
+          "limitations": [
+            "Styling and budget valid at catalogue snapshot prices; live stock, individual measurements, retailer size systems, and checkout must be verified.",
+            "Any open-front or transparent item requires suitable coverage and underlayer; head/neck/ankle coverage cannot be guaranteed solely from tags."
+          ],
+          "owned_items_excluded": []
+        }
+      ],
+      "valid_styling_candidates": 3,
+      "status": "3 styling/budget candidates; purchase eligibility conditional"
+    },
+    {
+      "scenario_id": "S06",
+      "scenario": "Quiet luxury outfit",
+      "gender": "women",
+      "budget_aed": null,
+      "budget_rule": "no specified limit",
+      "allowed_purchase_categories": [
+        "top",
+        "trousers",
+        "dress",
+        "outerwear",
+        "shoes",
+        "handbag"
+      ],
+      "owned_items": [],
+      "recommendations": [
+        {
+          "recommendation_id": "S06-R1",
+          "product_ids": [
+            "TALLA-W-019",
+            "TALLA-W-005",
+            "TALLA-W-012",
+            "TALLA-W-034"
+          ],
+          "items": [
+            {
+              "product_id": "TALLA-W-019",
+              "name": "Poplin shirt with button detail",
+              "retailer": "Massimo Dutti",
+              "category": "top",
+              "price_minor": 28000,
+              "price_aed": 280.0,
+              "style_tags": [
+                "quiet_luxury",
+                "classic"
+              ],
+              "occasion_tags": [
+                "office",
+                "smart casual"
+              ],
+              "coverage_tags": [
+                "long_sleeves"
+              ],
+              "sizes_displayed": [],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "unknown",
+              "size_note": "No size list exposed; verify size and live stock."
+            },
+            {
+              "product_id": "TALLA-W-005",
+              "name": "Linen wide-leg trousers",
+              "retailer": "Mango",
+              "category": "trousers",
+              "price_minor": 21900,
+              "price_aed": 219.0,
+              "style_tags": [
+                "casual"
+              ],
+              "occasion_tags": [
+                "casual",
+                "summer",
+                "modest"
+              ],
+              "coverage_tags": [
+                "leg_cover"
+              ],
+              "sizes_displayed": [
+                "XXS",
+                "XS",
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "observed_unavailable_sizes": [
+                "XS"
+              ],
+              "availability_snapshot": "observed_some_sizes_available",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            },
+            {
+              "product_id": "TALLA-W-012",
+              "name": "Crossed leather ballerina flat",
+              "retailer": "Massimo Dutti",
+              "category": "shoes",
+              "price_minor": 45000,
+              "price_aed": 450.0,
+              "style_tags": [
+                "smart casual",
+                "quiet_luxury"
+              ],
+              "occasion_tags": [
+                "casual",
+                "office",
+                "modest"
+              ],
+              "coverage_tags": [],
+              "sizes_displayed": [],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "unknown",
+              "size_note": "No size list exposed; verify size and live stock."
+            },
+            {
+              "product_id": "TALLA-W-034",
+              "name": "Tan Brown Envelope Cross-Body Bag",
+              "retailer": "Next",
+              "category": "handbag",
+              "price_minor": 11700,
+              "price_aed": 117.0,
+              "style_tags": [
+                "classic",
+                "minimalist"
+              ],
+              "occasion_tags": [
+                "office",
+                "casual",
+                "evening"
+              ],
+              "coverage_tags": [],
+              "sizes_displayed": [],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "unknown",
+              "size_note": "No size list exposed; verify size and live stock."
+            }
+          ],
+          "total_price_minor": 106600,
+          "total_price_aed": 1066.0,
+          "currency": "AED",
+          "compatibility_explanation": "Mustard cotton poplin and white linen trousers with brown leather ballerinas and a structured tan bag suggest understated premium dressing.",
+          "style_and_occasion_tags": [
+            "casual",
+            "classic",
+            "evening",
+            "minimalist",
+            "modest",
+            "office",
+            "quiet_luxury",
+            "smart casual",
+            "summer"
+          ],
+          "limitations": [
+            "Styling and budget valid at catalogue snapshot prices; live stock and individual sizing not confirmed."
+          ],
+          "owned_items_excluded": []
+        },
+        {
+          "recommendation_id": "S06-R2",
+          "product_ids": [
+            "TALLA-W-026",
+            "TALLA-W-012",
+            "TALLA-W-034"
+          ],
+          "items": [
+            {
+              "product_id": "TALLA-W-026",
+              "name": "Linen midi-dress with belt",
+              "retailer": "Mango",
+              "category": "dress",
+              "price_minor": 42900,
+              "price_aed": 429.0,
+              "style_tags": [
+                "quiet_luxury",
+                "classic"
+              ],
+              "occasion_tags": [
+                "summer",
+                "evening",
+                "smart casual"
+              ],
+              "coverage_tags": [
+                "sleeveless",
+                "midi_length"
+              ],
+              "sizes_displayed": [
+                "XXS",
+                "XS",
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "observed_unavailable_sizes": [
+                "M",
+                "XL"
+              ],
+              "availability_snapshot": "observed_low_stock",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            },
+            {
+              "product_id": "TALLA-W-012",
+              "name": "Crossed leather ballerina flat",
+              "retailer": "Massimo Dutti",
+              "category": "shoes",
+              "price_minor": 45000,
+              "price_aed": 450.0,
+              "style_tags": [
+                "smart casual",
+                "quiet_luxury"
+              ],
+              "occasion_tags": [
+                "casual",
+                "office",
+                "modest"
+              ],
+              "coverage_tags": [],
+              "sizes_displayed": [],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "unknown",
+              "size_note": "No size list exposed; verify size and live stock."
+            },
+            {
+              "product_id": "TALLA-W-034",
+              "name": "Tan Brown Envelope Cross-Body Bag",
+              "retailer": "Next",
+              "category": "handbag",
+              "price_minor": 11700,
+              "price_aed": 117.0,
+              "style_tags": [
+                "classic",
+                "minimalist"
+              ],
+              "occasion_tags": [
+                "office",
+                "casual",
+                "evening"
+              ],
+              "coverage_tags": [],
+              "sizes_displayed": [],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "unknown",
+              "size_note": "No size list exposed; verify size and live stock."
+            }
+          ],
+          "total_price_minor": 99600,
+          "total_price_aed": 996.0,
+          "currency": "AED",
+          "compatibility_explanation": "Chocolate linen dress and brown leather flats with tan crossbody give tonal, fabric-led styling; sleeves are not covered.",
+          "style_and_occasion_tags": [
+            "casual",
+            "classic",
+            "evening",
+            "minimalist",
+            "modest",
+            "office",
+            "quiet_luxury",
+            "smart casual",
+            "summer"
+          ],
+          "limitations": [
+            "Styling and budget valid at catalogue snapshot prices; live stock and individual sizing not confirmed."
+          ],
+          "owned_items_excluded": []
+        }
+      ],
+      "valid_styling_candidates": 2,
+      "status": "2 styling/budget candidates; purchase eligibility conditional"
+    },
+    {
+      "scenario_id": "S07",
+      "scenario": "Men's smart casual dinner outfit",
+      "gender": "men",
+      "budget_aed": null,
+      "budget_rule": "no specified limit",
+      "allowed_purchase_categories": [
+        "shirt",
+        "top",
+        "trousers",
+        "shoes"
+      ],
+      "owned_items": [],
+      "recommendations": [
+        {
+          "recommendation_id": "S07-R2",
+          "product_ids": [
+            "TALLA-M-005",
+            "TALLA-M-018",
+            "TALLA-M-022"
+          ],
+          "items": [
+            {
+              "product_id": "TALLA-M-005",
+              "name": "100% cotton knitted polo structure",
+              "retailer": "Mango",
+              "category": "top",
+              "price_minor": 17900,
+              "price_aed": 179.0,
+              "style_tags": [
+                "smart casual"
+              ],
+              "occasion_tags": [
+                "casual",
+                "smart casual"
+              ],
+              "coverage_tags": [
+                "short_sleeves"
+              ],
+              "sizes_displayed": [
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "observed_some_sizes_available",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            },
+            {
+              "product_id": "TALLA-M-018",
+              "name": "Regular Fit Crease-leg chinos",
+              "retailer": "Namshi",
+              "category": "trousers",
+              "price_minor": 8000,
+              "price_aed": 80.0,
+              "style_tags": [
+                "classic",
+                "minimalist"
+              ],
+              "occasion_tags": [
+                "office",
+                "casual",
+                "smart casual"
+              ],
+              "coverage_tags": [
+                "leg_cover"
+              ],
+              "sizes_displayed": [
+                "28",
+                "28S",
+                "29",
+                "29S",
+                "30",
+                "30S",
+                "31",
+                "31S",
+                "32",
+                "32S",
+                "33",
+                "33S",
+                "34",
+                "34S",
+                "36",
+                "36S",
+                "38",
+                "40",
+                "42"
+              ],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "observed_low_stock",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            },
+            {
+              "product_id": "TALLA-M-022",
+              "name": "Black on White Smart Casual Longline Trainers",
+              "retailer": "Next",
+              "category": "shoes",
+              "price_minor": 25800,
+              "price_aed": 258.0,
+              "style_tags": [
+                "casual",
+                "contemporary"
+              ],
+              "occasion_tags": [
+                "casual",
+                "smart casual"
+              ],
+              "coverage_tags": [],
+              "sizes_displayed": [],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "unknown",
+              "size_note": "No size list exposed; verify size and live stock."
+            }
+          ],
+          "total_price_minor": 51700,
+          "total_price_aed": 517.0,
+          "currency": "AED",
+          "compatibility_explanation": "Dark-green knitted polo with black creased chinos and black-white leather trainers gives a more contemporary smart-casual outfit.",
+          "style_and_occasion_tags": [
+            "casual",
+            "classic",
+            "contemporary",
+            "minimalist",
+            "office",
+            "smart casual"
+          ],
+          "limitations": [
+            "Styling and budget valid at catalogue snapshot prices; live stock and individual sizing not confirmed."
+          ],
+          "owned_items_excluded": []
+        },
+        {
+          "recommendation_id": "S07-R3",
+          "product_ids": [
+            "TALLA-M-003",
+            "TALLA-M-007",
+            "TALLA-M-023"
+          ],
+          "items": [
+            {
+              "product_id": "TALLA-M-003",
+              "name": "Linen-cotton blend stripe shirt",
+              "retailer": "Mango",
+              "category": "shirt",
+              "price_minor": 18900,
+              "price_aed": 189.0,
+              "style_tags": [
+                "smart casual"
+              ],
+              "occasion_tags": [
+                "summer",
+                "casual",
+                "smart casual"
+              ],
+              "coverage_tags": [
+                "long_sleeves"
+              ],
+              "sizes_displayed": [
+                "XS",
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "observed_some_sizes_available",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            },
+            {
+              "product_id": "TALLA-M-007",
+              "name": "Slim-fit 100% linen trousers",
+              "retailer": "Mango",
+              "category": "trousers",
+              "price_minor": 26900,
+              "price_aed": 269.0,
+              "style_tags": [
+                "smart casual"
+              ],
+              "occasion_tags": [
+                "summer",
+                "casual",
+                "smart casual"
+              ],
+              "coverage_tags": [
+                "leg_cover"
+              ],
+              "sizes_displayed": [
+                "38",
+                "40",
+                "42",
+                "44",
+                "46",
+                "48"
+              ],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "observed_some_sizes_available",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            },
+            {
+              "product_id": "TALLA-M-023",
+              "name": "Split leather shoes",
+              "retailer": "Mango",
+              "category": "shoes",
+              "price_minor": 29900,
+              "price_aed": 299.0,
+              "style_tags": [
+                "quiet_luxury",
+                "classic"
+              ],
+              "occasion_tags": [
+                "office",
+                "smart casual",
+                "casual"
+              ],
+              "coverage_tags": [],
+              "sizes_displayed": [
+                "39",
+                "40",
+                "41",
+                "42",
+                "43",
+                "44",
+                "45",
+                "46"
+              ],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "observed_some_sizes_available",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            }
+          ],
+          "total_price_minor": 75700,
+          "total_price_aed": 757.0,
+          "currency": "AED",
+          "compatibility_explanation": "Pastel-yellow striped shirt, chocolate linen trousers and light-brown split-leather shoes create a coordinated warm palette.",
+          "style_and_occasion_tags": [
+            "casual",
+            "classic",
+            "office",
+            "quiet_luxury",
+            "smart casual",
+            "summer"
+          ],
+          "limitations": [
+            "Styling and budget valid at catalogue snapshot prices; live stock and individual sizing not confirmed."
+          ],
+          "owned_items_excluded": []
+        }
+      ],
+      "valid_styling_candidates": 2,
+      "status": "2 styling/budget candidates; purchase eligibility conditional"
+    },
+    {
+      "scenario_id": "S08",
+      "scenario": "Men's professional outfit",
+      "gender": "men",
+      "budget_aed": null,
+      "budget_rule": "no specified limit",
+      "allowed_purchase_categories": [
+        "shirt",
+        "trousers",
+        "shoes",
+        "belt",
+        "outerwear"
+      ],
+      "owned_items": [],
+      "recommendations": [
+        {
+          "recommendation_id": "S08-R1",
+          "product_ids": [
+            "TALLA-M-001",
+            "TALLA-M-006",
+            "TALLA-M-013",
+            "TALLA-M-024"
+          ],
+          "items": [
+            {
+              "product_id": "TALLA-M-001",
+              "name": "100% linen regular fit stand collar shirt",
+              "retailer": "Massimo Dutti",
+              "category": "shirt",
+              "price_minor": 28000,
+              "price_aed": 280.0,
+              "style_tags": [
+                "smart casual",
+                "quiet_luxury"
+              ],
+              "occasion_tags": [
+                "summer",
+                "smart casual",
+                "office"
+              ],
+              "coverage_tags": [
+                "long_sleeves"
+              ],
+              "sizes_displayed": [],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "unknown",
+              "size_note": "No size list exposed; verify size and live stock."
+            },
+            {
+              "product_id": "TALLA-M-006",
+              "name": "Regular-fit wool-blend trousers with pleats",
+              "retailer": "Mango",
+              "category": "trousers",
+              "price_minor": 26900,
+              "price_aed": 269.0,
+              "style_tags": [
+                "business"
+              ],
+              "occasion_tags": [
+                "office",
+                "formal",
+                "evening"
+              ],
+              "coverage_tags": [
+                "leg_cover"
+              ],
+              "sizes_displayed": [
+                "38",
+                "40",
+                "42",
+                "44",
+                "46",
+                "48"
+              ],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "observed_some_sizes_available",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            },
+            {
+              "product_id": "TALLA-M-013",
+              "name": "DRESS PENNY LOAFERS",
+              "retailer": "Zara",
+              "category": "shoes",
+              "price_minor": 24900,
+              "price_aed": 249.0,
+              "style_tags": [
+                "business"
+              ],
+              "occasion_tags": [
+                "office",
+                "smart casual",
+                "evening"
+              ],
+              "coverage_tags": [],
+              "sizes_displayed": [],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "unknown",
+              "size_note": "No size list exposed; verify size and live stock."
+            },
+            {
+              "product_id": "TALLA-M-024",
+              "name": "Teakwood Genuine Leather Belt for Men",
+              "retailer": "Namshi",
+              "category": "belt",
+              "price_minor": 8900,
+              "price_aed": 89.0,
+              "style_tags": [
+                "classic",
+                "minimalist"
+              ],
+              "occasion_tags": [
+                "office",
+                "formal",
+                "casual"
+              ],
+              "coverage_tags": [],
+              "sizes_displayed": [
+                "34",
+                "36",
+                "38",
+                "40",
+                "42",
+                "44"
+              ],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "observed_some_sizes_available",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            }
+          ],
+          "total_price_minor": 88700,
+          "total_price_aed": 887.0,
+          "currency": "AED",
+          "compatibility_explanation": "White shirt, charcoal pleated trousers, black loafers and black belt form a restrained office outfit. Stand collar is not strict business formal.",
+          "style_and_occasion_tags": [
+            "business",
+            "casual",
+            "classic",
+            "evening",
+            "formal",
+            "minimalist",
+            "office",
+            "quiet_luxury",
+            "smart casual",
+            "summer"
+          ],
+          "limitations": [
+            "Styling and budget valid at catalogue snapshot prices; live stock and individual sizing not confirmed."
+          ],
+          "owned_items_excluded": []
+        },
+        {
+          "recommendation_id": "S08-R2",
+          "product_ids": [
+            "TALLA-M-002",
+            "TALLA-M-018",
+            "TALLA-M-013",
+            "TALLA-M-024"
+          ],
+          "items": [
+            {
+              "product_id": "TALLA-M-002",
+              "name": "Regular fit 100% linen delavé shirt",
+              "retailer": "Massimo Dutti",
+              "category": "shirt",
+              "price_minor": 30000,
+              "price_aed": 300.0,
+              "style_tags": [
+                "smart casual",
+                "quiet_luxury"
+              ],
+              "occasion_tags": [
+                "summer",
+                "casual",
+                "smart casual"
+              ],
+              "coverage_tags": [
+                "long_sleeves"
+              ],
+              "sizes_displayed": [],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "unknown",
+              "size_note": "No size list exposed; verify size and live stock."
+            },
+            {
+              "product_id": "TALLA-M-018",
+              "name": "Regular Fit Crease-leg chinos",
+              "retailer": "Namshi",
+              "category": "trousers",
+              "price_minor": 8000,
+              "price_aed": 80.0,
+              "style_tags": [
+                "classic",
+                "minimalist"
+              ],
+              "occasion_tags": [
+                "office",
+                "casual",
+                "smart casual"
+              ],
+              "coverage_tags": [
+                "leg_cover"
+              ],
+              "sizes_displayed": [
+                "28",
+                "28S",
+                "29",
+                "29S",
+                "30",
+                "30S",
+                "31",
+                "31S",
+                "32",
+                "32S",
+                "33",
+                "33S",
+                "34",
+                "34S",
+                "36",
+                "36S",
+                "38",
+                "40",
+                "42"
+              ],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "observed_low_stock",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            },
+            {
+              "product_id": "TALLA-M-013",
+              "name": "DRESS PENNY LOAFERS",
+              "retailer": "Zara",
+              "category": "shoes",
+              "price_minor": 24900,
+              "price_aed": 249.0,
+              "style_tags": [
+                "business"
+              ],
+              "occasion_tags": [
+                "office",
+                "smart casual",
+                "evening"
+              ],
+              "coverage_tags": [],
+              "sizes_displayed": [],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "unknown",
+              "size_note": "No size list exposed; verify size and live stock."
+            },
+            {
+              "product_id": "TALLA-M-024",
+              "name": "Teakwood Genuine Leather Belt for Men",
+              "retailer": "Namshi",
+              "category": "belt",
+              "price_minor": 8900,
+              "price_aed": 89.0,
+              "style_tags": [
+                "classic",
+                "minimalist"
+              ],
+              "occasion_tags": [
+                "office",
+                "formal",
+                "casual"
+              ],
+              "coverage_tags": [],
+              "sizes_displayed": [
+                "34",
+                "36",
+                "38",
+                "40",
+                "42",
+                "44"
+              ],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "observed_some_sizes_available",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            }
+          ],
+          "total_price_minor": 71800,
+          "total_price_aed": 718.0,
+          "currency": "AED",
+          "compatibility_explanation": "Beige linen shirt and black crease-leg chinos, black loafers and black belt create a business-casual alternative.",
+          "style_and_occasion_tags": [
+            "business",
+            "casual",
+            "classic",
+            "evening",
+            "formal",
+            "minimalist",
+            "office",
+            "quiet_luxury",
+            "smart casual",
+            "summer"
+          ],
+          "limitations": [
+            "Styling and budget valid at catalogue snapshot prices; live stock and individual sizing not confirmed."
+          ],
+          "owned_items_excluded": []
+        },
+        {
+          "recommendation_id": "S08-R3",
+          "product_ids": [
+            "TALLA-M-003",
+            "TALLA-M-008",
+            "TALLA-M-023",
+            "TALLA-M-014"
+          ],
+          "items": [
+            {
+              "product_id": "TALLA-M-003",
+              "name": "Linen-cotton blend stripe shirt",
+              "retailer": "Mango",
+              "category": "shirt",
+              "price_minor": 18900,
+              "price_aed": 189.0,
+              "style_tags": [
+                "smart casual"
+              ],
+              "occasion_tags": [
+                "summer",
+                "casual",
+                "smart casual"
+              ],
+              "coverage_tags": [
+                "long_sleeves"
+              ],
+              "sizes_displayed": [
+                "XS",
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "observed_some_sizes_available",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            },
+            {
+              "product_id": "TALLA-M-008",
+              "name": "COMFORT SLIM FIT TROUSERS",
+              "retailer": "Zara",
+              "category": "trousers",
+              "price_minor": 19900,
+              "price_aed": 199.0,
+              "style_tags": [
+                "smart casual"
+              ],
+              "occasion_tags": [
+                "office",
+                "smart casual"
+              ],
+              "coverage_tags": [
+                "leg_cover"
+              ],
+              "sizes_displayed": [],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "unknown",
+              "size_note": "No size list exposed; verify size and live stock."
+            },
+            {
+              "product_id": "TALLA-M-023",
+              "name": "Split leather shoes",
+              "retailer": "Mango",
+              "category": "shoes",
+              "price_minor": 29900,
+              "price_aed": 299.0,
+              "style_tags": [
+                "quiet_luxury",
+                "classic"
+              ],
+              "occasion_tags": [
+                "office",
+                "smart casual",
+                "casual"
+              ],
+              "coverage_tags": [],
+              "sizes_displayed": [
+                "39",
+                "40",
+                "41",
+                "42",
+                "43",
+                "44",
+                "45",
+                "46"
+              ],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "observed_some_sizes_available",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            },
+            {
+              "product_id": "TALLA-M-014",
+              "name": "PLAIN 100% LEATHER BELT",
+              "retailer": "Zara",
+              "category": "belt",
+              "price_minor": 10700,
+              "price_aed": 107.0,
+              "style_tags": [
+                "smart casual"
+              ],
+              "occasion_tags": [
+                "casual",
+                "smart casual",
+                "office"
+              ],
+              "coverage_tags": [],
+              "sizes_displayed": [],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "unknown",
+              "size_note": "No size list exposed; verify size and live stock."
+            }
+          ],
+          "total_price_minor": 79400,
+          "total_price_aed": 794.0,
+          "currency": "AED",
+          "compatibility_explanation": "Pastel-yellow striped shirt and navy slim trousers paired with brown leather belt and light-brown shoes create a polished office look. Check dress code and leather shade matching.",
+          "style_and_occasion_tags": [
+            "casual",
+            "classic",
+            "office",
+            "quiet_luxury",
+            "smart casual",
+            "summer"
+          ],
+          "limitations": [
+            "Styling and budget valid at catalogue snapshot prices; live stock and individual sizing not confirmed."
+          ],
+          "owned_items_excluded": []
+        }
+      ],
+      "valid_styling_candidates": 3,
+      "status": "3 styling/budget candidates; purchase eligibility conditional"
+    },
+    {
+      "scenario_id": "S09",
+      "scenario": "Men's casual outfit under AED 300",
+      "gender": "men",
+      "budget_aed": 300,
+      "budget_rule": "strictly below limit",
+      "allowed_purchase_categories": [
+        "top",
+        "trousers",
+        "shoes",
+        "outerwear"
+      ],
+      "owned_items": [],
+      "recommendations": [
+        {
+          "recommendation_id": "S09-R2",
+          "product_ids": [
+            "TALLA-M-016",
+            "TALLA-M-018",
+            "TALLA-M-012"
+          ],
+          "items": [
+            {
+              "product_id": "TALLA-M-016",
+              "name": "BASIC SLIM FIT T-SHIRT /01",
+              "retailer": "Zara",
+              "category": "top",
+              "price_minor": 6500,
+              "price_aed": 65.0,
+              "style_tags": [
+                "casual",
+                "minimalist"
+              ],
+              "occasion_tags": [
+                "casual",
+                "summer"
+              ],
+              "coverage_tags": [
+                "short_sleeves"
+              ],
+              "sizes_displayed": [],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "unknown",
+              "size_note": "No size list exposed; verify size and live stock."
+            },
+            {
+              "product_id": "TALLA-M-018",
+              "name": "Regular Fit Crease-leg chinos",
+              "retailer": "Namshi",
+              "category": "trousers",
+              "price_minor": 8000,
+              "price_aed": 80.0,
+              "style_tags": [
+                "classic",
+                "minimalist"
+              ],
+              "occasion_tags": [
+                "office",
+                "casual",
+                "smart casual"
+              ],
+              "coverage_tags": [
+                "leg_cover"
+              ],
+              "sizes_displayed": [
+                "28",
+                "28S",
+                "29",
+                "29S",
+                "30",
+                "30S",
+                "31",
+                "31S",
+                "32",
+                "32S",
+                "33",
+                "33S",
+                "34",
+                "34S",
+                "36",
+                "36S",
+                "38",
+                "40",
+                "42"
+              ],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "observed_low_stock",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            },
+            {
+              "product_id": "TALLA-M-012",
+              "name": "White Lace-Up Minimal Court Sneakers",
+              "retailer": "Namshi",
+              "category": "shoes",
+              "price_minor": 8400,
+              "price_aed": 84.0,
+              "style_tags": [
+                "casual"
+              ],
+              "occasion_tags": [
+                "casual",
+                "summer"
+              ],
+              "coverage_tags": [],
+              "sizes_displayed": [
+                "40",
+                "41",
+                "42",
+                "43",
+                "44"
+              ],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "observed_low_stock",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            }
+          ],
+          "total_price_minor": 22900,
+          "total_price_aed": 229.0,
+          "currency": "AED",
+          "compatibility_explanation": "White tee, black crease-leg chinos and white trainers make a clean monochrome everyday outfit.",
+          "style_and_occasion_tags": [
+            "casual",
+            "classic",
+            "minimalist",
+            "office",
+            "smart casual",
+            "summer"
+          ],
+          "limitations": [
+            "Styling and budget valid at catalogue snapshot prices; live stock and individual sizing not confirmed."
+          ],
+          "owned_items_excluded": []
+        },
+        {
+          "recommendation_id": "S09-R3",
+          "product_ids": [
+            "TALLA-M-017",
+            "TALLA-M-018",
+            "TALLA-M-012",
+            "TALLA-M-020"
+          ],
+          "items": [
+            {
+              "product_id": "TALLA-M-017",
+              "name": "Cotton T-shirt Regular Fit",
+              "retailer": "Namshi",
+              "category": "top",
+              "price_minor": 3900,
+              "price_aed": 39.0,
+              "style_tags": [
+                "casual",
+                "minimalist"
+              ],
+              "occasion_tags": [
+                "casual",
+                "summer"
+              ],
+              "coverage_tags": [
+                "short_sleeves"
+              ],
+              "sizes_displayed": [
+                "XS",
+                "XS/S",
+                "S",
+                "S/S",
+                "M",
+                "M/S",
+                "L",
+                "L/S",
+                "XL",
+                "XL/S",
+                "XXL",
+                "XXL/S"
+              ],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "observed_low_stock",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            },
+            {
+              "product_id": "TALLA-M-018",
+              "name": "Regular Fit Crease-leg chinos",
+              "retailer": "Namshi",
+              "category": "trousers",
+              "price_minor": 8000,
+              "price_aed": 80.0,
+              "style_tags": [
+                "classic",
+                "minimalist"
+              ],
+              "occasion_tags": [
+                "office",
+                "casual",
+                "smart casual"
+              ],
+              "coverage_tags": [
+                "leg_cover"
+              ],
+              "sizes_displayed": [
+                "28",
+                "28S",
+                "29",
+                "29S",
+                "30",
+                "30S",
+                "31",
+                "31S",
+                "32",
+                "32S",
+                "33",
+                "33S",
+                "34",
+                "34S",
+                "36",
+                "36S",
+                "38",
+                "40",
+                "42"
+              ],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "observed_low_stock",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            },
+            {
+              "product_id": "TALLA-M-012",
+              "name": "White Lace-Up Minimal Court Sneakers",
+              "retailer": "Namshi",
+              "category": "shoes",
+              "price_minor": 8400,
+              "price_aed": 84.0,
+              "style_tags": [
+                "casual"
+              ],
+              "occasion_tags": [
+                "casual",
+                "summer"
+              ],
+              "coverage_tags": [],
+              "sizes_displayed": [
+                "40",
+                "41",
+                "42",
+                "43",
+                "44"
+              ],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "observed_low_stock",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            },
+            {
+              "product_id": "TALLA-M-020",
+              "name": "COMFORT POCKET OVERSHIRT",
+              "retailer": "Zara",
+              "category": "outerwear",
+              "price_minor": 6500,
+              "price_aed": 65.0,
+              "style_tags": [
+                "casual",
+                "minimalist"
+              ],
+              "occasion_tags": [
+                "casual",
+                "smart casual"
+              ],
+              "coverage_tags": [
+                "long_sleeves"
+              ],
+              "sizes_displayed": [],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "unknown",
+              "size_note": "No size list exposed; verify size and live stock."
+            }
+          ],
+          "total_price_minor": 26800,
+          "total_price_aed": 268.0,
+          "currency": "AED",
+          "compatibility_explanation": "Brown tee, black chinos, white sneakers and light beige overshirt for a casual layered look; lightweight only in cooler/air-conditioned spaces.",
+          "style_and_occasion_tags": [
+            "casual",
+            "classic",
+            "minimalist",
+            "office",
+            "smart casual",
+            "summer"
+          ],
+          "limitations": [
+            "Styling and budget valid at catalogue snapshot prices; live stock and individual sizing not confirmed."
+          ],
+          "owned_items_excluded": []
+        }
+      ],
+      "valid_styling_candidates": 2,
+      "status": "2 styling/budget candidates; purchase eligibility conditional"
+    },
+    {
+      "scenario_id": "S10",
+      "scenario": "Trousers matching an owned white shirt",
+      "gender": "women",
+      "budget_aed": null,
+      "budget_rule": "no specified limit",
+      "allowed_purchase_categories": [
+        "trousers"
+      ],
+      "owned_items": [
+        "Owned white button-up shirt (not purchased)"
+      ],
+      "recommendations": [
+        {
+          "recommendation_id": "S10-R1",
+          "product_ids": [
+            "TALLA-W-023"
+          ],
+          "items": [
+            {
+              "product_id": "TALLA-W-023",
+              "name": "Women Black Straight Leg Trousers",
+              "retailer": "Namshi",
+              "category": "trousers",
+              "price_minor": 5100,
+              "price_aed": 51.0,
+              "style_tags": [
+                "classic",
+                "minimalist"
+              ],
+              "occasion_tags": [
+                "office",
+                "smart casual",
+                "casual"
+              ],
+              "coverage_tags": [
+                "leg_cover"
+              ],
+              "sizes_displayed": [
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "observed_low_stock",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            }
+          ],
+          "total_price_minor": 5100,
+          "total_price_aed": 51.0,
+          "currency": "AED",
+          "compatibility_explanation": "Black tailored straight trousers create a high-contrast office combination.",
+          "style_and_occasion_tags": [
+            "casual",
+            "classic",
+            "minimalist",
+            "office",
+            "smart casual"
+          ],
+          "limitations": [
+            "Styling and budget valid at catalogue snapshot prices; live stock and individual sizing not confirmed."
+          ],
+          "owned_items_excluded": [
+            "Owned white button-up shirt (not purchased)"
+          ]
+        },
+        {
+          "recommendation_id": "S10-R2",
+          "product_ids": [
+            "TALLA-W-005"
+          ],
+          "items": [
+            {
+              "product_id": "TALLA-W-005",
+              "name": "Linen wide-leg trousers",
+              "retailer": "Mango",
+              "category": "trousers",
+              "price_minor": 21900,
+              "price_aed": 219.0,
+              "style_tags": [
+                "casual"
+              ],
+              "occasion_tags": [
+                "casual",
+                "summer",
+                "modest"
+              ],
+              "coverage_tags": [
+                "leg_cover"
+              ],
+              "sizes_displayed": [
+                "XXS",
+                "XS",
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "observed_unavailable_sizes": [
+                "XS"
+              ],
+              "availability_snapshot": "observed_some_sizes_available",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            }
+          ],
+          "total_price_minor": 21900,
+          "total_price_aed": 219.0,
+          "currency": "AED",
+          "compatibility_explanation": "White wide-leg linen trousers produce tonal summer styling; verify opacity.",
+          "style_and_occasion_tags": [
+            "casual",
+            "modest",
+            "summer"
+          ],
+          "limitations": [
+            "Styling and budget valid at catalogue snapshot prices; live stock and individual sizing not confirmed."
+          ],
+          "owned_items_excluded": [
+            "Owned white button-up shirt (not purchased)"
+          ]
+        },
+        {
+          "recommendation_id": "S10-R3",
+          "product_ids": [
+            "TALLA-W-021"
+          ],
+          "items": [
+            {
+              "product_id": "TALLA-W-021",
+              "name": "Straight-fit pleated trousers",
+              "retailer": "Mango",
+              "category": "trousers",
+              "price_minor": 29900,
+              "price_aed": 299.0,
+              "style_tags": [
+                "classic",
+                "quiet_luxury"
+              ],
+              "occasion_tags": [
+                "office",
+                "smart casual",
+                "formal"
+              ],
+              "coverage_tags": [
+                "leg_cover"
+              ],
+              "sizes_displayed": [
+                "32",
+                "34",
+                "36",
+                "38",
+                "40",
+                "42",
+                "44"
+              ],
+              "observed_unavailable_sizes": [
+                "32",
+                "34",
+                "42"
+              ],
+              "availability_snapshot": "observed_some_sizes_available",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            }
+          ],
+          "total_price_minor": 29900,
+          "total_price_aed": 299.0,
+          "currency": "AED",
+          "compatibility_explanation": "Grey pinstripe pleated trousers offer a classic neutral business alternative.",
+          "style_and_occasion_tags": [
+            "classic",
+            "formal",
+            "office",
+            "quiet_luxury",
+            "smart casual"
+          ],
+          "limitations": [
+            "Styling and budget valid at catalogue snapshot prices; live stock and individual sizing not confirmed."
+          ],
+          "owned_items_excluded": [
+            "Owned white button-up shirt (not purchased)"
+          ]
+        }
+      ],
+      "valid_styling_candidates": 3,
+      "status": "3 styling/budget candidates; purchase eligibility conditional"
+    },
+    {
+      "scenario_id": "S11",
+      "scenario": "Outerwear matching an owned outfit",
+      "gender": "women",
+      "budget_aed": null,
+      "budget_rule": "no specified limit",
+      "allowed_purchase_categories": [
+        "outerwear"
+      ],
+      "owned_items": [
+        "Owned white top",
+        "Owned black straight trousers"
+      ],
+      "recommendations": [
+        {
+          "recommendation_id": "S11-R1",
+          "product_ids": [
+            "TALLA-W-028"
+          ],
+          "items": [
+            {
+              "product_id": "TALLA-W-028",
+              "name": "Beige Textured Knit Midi Cardigan",
+              "retailer": "Namshi",
+              "category": "outerwear",
+              "price_minor": 3200,
+              "price_aed": 32.0,
+              "style_tags": [
+                "modest",
+                "classic"
+              ],
+              "occasion_tags": [
+                "casual",
+                "modest",
+                "smart casual"
+              ],
+              "coverage_tags": [
+                "long_sleeves",
+                "midi_length"
+              ],
+              "sizes_displayed": [
+                "S",
+                "M",
+                "L",
+                "XL",
+                "XXL"
+              ],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "observed_some_sizes_available",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            }
+          ],
+          "total_price_minor": 3200,
+          "total_price_aed": 32.0,
+          "currency": "AED",
+          "compatibility_explanation": "Beige long cardigan adds soft coverage and a relaxed everyday layer.",
+          "style_and_occasion_tags": [
+            "casual",
+            "classic",
+            "modest",
+            "smart casual"
+          ],
+          "limitations": [
+            "Styling and budget valid at catalogue snapshot prices; live stock and individual sizing not confirmed."
+          ],
+          "owned_items_excluded": [
+            "Owned white top",
+            "Owned black straight trousers"
+          ]
+        },
+        {
+          "recommendation_id": "S11-R3",
+          "product_ids": [
+            "TALLA-W-010"
+          ],
+          "items": [
+            {
+              "product_id": "TALLA-W-010",
+              "name": "ZW COLLECTION FITTED BLAZER",
+              "retailer": "Zara",
+              "category": "outerwear",
+              "price_minor": 23900,
+              "price_aed": 239.0,
+              "style_tags": [
+                "business"
+              ],
+              "occasion_tags": [
+                "office",
+                "evening"
+              ],
+              "coverage_tags": [
+                "long_sleeves"
+              ],
+              "sizes_displayed": [],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "unknown",
+              "size_note": "No size list exposed; verify size and live stock."
+            }
+          ],
+          "total_price_minor": 23900,
+          "total_price_aed": 239.0,
+          "currency": "AED",
+          "compatibility_explanation": "Fitted black blazer gives a sharper monochrome professional option.",
+          "style_and_occasion_tags": [
+            "business",
+            "evening",
+            "office"
+          ],
+          "limitations": [
+            "Styling and budget valid at catalogue snapshot prices; live stock and individual sizing not confirmed."
+          ],
+          "owned_items_excluded": [
+            "Owned white top",
+            "Owned black straight trousers"
+          ]
+        }
+      ],
+      "valid_styling_candidates": 2,
+      "status": "2 styling/budget candidates; purchase eligibility conditional"
+    },
+    {
+      "scenario_id": "S12",
+      "scenario": "Shoes and accessories matching an owned outfit",
+      "gender": "women",
+      "budget_aed": null,
+      "budget_rule": "no specified limit",
+      "allowed_purchase_categories": [
+        "shoes",
+        "handbag",
+        "accessory"
+      ],
+      "owned_items": [
+        "Owned white blouse",
+        "Owned dark trousers"
+      ],
+      "recommendations": [
+        {
+          "recommendation_id": "S12-R1",
+          "product_ids": [
+            "TALLA-W-033",
+            "TALLA-W-034"
+          ],
+          "items": [
+            {
+              "product_id": "TALLA-W-033",
+              "name": "Suede Buckle Detail Sling Back Ballet Flats",
+              "retailer": "Namshi",
+              "category": "shoes",
+              "price_minor": 10500,
+              "price_aed": 105.0,
+              "style_tags": [
+                "classic",
+                "contemporary"
+              ],
+              "occasion_tags": [
+                "office",
+                "evening",
+                "smart casual"
+              ],
+              "coverage_tags": [],
+              "sizes_displayed": [
+                "36",
+                "37",
+                "38",
+                "39",
+                "40",
+                "41"
+              ],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "observed_low_stock",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            },
+            {
+              "product_id": "TALLA-W-034",
+              "name": "Tan Brown Envelope Cross-Body Bag",
+              "retailer": "Next",
+              "category": "handbag",
+              "price_minor": 11700,
+              "price_aed": 117.0,
+              "style_tags": [
+                "classic",
+                "minimalist"
+              ],
+              "occasion_tags": [
+                "office",
+                "casual",
+                "evening"
+              ],
+              "coverage_tags": [],
+              "sizes_displayed": [],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "unknown",
+              "size_note": "No size list exposed; verify size and live stock."
+            }
+          ],
+          "total_price_minor": 22200,
+          "total_price_aed": 222.0,
+          "currency": "AED",
+          "compatibility_explanation": "Red slingback flats provide a polished accent while tan structured crossbody keeps the outfit practical.",
+          "style_and_occasion_tags": [
+            "casual",
+            "classic",
+            "contemporary",
+            "evening",
+            "minimalist",
+            "office",
+            "smart casual"
+          ],
+          "limitations": [
+            "Styling and budget valid at catalogue snapshot prices; live stock and individual sizing not confirmed."
+          ],
+          "owned_items_excluded": [
+            "Owned white blouse",
+            "Owned dark trousers"
+          ]
+        },
+        {
+          "recommendation_id": "S12-R2",
+          "product_ids": [
+            "TALLA-W-012",
+            "TALLA-W-014"
+          ],
+          "items": [
+            {
+              "product_id": "TALLA-W-012",
+              "name": "Crossed leather ballerina flat",
+              "retailer": "Massimo Dutti",
+              "category": "shoes",
+              "price_minor": 45000,
+              "price_aed": 450.0,
+              "style_tags": [
+                "smart casual",
+                "quiet_luxury"
+              ],
+              "occasion_tags": [
+                "casual",
+                "office",
+                "modest"
+              ],
+              "coverage_tags": [],
+              "sizes_displayed": [],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "unknown",
+              "size_note": "No size list exposed; verify size and live stock."
+            },
+            {
+              "product_id": "TALLA-W-014",
+              "name": "Annabellll Ladies Black Tote Bag",
+              "retailer": "Namshi",
+              "category": "handbag",
+              "price_minor": 15400,
+              "price_aed": 154.0,
+              "style_tags": [
+                "smart casual"
+              ],
+              "occasion_tags": [
+                "office",
+                "casual",
+                "evening"
+              ],
+              "coverage_tags": [],
+              "sizes_displayed": [
+                "One size"
+              ],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "observed_low_stock",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            }
+          ],
+          "total_price_minor": 60400,
+          "total_price_aed": 604.0,
+          "currency": "AED",
+          "compatibility_explanation": "Brown leather flats and black tote provide a quieter work-oriented interpretation.",
+          "style_and_occasion_tags": [
+            "casual",
+            "evening",
+            "modest",
+            "office",
+            "quiet_luxury",
+            "smart casual"
+          ],
+          "limitations": [
+            "Styling and budget valid at catalogue snapshot prices; live stock and individual sizing not confirmed."
+          ],
+          "owned_items_excluded": [
+            "Owned white blouse",
+            "Owned dark trousers"
+          ]
+        },
+        {
+          "recommendation_id": "S12-R3",
+          "product_ids": [
+            "TALLA-W-032",
+            "TALLA-W-034"
+          ],
+          "items": [
+            {
+              "product_id": "TALLA-W-032",
+              "name": "Flora Bella Women Textured Slip-On Flat Sandals",
+              "retailer": "Namshi",
+              "category": "shoes",
+              "price_minor": 4600,
+              "price_aed": 46.0,
+              "style_tags": [
+                "casual",
+                "minimalist"
+              ],
+              "occasion_tags": [
+                "casual",
+                "summer",
+                "daytime"
+              ],
+              "coverage_tags": [],
+              "sizes_displayed": [
+                "36",
+                "37",
+                "38",
+                "39",
+                "40",
+                "41"
+              ],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "observed_low_stock",
+              "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+            },
+            {
+              "product_id": "TALLA-W-034",
+              "name": "Tan Brown Envelope Cross-Body Bag",
+              "retailer": "Next",
+              "category": "handbag",
+              "price_minor": 11700,
+              "price_aed": 117.0,
+              "style_tags": [
+                "classic",
+                "minimalist"
+              ],
+              "occasion_tags": [
+                "office",
+                "casual",
+                "evening"
+              ],
+              "coverage_tags": [],
+              "sizes_displayed": [],
+              "observed_unavailable_sizes": [],
+              "availability_snapshot": "unknown",
+              "size_note": "No size list exposed; verify size and live stock."
+            }
+          ],
+          "total_price_minor": 16300,
+          "total_price_aed": 163.0,
+          "currency": "AED",
+          "compatibility_explanation": "Beige flat sandals and tan crossbody provide a casual warm-weather pairing.",
+          "style_and_occasion_tags": [
+            "casual",
+            "classic",
+            "daytime",
+            "evening",
+            "minimalist",
+            "office",
+            "summer"
+          ],
+          "limitations": [
+            "Styling and budget valid at catalogue snapshot prices; live stock and individual sizing not confirmed."
+          ],
+          "owned_items_excluded": [
+            "Owned white blouse",
+            "Owned dark trousers"
+          ]
+        }
+      ],
+      "valid_styling_candidates": 3,
+      "status": "3 styling/budget candidates; purchase eligibility conditional"
+    }
+  ],
+  "catalogue_size": 59,
+  "replacement_examples": [
+    {
+      "scenario_id": "S01",
+      "base_recommendation_id": "S01-R1",
+      "replace_from": {
+        "product_id": "TALLA-W-023",
+        "name": "Women Black Straight Leg Trousers",
+        "retailer": "Namshi",
+        "category": "trousers",
+        "price_minor": 5100,
+        "price_aed": 51.0,
+        "style_tags": [
+          "classic",
+          "minimalist"
+        ],
+        "occasion_tags": [
+          "office",
+          "smart casual",
+          "casual"
+        ],
+        "coverage_tags": [
+          "leg_cover"
+        ],
+        "sizes_displayed": [
+          "S",
+          "M",
+          "L",
+          "XL",
+          "XXL"
+        ],
+        "observed_unavailable_sizes": [],
+        "availability_snapshot": "observed_low_stock",
+        "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+      },
+      "replace_with": {
+        "product_id": "TALLA-W-004",
+        "name": "Tailored trousers with slit hem",
+        "retailer": "Mango",
+        "category": "trousers",
+        "price_minor": 29900,
+        "price_aed": 299.0,
+        "style_tags": [
+          "business"
+        ],
+        "occasion_tags": [
+          "office",
+          "smart casual",
+          "evening"
+        ],
+        "coverage_tags": [
+          "leg_cover"
+        ],
+        "sizes_displayed": [
+          "32",
+          "34",
+          "36",
+          "38",
+          "40",
+          "42",
+          "44",
+          "46"
+        ],
+        "observed_unavailable_sizes": [],
+        "availability_snapshot": "observed_some_sizes_available",
+        "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+      },
+      "unchanged_products": [
+        "TALLA-W-018",
+        "TALLA-W-033"
+      ],
+      "revised_product_ids": [
+        "TALLA-W-018",
+        "TALLA-W-004",
+        "TALLA-W-033"
+      ],
+      "revised_total_minor": 48900,
+      "revised_total_aed": 489.0,
+      "price_delta_minor": 24800,
+      "status": "style_and_budget_candidate",
+      "explanation": "Grey tailoring maintains professional formality; narrower fit and different size system.",
+      "limitations": "Not a guarantee of compatible size, coverage or current stock; verify retailer size chart."
+    },
+    {
+      "scenario_id": "S01",
+      "base_recommendation_id": "S01-R1",
+      "replace_from": {
+        "product_id": "TALLA-W-018",
+        "name": "Pintucked cotton blouse",
+        "retailer": "Namshi",
+        "category": "top",
+        "price_minor": 8500,
+        "price_aed": 85.0,
+        "style_tags": [
+          "classic",
+          "modest"
+        ],
+        "occasion_tags": [
+          "office",
+          "casual",
+          "modest"
+        ],
+        "coverage_tags": [
+          "long_sleeves"
+        ],
+        "sizes_displayed": [
+          "XS",
+          "S",
+          "M",
+          "L"
+        ],
+        "observed_unavailable_sizes": [],
+        "availability_snapshot": "unknown",
+        "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+      },
+      "replace_with": {
+        "product_id": "TALLA-W-017",
+        "name": "Slim-fit poplin shirt",
+        "retailer": "Mango",
+        "category": "top",
+        "price_minor": 16900,
+        "price_aed": 169.0,
+        "style_tags": [
+          "classic",
+          "smart casual"
+        ],
+        "occasion_tags": [
+          "office",
+          "smart casual",
+          "casual"
+        ],
+        "coverage_tags": [
+          "long_sleeves"
+        ],
+        "sizes_displayed": [
+          "XXS",
+          "XS",
+          "S",
+          "M",
+          "L",
+          "XL",
+          "XXL"
+        ],
+        "observed_unavailable_sizes": [
+          "XXS",
+          "XL",
+          "XXL"
+        ],
+        "availability_snapshot": "observed_some_sizes_available",
+        "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+      },
+      "unchanged_products": [
+        "TALLA-W-023",
+        "TALLA-W-033"
+      ],
+      "revised_product_ids": [
+        "TALLA-W-017",
+        "TALLA-W-023",
+        "TALLA-W-033"
+      ],
+      "revised_total_minor": 32500,
+      "revised_total_aed": 325.0,
+      "price_delta_minor": 8400,
+      "status": "style_and_budget_candidate",
+      "explanation": "Pink long-sleeve poplin preserves the office top role; fitted instead of looser blouse.",
+      "limitations": "Not a guarantee of compatible size, coverage or current stock; verify retailer size chart."
+    },
+    {
+      "scenario_id": "S02",
+      "base_recommendation_id": "S02-R1",
+      "replace_from": {
+        "product_id": "TALLA-W-035",
+        "name": "Diamante Evening Shoulder Bag",
+        "retailer": "Namshi",
+        "category": "handbag",
+        "price_minor": 15900,
+        "price_aed": 159.0,
+        "style_tags": [
+          "evening",
+          "contemporary"
+        ],
+        "occasion_tags": [
+          "evening",
+          "party",
+          "formal"
+        ],
+        "coverage_tags": [],
+        "sizes_displayed": [],
+        "observed_unavailable_sizes": [],
+        "availability_snapshot": "unknown",
+        "size_note": "No size list exposed; verify size and live stock."
+      },
+      "replace_with": {
+        "product_id": "TALLA-W-034",
+        "name": "Tan Brown Envelope Cross-Body Bag",
+        "retailer": "Next",
+        "category": "handbag",
+        "price_minor": 11700,
+        "price_aed": 117.0,
+        "style_tags": [
+          "classic",
+          "minimalist"
+        ],
+        "occasion_tags": [
+          "office",
+          "casual",
+          "evening"
+        ],
+        "coverage_tags": [],
+        "sizes_displayed": [],
+        "observed_unavailable_sizes": [],
+        "availability_snapshot": "unknown",
+        "size_note": "No size list exposed; verify size and live stock."
+      },
+      "unchanged_products": [
+        "TALLA-W-008",
+        "TALLA-W-033"
+      ],
+      "revised_product_ids": [
+        "TALLA-W-008",
+        "TALLA-W-033",
+        "TALLA-W-034"
+      ],
+      "revised_total_minor": 39100,
+      "revised_total_aed": 391.0,
+      "price_delta_minor": -4200,
+      "status": "style_and_budget_candidate",
+      "explanation": "Tan structured bag replaces gold embellishment for a more minimal dinner outfit.",
+      "limitations": "Not a guarantee of compatible size, coverage or current stock; verify retailer size chart."
+    },
+    {
+      "scenario_id": "S02",
+      "base_recommendation_id": "S02-R2",
+      "replace_from": {
+        "product_id": "TALLA-W-027",
+        "name": "COMBINED MIDI DRESS",
+        "retailer": "Zara",
+        "category": "dress",
+        "price_minor": 21900,
+        "price_aed": 219.0,
+        "style_tags": [
+          "contemporary",
+          "evening"
+        ],
+        "occasion_tags": [
+          "evening",
+          "party",
+          "summer"
+        ],
+        "coverage_tags": [
+          "sleeveless",
+          "midi_length"
+        ],
+        "sizes_displayed": [],
+        "observed_unavailable_sizes": [],
+        "availability_snapshot": "unknown",
+        "size_note": "No size list exposed; verify size and live stock."
+      },
+      "replace_with": {
+        "product_id": "TALLA-W-008",
+        "name": "Draped midi-dress",
+        "retailer": "Mango",
+        "category": "dress",
+        "price_minor": 16900,
+        "price_aed": 169.0,
+        "style_tags": [
+          "evening"
+        ],
+        "occasion_tags": [
+          "evening",
+          "party"
+        ],
+        "coverage_tags": [
+          "sleeveless",
+          "midi_length"
+        ],
+        "sizes_displayed": [
+          "XS",
+          "S",
+          "M",
+          "L",
+          "XL"
+        ],
+        "observed_unavailable_sizes": [
+          "XL"
+        ],
+        "availability_snapshot": "observed_some_sizes_available",
+        "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+      },
+      "unchanged_products": [
+        "TALLA-W-033",
+        "TALLA-W-034"
+      ],
+      "revised_product_ids": [
+        "TALLA-W-008",
+        "TALLA-W-033",
+        "TALLA-W-034"
+      ],
+      "revised_total_minor": 39100,
+      "revised_total_aed": 391.0,
+      "price_delta_minor": -5000,
+      "status": "style_and_budget_candidate",
+      "explanation": "Black midi dress is a darker alternative with red flats and tan bag.",
+      "limitations": "Not a guarantee of compatible size, coverage or current stock; verify retailer size chart."
+    },
+    {
+      "scenario_id": "S03",
+      "base_recommendation_id": "S03-R1",
+      "replace_from": {
+        "product_id": "TALLA-W-016",
+        "name": "BUSEM Plain Crew Neck Cotton T-Shirt",
+        "retailer": "Namshi",
+        "category": "top",
+        "price_minor": 5500,
+        "price_aed": 55.0,
+        "style_tags": [
+          "casual",
+          "minimalist"
+        ],
+        "occasion_tags": [
+          "casual",
+          "summer"
+        ],
+        "coverage_tags": [
+          "short_sleeves"
+        ],
+        "sizes_displayed": [
+          "S",
+          "M",
+          "L"
+        ],
+        "observed_unavailable_sizes": [],
+        "availability_snapshot": "observed_low_stock",
+        "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+      },
+      "replace_with": {
+        "product_id": "TALLA-W-017",
+        "name": "Slim-fit poplin shirt",
+        "retailer": "Mango",
+        "category": "top",
+        "price_minor": 16900,
+        "price_aed": 169.0,
+        "style_tags": [
+          "classic",
+          "smart casual"
+        ],
+        "occasion_tags": [
+          "office",
+          "smart casual",
+          "casual"
+        ],
+        "coverage_tags": [
+          "long_sleeves"
+        ],
+        "sizes_displayed": [
+          "XXS",
+          "XS",
+          "S",
+          "M",
+          "L",
+          "XL",
+          "XXL"
+        ],
+        "observed_unavailable_sizes": [
+          "XXS",
+          "XL",
+          "XXL"
+        ],
+        "availability_snapshot": "observed_some_sizes_available",
+        "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+      },
+      "unchanged_products": [
+        "TALLA-W-020",
+        "TALLA-W-032"
+      ],
+      "revised_product_ids": [
+        "TALLA-W-017",
+        "TALLA-W-020",
+        "TALLA-W-032"
+      ],
+      "revised_total_minor": 25800,
+      "revised_total_aed": 258.0,
+      "price_delta_minor": 11400,
+      "status": "style_and_budget_candidate",
+      "explanation": "Pink poplin creates a more polished summer look; covers arms.",
+      "limitations": "Not a guarantee of compatible size, coverage or current stock; verify retailer size chart."
+    },
+    {
+      "scenario_id": "S03",
+      "base_recommendation_id": "S03-R1",
+      "replace_from": {
+        "product_id": "TALLA-W-020",
+        "name": "Women Flowy Straight Leg Jeans",
+        "retailer": "Namshi",
+        "category": "jeans",
+        "price_minor": 4300,
+        "price_aed": 43.0,
+        "style_tags": [
+          "casual",
+          "contemporary"
+        ],
+        "occasion_tags": [
+          "casual",
+          "summer"
+        ],
+        "coverage_tags": [
+          "leg_cover"
+        ],
+        "sizes_displayed": [
+          "XS",
+          "S",
+          "M",
+          "L",
+          "XL",
+          "XXL"
+        ],
+        "observed_unavailable_sizes": [],
+        "availability_snapshot": "observed_low_stock",
+        "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+      },
+      "replace_with": {
+        "product_id": "TALLA-W-023",
+        "name": "Women Black Straight Leg Trousers",
+        "retailer": "Namshi",
+        "category": "trousers",
+        "price_minor": 5100,
+        "price_aed": 51.0,
+        "style_tags": [
+          "classic",
+          "minimalist"
+        ],
+        "occasion_tags": [
+          "office",
+          "smart casual",
+          "casual"
+        ],
+        "coverage_tags": [
+          "leg_cover"
+        ],
+        "sizes_displayed": [
+          "S",
+          "M",
+          "L",
+          "XL",
+          "XXL"
+        ],
+        "observed_unavailable_sizes": [],
+        "availability_snapshot": "observed_low_stock",
+        "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+      },
+      "unchanged_products": [
+        "TALLA-W-016",
+        "TALLA-W-032"
+      ],
+      "revised_product_ids": [
+        "TALLA-W-016",
+        "TALLA-W-023",
+        "TALLA-W-032"
+      ],
+      "revised_total_minor": 15200,
+      "revised_total_aed": 152.0,
+      "price_delta_minor": 800,
+      "status": "style_and_budget_candidate",
+      "explanation": "Black straight trousers replace denim; less casual, suitable for city errands.",
+      "limitations": "Not a guarantee of compatible size, coverage or current stock; verify retailer size chart."
+    },
+    {
+      "scenario_id": "S04",
+      "base_recommendation_id": "S04-R1",
+      "replace_from": {
+        "product_id": "TALLA-W-023",
+        "name": "Women Black Straight Leg Trousers",
+        "retailer": "Namshi",
+        "category": "trousers",
+        "price_minor": 5100,
+        "price_aed": 51.0,
+        "style_tags": [
+          "classic",
+          "minimalist"
+        ],
+        "occasion_tags": [
+          "office",
+          "smart casual",
+          "casual"
+        ],
+        "coverage_tags": [
+          "leg_cover"
+        ],
+        "sizes_displayed": [
+          "S",
+          "M",
+          "L",
+          "XL",
+          "XXL"
+        ],
+        "observed_unavailable_sizes": [],
+        "availability_snapshot": "observed_low_stock",
+        "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+      },
+      "replace_with": {
+        "product_id": "TALLA-W-022",
+        "name": "Plus Black Wide Leg Trousers",
+        "retailer": "Namshi",
+        "category": "trousers",
+        "price_minor": 3100,
+        "price_aed": 31.0,
+        "style_tags": [
+          "modest",
+          "smart casual"
+        ],
+        "occasion_tags": [
+          "office",
+          "casual",
+          "modest"
+        ],
+        "coverage_tags": [
+          "leg_cover"
+        ],
+        "sizes_displayed": [
+          "18",
+          "20",
+          "22",
+          "24",
+          "26",
+          "28"
+        ],
+        "observed_unavailable_sizes": [],
+        "availability_snapshot": "observed_low_stock",
+        "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+      },
+      "unchanged_products": [
+        "TALLA-W-018",
+        "TALLA-W-015",
+        "TALLA-W-032"
+      ],
+      "revised_product_ids": [
+        "TALLA-W-018",
+        "TALLA-W-022",
+        "TALLA-W-015",
+        "TALLA-W-032"
+      ],
+      "revised_total_minor": 18800,
+      "revised_total_aed": 188.0,
+      "price_delta_minor": -2000,
+      "status": "style_and_budget_candidate",
+      "explanation": "Plus-size black wide-leg tailoring preserves full leg coverage; requires plus-size fit check.",
+      "limitations": "Not a guarantee of compatible size, coverage or current stock; verify retailer size chart."
+    },
+    {
+      "scenario_id": "S05",
+      "base_recommendation_id": "S05-R1",
+      "replace_from": {
+        "product_id": "TALLA-W-009",
+        "name": "Black Linen Abaya – Minimalist Longline Elegance",
+        "retailer": "Namshi",
+        "category": "abaya",
+        "price_minor": 16900,
+        "price_aed": 169.0,
+        "style_tags": [
+          "smart casual",
+          "modest"
+        ],
+        "occasion_tags": [
+          "modest",
+          "casual",
+          "evening"
+        ],
+        "coverage_tags": [
+          "open_front",
+          "requires_underlayer"
+        ],
+        "sizes_displayed": [
+          "XS",
+          "S",
+          "M",
+          "L",
+          "XL"
+        ],
+        "observed_unavailable_sizes": [],
+        "availability_snapshot": "observed_low_stock",
+        "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+      },
+      "replace_with": {
+        "product_id": "TALLA-W-031",
+        "name": "Women's Taupe Brown Embellished Open Front Abaya - Modest Evening Wear",
+        "retailer": "Namshi",
+        "category": "abaya",
+        "price_minor": 18900,
+        "price_aed": 189.0,
+        "style_tags": [
+          "modest",
+          "evening"
+        ],
+        "occasion_tags": [
+          "evening",
+          "modest",
+          "formal"
+        ],
+        "coverage_tags": [
+          "long_sleeves",
+          "maxi_length",
+          "open_front",
+          "requires_underlayer"
+        ],
+        "sizes_displayed": [
+          "S-52",
+          "M-54",
+          "L-56",
+          "XL-58",
+          "2XL-60",
+          "3XL-62"
+        ],
+        "observed_unavailable_sizes": [],
+        "availability_snapshot": "observed_some_sizes_available",
+        "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+      },
+      "unchanged_products": [
+        "TALLA-W-018",
+        "TALLA-W-023",
+        "TALLA-W-015",
+        "TALLA-W-033",
+        "TALLA-W-035"
+      ],
+      "revised_product_ids": [
+        "TALLA-W-031",
+        "TALLA-W-018",
+        "TALLA-W-023",
+        "TALLA-W-015",
+        "TALLA-W-033",
+        "TALLA-W-035"
+      ],
+      "revised_total_minor": 61500,
+      "revised_total_aed": 615.0,
+      "price_delta_minor": 2000,
+      "status": "style_and_budget_candidate",
+      "explanation": "Taupe embellished open abaya replaces black open layer; keep full underlayer and hijab.",
+      "limitations": "Not a guarantee of compatible size, coverage or current stock; verify retailer size chart."
+    },
+    {
+      "scenario_id": "S05",
+      "base_recommendation_id": "S05-R1",
+      "replace_from": {
+        "product_id": "TALLA-W-009",
+        "name": "Black Linen Abaya – Minimalist Longline Elegance",
+        "retailer": "Namshi",
+        "category": "abaya",
+        "price_minor": 16900,
+        "price_aed": 169.0,
+        "style_tags": [
+          "smart casual",
+          "modest"
+        ],
+        "occasion_tags": [
+          "modest",
+          "casual",
+          "evening"
+        ],
+        "coverage_tags": [
+          "open_front",
+          "requires_underlayer"
+        ],
+        "sizes_displayed": [
+          "XS",
+          "S",
+          "M",
+          "L",
+          "XL"
+        ],
+        "observed_unavailable_sizes": [],
+        "availability_snapshot": "observed_low_stock",
+        "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+      },
+      "replace_with": {
+        "product_id": "TALLA-W-030",
+        "name": "Nikias Nida fabric closed abaya with bahraini cut",
+        "retailer": "Namshi",
+        "category": "abaya",
+        "price_minor": 24900,
+        "price_aed": 249.0,
+        "style_tags": [
+          "modest",
+          "classic"
+        ],
+        "occasion_tags": [
+          "modest",
+          "casual",
+          "office",
+          "evening"
+        ],
+        "coverage_tags": [
+          "long_sleeves",
+          "maxi_length",
+          "closed_front"
+        ],
+        "sizes_displayed": [
+          "50",
+          "52",
+          "54",
+          "56",
+          "58",
+          "60",
+          "62"
+        ],
+        "observed_unavailable_sizes": [],
+        "availability_snapshot": "unknown",
+        "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+      },
+      "unchanged_products": [
+        "TALLA-W-018",
+        "TALLA-W-023",
+        "TALLA-W-015",
+        "TALLA-W-033",
+        "TALLA-W-035"
+      ],
+      "revised_product_ids": [
+        "TALLA-W-030",
+        "TALLA-W-018",
+        "TALLA-W-023",
+        "TALLA-W-015",
+        "TALLA-W-033",
+        "TALLA-W-035"
+      ],
+      "revised_total_minor": 67500,
+      "revised_total_aed": 675.0,
+      "price_delta_minor": 8000,
+      "status": "style_and_budget_candidate",
+      "explanation": "Closed abaya offers alternative closure; check V-neck and garment length; underlayer retained.",
+      "limitations": "Not a guarantee of compatible size, coverage or current stock; verify retailer size chart."
+    },
+    {
+      "scenario_id": "S06",
+      "base_recommendation_id": "S06-R1",
+      "replace_from": {
+        "product_id": "TALLA-W-012",
+        "name": "Crossed leather ballerina flat",
+        "retailer": "Massimo Dutti",
+        "category": "shoes",
+        "price_minor": 45000,
+        "price_aed": 450.0,
+        "style_tags": [
+          "smart casual",
+          "quiet_luxury"
+        ],
+        "occasion_tags": [
+          "casual",
+          "office",
+          "modest"
+        ],
+        "coverage_tags": [],
+        "sizes_displayed": [],
+        "observed_unavailable_sizes": [],
+        "availability_snapshot": "unknown",
+        "size_note": "No size list exposed; verify size and live stock."
+      },
+      "replace_with": {
+        "product_id": "TALLA-W-033",
+        "name": "Suede Buckle Detail Sling Back Ballet Flats",
+        "retailer": "Namshi",
+        "category": "shoes",
+        "price_minor": 10500,
+        "price_aed": 105.0,
+        "style_tags": [
+          "classic",
+          "contemporary"
+        ],
+        "occasion_tags": [
+          "office",
+          "evening",
+          "smart casual"
+        ],
+        "coverage_tags": [],
+        "sizes_displayed": [
+          "36",
+          "37",
+          "38",
+          "39",
+          "40",
+          "41"
+        ],
+        "observed_unavailable_sizes": [],
+        "availability_snapshot": "observed_low_stock",
+        "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+      },
+      "unchanged_products": [
+        "TALLA-W-019",
+        "TALLA-W-005",
+        "TALLA-W-034"
+      ],
+      "revised_product_ids": [
+        "TALLA-W-019",
+        "TALLA-W-005",
+        "TALLA-W-033",
+        "TALLA-W-034"
+      ],
+      "revised_total_minor": 72100,
+      "revised_total_aed": 721.0,
+      "price_delta_minor": -34500,
+      "status": "style_and_budget_candidate",
+      "explanation": "Red ballet flats reduce cost and add color; less strictly tonal.",
+      "limitations": "Not a guarantee of compatible size, coverage or current stock; verify retailer size chart."
+    },
+    {
+      "scenario_id": "S08",
+      "base_recommendation_id": "S08-R1",
+      "replace_from": {
+        "product_id": "TALLA-M-006",
+        "name": "Regular-fit wool-blend trousers with pleats",
+        "retailer": "Mango",
+        "category": "trousers",
+        "price_minor": 26900,
+        "price_aed": 269.0,
+        "style_tags": [
+          "business"
+        ],
+        "occasion_tags": [
+          "office",
+          "formal",
+          "evening"
+        ],
+        "coverage_tags": [
+          "leg_cover"
+        ],
+        "sizes_displayed": [
+          "38",
+          "40",
+          "42",
+          "44",
+          "46",
+          "48"
+        ],
+        "observed_unavailable_sizes": [],
+        "availability_snapshot": "observed_some_sizes_available",
+        "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+      },
+      "replace_with": {
+        "product_id": "TALLA-M-018",
+        "name": "Regular Fit Crease-leg chinos",
+        "retailer": "Namshi",
+        "category": "trousers",
+        "price_minor": 8000,
+        "price_aed": 80.0,
+        "style_tags": [
+          "classic",
+          "minimalist"
+        ],
+        "occasion_tags": [
+          "office",
+          "casual",
+          "smart casual"
+        ],
+        "coverage_tags": [
+          "leg_cover"
+        ],
+        "sizes_displayed": [
+          "28",
+          "28S",
+          "29",
+          "29S",
+          "30",
+          "30S",
+          "31",
+          "31S",
+          "32",
+          "32S",
+          "33",
+          "33S",
+          "34",
+          "34S",
+          "36",
+          "36S",
+          "38",
+          "40",
+          "42"
+        ],
+        "observed_unavailable_sizes": [],
+        "availability_snapshot": "observed_low_stock",
+        "size_note": "Retailer size labels only; verify availability, size system and fit before checkout."
+      },
+      "unchanged_products": [
+        "TALLA-M-001",
+        "TALLA-M-013",
+        "TALLA-M-024"
+      ],
+      "revised_product_ids": [
+        "TALLA-M-001",
+        "TALLA-M-018",
+        "TALLA-M-013",
+        "TALLA-M-024"
+      ],
+      "revised_total_minor": 69800,
+      "revised_total_aed": 698.0,
+      "price_delta_minor": -18900,
+      "status": "style_and_budget_candidate",
+      "explanation": "Black crease-leg chinos retain office style at lower cost; business casual rather than formal.",
+      "limitations": "Not a guarantee of compatible size, coverage or current stock; verify retailer size chart."
+    },
+    {
+      "scenario_id": "S12",
+      "base_recommendation_id": "S12-R1",
+      "replace_from": {
+        "product_id": "TALLA-W-034",
+        "name": "Tan Brown Envelope Cross-Body Bag",
+        "retailer": "Next",
+        "category": "handbag",
+        "price_minor": 11700,
+        "price_aed": 117.0,
+        "style_tags": [
+          "classic",
+          "minimalist"
+        ],
+        "occasion_tags": [
+          "office",
+          "casual",
+          "evening"
+        ],
+        "coverage_tags": [],
+        "sizes_displayed": [],
+        "observed_unavailable_sizes": [],
+        "availability_snapshot": "unknown",
+        "size_note": "No size list exposed; verify size and live stock."
+      },
+      "replace_with": {
+        "product_id": "TALLA-W-035",
+        "name": "Diamante Evening Shoulder Bag",
+        "retailer": "Namshi",
+        "category": "handbag",
+        "price_minor": 15900,
+        "price_aed": 159.0,
+        "style_tags": [
+          "evening",
+          "contemporary"
+        ],
+        "occasion_tags": [
+          "evening",
+          "party",
+          "formal"
+        ],
+        "coverage_tags": [],
+        "sizes_displayed": [],
+        "observed_unavailable_sizes": [],
+        "availability_snapshot": "unknown",
+        "size_note": "No size list exposed; verify size and live stock."
+      },
+      "unchanged_products": [
+        "TALLA-W-033"
+      ],
+      "revised_product_ids": [
+        "TALLA-W-033",
+        "TALLA-W-035"
+      ],
+      "revised_total_minor": 26400,
+      "revised_total_aed": 264.0,
+      "price_delta_minor": 4200,
+      "status": "style_and_budget_candidate",
+      "explanation": "Gold crystal bag changes a practical look into an evening-oriented pairing.",
+      "limitations": "Not a guarantee of compatible size, coverage or current stock; verify retailer size chart."
+    }
+  ]
+}
