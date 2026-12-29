@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { createContext, useEffect, useRef, useState } from "react";
 import { signInAnonymously, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "firebase/auth";
 import { studioAuth, request } from "./api";
+import {NavigationSkeleton,ProfileSkeleton,StudioSkeleton} from "./skeleton";
 
 const version="2026-12-28.4";
 const allowGuests=process.env.NEXT_PUBLIC_TALLA_ACCESS_MODE==="authenticated";
@@ -126,21 +127,23 @@ export function Gate({children}: {children: React.ReactNode}) {
       setBusy(false);
     }
   }
+  const opening=!ready || (!!uid && path==="/sign-in");
+  const profile=path==="/profile";
   return <div className="mx-auto max-w-[1480px] px-4 md:px-7 pb-12">
     <header ref={header} className="flex flex-wrap items-center justify-between gap-2 py-1">
       <Link href="/" className="brand-home">
         <Image src="/brand/logo.png" alt={process.env.NEXT_PUBLIC_APP_NAME || "Talla"}
           width={156} height={52} unoptimized loading="eager"/>
       </Link>
-      {uid && <nav className="flex flex-wrap items-center gap-4">
+      {opening ? <NavigationSkeleton profile={profile}/> : uid && <nav className="flex flex-wrap items-center gap-4">
         <Link aria-current={path === "/" ? "page" : undefined} href="/">Studio</Link>
         <Link aria-current={path === "/profile" ? "page" : undefined} href="/profile">My Style &amp; Profile</Link>
         <div ref={setBagSlot} id="studio-bag" className="relative empty:hidden"/>
         <button className="quiet" onClick={leave}>Sign out</button>
       </nav>}
     </header>
-    {!ready || (uid && path==="/sign-in") ? (
-      <main className="py-12 text-center" role="status">Opening Studio…</main>
+    {opening ? (
+      profile ? <ProfileSkeleton/> : <StudioSkeleton/>
     ) : uid ? <BagSlot.Provider key={uid} value={bagSlot}>{children}</BagSlot.Provider> : <main className="welcome">
       <Image className="mx-auto mb-4" src="/brand/icon.png" alt="" width={76} height={76} unoptimized/>
       <small>Your private fitting room</small>

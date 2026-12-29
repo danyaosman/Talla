@@ -23,7 +23,8 @@
 .preferences legend{margin:0 0 12px}
 .aesthetics,.pref-options{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
 .preferences button{color:var(--foreground);background:transparent}
-.preferences .aesthetic{width:calc((100% - 20px)/3);text-align:left;padding:0;border-radius:16px}
+.aesthetics .aesthetic{width:calc((100% - 20px)/3);text-align:left;padding:0;border-radius:16px}
+.profile-pane .aesthetic .style-art.skeleton{height:auto;background:var(--wash)}
 .style-art{display:block;position:relative;width:100%;aspect-ratio:3/4;max-height:clamp(175px,31svh,310px);border-radius:16px;background:linear-gradient(135deg,var(--wash),var(--secondary));overflow:hidden;margin-bottom:7px}
 .aesthetic:nth-child(2) .style-art{background:linear-gradient(145deg,var(--surface),var(--foreground))}
 .aesthetic:nth-child(3) .style-art{background:linear-gradient(125deg,var(--accent),var(--primary))}

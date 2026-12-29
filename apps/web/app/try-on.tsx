@@ -12,14 +12,34 @@ const stages:Record<string,string>={pending:"Request received",validating:"Check
   finalizing:"Checking generated image",completed:"Loading generated image",cancelled:"Preview discarded"};
 const running=(job?:Job)=>!!job && ["pending","validating","preparing","generating","finalizing"].includes(job.status);
 
+function PreviewAura({cancel}:{cancel?:()=>void}){
+  return <>
+    <div className="tryon creating" role="status">
+      <figure aria-busy="true" aria-label="Preparing outfit preview">
+        <figcaption aria-hidden="true">Outfit preview</figcaption>
+        <div className="look-frame aura" aria-hidden="true">
+          <svg className="sparkle" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">
+            <path d="M27 10Q29 33 48 35Q29 37 27 60Q25 37 6 35Q25 33 27 10Z"/>
+            <path d="M47 3Q48 14 57 15Q48 16 47 27Q46 16 37 15Q46 14 47 3ZM51 38Q52 45 58 46Q52 47 51 54Q50 47 44 46Q50 45 51 38Z"/>
+          </svg>
+        </div>
+      </figure>
+      <div className="aura-copy">
+        <h3>Creating your look</h3>
+        <p>Your personalized preview is taking shape.</p>
+      </div>
+    </div>
+    {cancel && <button type="button" className="quiet cancel-preview" onClick={cancel}>Cancel preview</button>}
+  </>;
+}
+
 function SaveLook({url}:{url:string}){
   return <a href={url} download="Talla-look" title="Download preview to this device">Save Look</a>;
 }
 
-function Photo({id,alt,onReady}:{id:string;alt:string;onReady?:(url:string)=>void}) {
+function Photo({id,alt,ready,onReady}:{id:string;alt:string;ready?:boolean;onReady?:(url:string)=>void}) {
   const viewer=useRef<HTMLDialogElement>(null);
   const trigger=useRef<HTMLButtonElement>(null);
-  const opened=useRef(false);
   const [url,setUrl]=useState("");
   const [error,setError]=useState("");
   const [attempt,retry]=useState(0);
@@ -37,20 +57,16 @@ function Photo({id,alt,onReady}:{id:string;alt:string;onReady?:(url:string)=>voi
     return ()=>{active=false;if(object)URL.revokeObjectURL(object);};
   },[id,attempt]);
   if(error)return <div role="alert">Image unavailable. {error} <button onClick={()=>retry(n=>n+1)}>Reload image</button></div>;
-  if(!url)return <span>Loading image...</span>;
+  if(!url)return <span role="status" className={onReady?"sr-only":undefined}>Loading image...</span>;
   const image=<img src={url} alt={alt} onError={()=>setError("Could not decode the image.")}
     onLoad={({currentTarget})=>{
       if(!onReady)return;
       onReady(url);
-      const dialog=viewer.current;
-      if(!dialog || opened.current)return;
-      dialog.style.setProperty("--look-ratio",String(currentTarget.naturalWidth/currentTarget.naturalHeight));
-      opened.current=true;
-      dialog.showModal();
+      viewer.current?.style.setProperty("--look-ratio",String(currentTarget.naturalWidth/currentTarget.naturalHeight));
     }}/>;
   if(!onReady)return image;
   return <>
-    <button ref={trigger} type="button" className="enlarge-look" aria-haspopup="dialog"
+    <button ref={trigger} disabled={!ready} type="button" className="enlarge-look" aria-haspopup="dialog"
       aria-label="Enlarge outfit preview" title="Enlarge outfit preview"
       onClick={()=>viewer.current?.showModal()}>{image}</button>
     {createPortal(<dialog ref={viewer} className="look-viewer" aria-label="Enlarged outfit preview"
@@ -179,16 +195,19 @@ export default function TryOn({result,rank,video,slot,close}:{result:Recommendat
     catch(e){setError(e instanceof Error?e.message:"Could not discard.");setBusy("");}
     finally{lock.current=false;}
   }
+  const creating=!offline && (running(job) || busy==="Gathering your pieces");
   const failure=error || (["unknown","failed"].includes(job?.status||"")?job?.message||"No generated image returned.":"");
   const status=busy || (done && loaded===done?"Preview ready":job?stages[job.status]:"Choose a full-length photo");
   return <>
-    {slot && createPortal(<details className="reference" open={!done||waiting||!!failure}>
+    {creating && <PreviewAura cancel={job && running(job) && !busy ?
+      ()=>void discard("/tryons/"+job.jobId) : undefined}/>}
+    {creating && error && <div role="alert">{error}</div>}
+    {!creating && slot && createPortal(<details className="reference" open={!done||waiting||!!failure}>
       <summary>{done?"Change or delete photo":"Photo options"}</summary>
       <h3 className="font-serif text-xl">Your photo</h3>
       {failure?<div role="alert">{offline?(job?"Check preview status":"Connection interrupted"):"Preview unavailable"} &middot; {failure}</div>:
-        <div role="status" aria-busy={waiting}>{waiting && <progress className="mr-2 w-16"/>}{status}</div>}
-      {offline?<button onClick={()=>reload(n=>n+1)}>{job?"Check preview status":"Reconnect"}</button>:waiting?
-        running(job) && job && !busy && <button className="quiet" onClick={()=>discard("/tryons/"+job.jobId)}>Cancel preview</button>:
+        <div role="status" aria-busy={waiting}>{status}</div>}
+      {offline?<button onClick={()=>reload(n=>n+1)}>{job?"Check preview status":"Reconnect"}</button>:waiting?null:
         <>
           <div className="mb-2">Capture, select or reuse a full-body photo to store it for this session and send it to Google Gemini for one paid try-on.</div>
           <div className="grid grid-cols-2 gap-2">
@@ -207,11 +226,15 @@ export default function TryOn({result,rank,video,slot,close}:{result:Recommendat
           <button className="mt-2 quiet" onClick={close}>Close</button>
         </>}
     </details>,slot)}
-    {done && job && <div className="tryon">
+    {!creating && done && job && <div className="tryon">
 
       <div className={compare?"grid grid-cols-2 gap-2":""}>
         {compare && <figure><figcaption>Before</figcaption><Photo key={photo} id={photo} alt="Original"/></figure>}
-        <figure><figcaption>Generated preview</figcaption><Photo key={done} id={done} alt="Outfit preview" onReady={url=>{show(done);setDownload(url);}}/></figure>
+        <figure><figcaption>Generated preview</figcaption>
+          <div className={loaded===done?"look-frame ready":"look-frame aura"}>
+            <Photo key={done} id={done} ready={loaded===done} alt="Outfit preview" onReady={url=>{show(done);setDownload(url);}}/>
+          </div>
+        </figure>
       </div>
       <div className="preview-info">
       <div className="caption">AI preview &middot; Actual fit may vary.</div>

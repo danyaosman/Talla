@@ -2,10 +2,10 @@
 
 import {useEffect,useRef,useState} from "react";
 import {Privacy} from "../gate";
+import {ProfileFieldsSkeleton} from "../skeleton";
 import {request} from "../api";
 import {palette} from "../collection";
 import {describe,fieldName,labels,title,type Key,type ListKey,type Profile,type ProfileResponse} from "../preferences";
-import "./profile.css";
 
 const tabs=["Style DNA","My Fit","My Wardrobe","My Looks","Style Memory","Account & Privacy"] as const;
 type Tab=typeof tabs[number];
@@ -139,7 +139,7 @@ export default function ProfilePage(){
         </>}
         {tab==="My Wardrobe"&&<p>Wardrobe editing is coming later. You can already tell your stylist what you own during a call.</p>}
         {tab==="My Looks"&&<p>Saved looks are coming later. For now, use Save Look in the Studio to download your try-on.</p>}
-        {!data&&!error&&editable&&<p role="status">Opening your profile...</p>}
+        {!data&&!error&&editable&&<ProfileFieldsSkeleton/>}
         {profile&&data&&<fieldset disabled={saving} className="profile-fields">
           {tab==="Style DNA"&&<>
             <p>Choose what feels like you. Every preference is optional.</p>

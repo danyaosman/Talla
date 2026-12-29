@@ -1,4 +1,5 @@
 import "./style.css";
+import "./profile/profile.css";
 import { Cormorant_Garamond, Inter } from "next/font/google";
 import { Gate } from "./gate";
 

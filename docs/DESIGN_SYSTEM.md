@@ -34,6 +34,12 @@ Keep acceptance at sign-in. Increment the policy version in gate.tsx for materia
 
 At 768 px and above, use a 55/45 grid with a 16 px gap. Stack Conversation beneath the call in the left column. Recommendations and try-on fill the combined height on the right, split equally up to 1199 px and 48/52 above. Align the bottom of try-on with Conversation. Size the grid from the small viewport height minus the measured header and space for Conversation. Use a 428 to 680 px stage, with a 396 px minimum on short screens. Never recalculate panel sizes from product counts, job status, errors or bag visibility. Scroll overflow within each panel. Keep Conversation in the left column with a 58 px scrolling log (42 px on shorter screens). Below 768 px use natural page flow in call, conversation, selection and preview order.
 
+## Loading states
+
+During authentication, keep the logo and reserve navigation space. Reuse the Studio grid, control positions and panel headings, or the profile sidebar and form on /profile. Render only placeholders until access is confirmed. Never initialize media or generate requests from a skeleton.
+
+Use the same 2:3 frame for the try-on aura and generated image. Layer soft gradients from the brand tokens and pulse a decorative sparkle. Place the message beside the frame on desktop and over it on mobile. Keep cancellation below the card once the job can be cancelled. Announce the loading message once without estimated progress. Fade in the image after decoding and enlarge it only on explicit activation. Disable motion for reduced-motion preferences.
+
 ## Studio conventions
 
 - Keep brand imagery proportional. Use a compact horizontal card with a 3:4 uncropped garment image on the left and a tracked retailer link, short Inter 500 product name, price and actions on the right. Center and cap the single card. Use fixed-width cards in a snap carousel for multiple pieces and show navigation only on overflow. Keep lock, add and replace together inside each card. Preserve full names in expandable styling notes within the same panel.
