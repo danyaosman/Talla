@@ -2,7 +2,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
-import { createContext, useEffect, useRef, useState } from "react";
+import { createContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { signInAnonymously, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "firebase/auth";
 import { studioAuth, request } from "./api";
 import {NavigationSkeleton,ProfileSkeleton,StudioSkeleton} from "./skeleton";
@@ -91,7 +91,7 @@ export function Gate({children}: {children: React.ReactNode}) {
       return ()=>{sequence++;unsubscribe();};
     }catch{setError("Sign-in is unavailable. Contact the event organizer.");loaded(true);}
   },[]);
-  useEffect(()=>{
+  useLayoutEffect(()=>{
     if(!ready)return;
     if(!uid && path!=="/sign-in")router.replace("/sign-in");
     if(uid && path==="/sign-in")router.replace("/");

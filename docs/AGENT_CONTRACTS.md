@@ -48,3 +48,9 @@ One orchestrator owns sessionId, turnId, runId, generationId, baseVersion, reque
 Gemini Live uses style_memory read for confirmed defaults. Remember, update and forget each propose one field change for review. Categories refer to sizes, budget_aed is whole AED, and updates to multi-value lists use previous plus value. Do not write from a transcript, camera inference or tool call. Never claim a proposal was saved. Read again to verify.
 
 New recommendations load the current profile. Explicit collection, budget, occasion and recognized positive style descriptors apply to the current request. An unconfigured text request keeps the existing women and AED 1000 fallback without saving those values. Existing look refinements retain the original constraints. Listed sizes, avoided color families and required coverage are hard filters. Favorites, materials, patterns, retailers, fit, aesthetic and preferred coverage rank eligible products. Quiet luxury maps to the catalogue quiet_luxury tag. Minimalist favors solid neutral pieces. Never substitute a missing size or silently weaken required coverage.
+
+## Opening a styling call
+
+Only the Live Personal Stylist opens a call. After Start, authentication, consent, quota admission, provider setup and browser playback readiness, Gemini generates one or two short sentences with a warm introduction when appropriate and one open-ended styling question. Follow the user's language. Use only relevant confirmed style, color, fit and occasion preferences. Never infer a name or prior visit.
+
+The bridge keeps its internal cue out of captions and declines tool calls during the opening. Do not select products, prepare a preview, change memory or act on a bag to greet someone. Use normal output transcription, native audio and interruption handling. If the user speaks first, skip the greeting. Do not replay an uncertain dispatch.

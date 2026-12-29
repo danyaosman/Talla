@@ -18,6 +18,7 @@ from google.genai import types
 from PIL import Image, ImageDraw
 
 from . import lab
+from .opening import OPENING_CUE, opening_instructions
 from .probes import live_config, check_connection
 
 
@@ -173,6 +174,7 @@ async def bridge(ws: WebSocket, sid: str, generation: str, active):
     handle = None
     words = {"user":"", "assistant":""}
     manual = phase == "manual"
+    opening = ws.state.opening if manual and lab.personal() else None
     if manual and (os.getenv("ALLOW_MANUAL_MEDIA") != "approved" or not any(ws.state.inputs)):
         return await ws.close(1008)
     speech, jpeg = ([], b"") if manual else fixtures()
@@ -225,6 +227,8 @@ async def bridge(ws: WebSocket, sid: str, generation: str, active):
                         camera = event["payload"]["camera"] is True
                         if manual and ((mic and not ws.state.inputs[0]) or (camera and not ws.state.inputs[1])):
                             raise ValueError("Input not consented")
+                        if opening and event["payload"].get("playbackReady") is True:
+                            await opening.ready(session, speaking=event["payload"].get("speaking") is True)
                     case "session.end":
                         await emit("session.ended", status="ended")
                         terminated = True
@@ -283,8 +287,20 @@ async def bridge(ws: WebSocket, sid: str, generation: str, active):
                             bag_tasks[key].cancel()
                 if cancellation and (submitted-set(bag_tasks)).intersection(cancellation.ids or []):
                     interrupt_selection()
+                content = event.server_content
+                if opening and content:
+                    transcript = content.input_transcription
+                    if content.interrupted or (transcript and transcript.text and transcript.text.strip() != OPENING_CUE):
+                        opening.decided = True
+                        opening.greeting = False
                 if event.tool_call:
                     for call in event.tool_call.function_calls or []:
+                        if opening and (not opening.decided or opening.greeting):
+                            await session.send_tool_response(function_responses=[
+                                types.FunctionResponse(id=call.id, name=call.name,
+                                                       response={"status":"wait_for_user"})
+                            ])
+                            continue
                         if lab.personal() and call.name=="style_memory":
                             if not call.id or call.id in submitted:
                                 continue
@@ -338,7 +354,6 @@ async def bridge(ws: WebSocket, sid: str, generation: str, active):
                         await session.send_tool_response(function_responses=[
                             types.FunctionResponse(id=call.id, name=call.name, response=check_connection())])
                         lab.record("tool_result_sent", start)
-                content = event.server_content
                 if not content:
                     continue
                 if content.interrupted:
@@ -350,6 +365,8 @@ async def bridge(ws: WebSocket, sid: str, generation: str, active):
                 for speaker, transcript in (("user", content.input_transcription),
                                             ("assistant", content.output_transcription)):
                     if transcript and transcript.text:
+                        if speaker == "user" and transcript.text.strip() == OPENING_CUE:
+                            continue
                         words[speaker] = "received" if manual else words[speaker] + transcript.text.lower()
                         await emit("caption.delta", text=transcript.text, speaker=speaker)
                         lab.record("caption", start, speaker=speaker, chars=len(transcript.text))
@@ -365,6 +382,8 @@ async def bridge(ws: WebSocket, sid: str, generation: str, active):
                         raise ValueError("Output limit")
                     await ws.send_bytes(b"\x03"+event.data)
                 if content.turn_complete:
+                    if opening:
+                        opening.greeting = False
                     playing = False
                     await emit("audio.end", interrupted=False)
 
@@ -437,6 +456,14 @@ async def bridge(ws: WebSocket, sid: str, generation: str, active):
                 slot = int(os.environ["LAB_TOPUP_SMOKE"]) - 1 if reservation == "catalog-smoke-topup" else 0
                 if not lab.personal():
                     lab.reserve(reservation, slot)
+                if opening and not opening.decided:
+                    try:
+                        profile = await asyncio.to_thread(ws.state.profile)
+                    except HTTPException:
+                        profile = None
+                    cfg.system_instruction += opening_instructions(profile)
+                if not active():
+                    return
                 stage = "provider connection or setup"
                 async with client.live.connect(model=lab.MODELS["LIVE_MODEL"], config=cfg) as session:
                     stage = "media streaming"

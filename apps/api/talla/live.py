@@ -2,6 +2,7 @@
 import asyncio
 from . import preview, allowance, identity
 from .preview import PreviewState
+from .opening import CallOpening
 from .image_provider import image_provider
 import json
 import math
@@ -65,6 +66,7 @@ class Session:
     uid: str
     expires: datetime
     consent: str = ""
+    opening: CallOpening = field(default_factory=CallOpening)
     inputs: tuple[bool,bool] = (False,False)
     ticket: str = ""
     deadline: datetime | None = None
@@ -223,6 +225,7 @@ def routes(principal, origin: str, provider="mock", transport=None, profiles=Non
         def create():
             s.inputs = (body.microphone, body.camera)
             s.consent = identifier()
+            s.opening = CallOpening()
             return {"consentId": s.consent, "expiresAt": s.expires}
         return once(uid, "consent", key, body, create)
 
@@ -280,6 +283,7 @@ def routes(principal, origin: str, provider="mock", transport=None, profiles=Non
                 from .shopping import change
                 ws.state.shopping = lambda cmd,key,active: change(s.uid,sid,sessions,cmd,key,model,active)
             ws.state.inputs = s.inputs
+            ws.state.opening = s.opening
             ws.state.turns = s.turns
             ws.state.profile = lambda: profiles.get(s.uid, Profile())
             def active() -> bool:

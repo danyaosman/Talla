@@ -113,3 +113,7 @@ All endpoints use the existing Firebase bearer and /v1 prefix. POST requests req
 - POST /tryons accepts sessionId, outfitId, version, rank, photoId, consentId and optional regenerateOf. Returns 202 with jobId. Replay the same key and body to retrieve the existing attempt. Different keys cannot duplicate the same initial attempt. A regeneration needs fresh consent. GET /tryons/{id} polls actual events and resultAssetId. DELETE marks a discard and suppresses publication, without guaranteeing cancellation of external work.
 
 See [review and manual tests](TRY_ON.md).
+
+## Live playback readiness
+
+After session.started and browser playback readiness, one media.set payload also carries playbackReady=true and speaking (boolean). Early speech suppresses the opening cue. Neither flag grants media permission. The server ignores repeated readiness for the same Live consent. Clients without this signal can still speak first.

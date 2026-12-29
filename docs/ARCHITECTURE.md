@@ -59,3 +59,11 @@ Proposed deployment uses one web deployment and one backend container on Cloud R
 ## Confirmed style preferences
 
 Both profile editing and conversational confirmation use the existing authenticated profile resource. Production code injects the same local Firestore store into REST and Live. Firestore reads for asynchronous styling run off the audio event loop. The Style Director receives a filtered shortlist plus applicable preferences. Do not introduce another memory agent, transcript store or database. The original process-only values cannot be recovered after the old process exits.
+
+## Live call startup
+
+Each new Live consent creates an in-memory opening decision on the authenticated session. A ticket or connection generation does not reset it. A new intentional Start creates fresh consent even when reusing an outfit session. The server claims the decision before awaiting network I/O. Reconnecting within the same consent never retries a dispatched or skipped opening. Existing call timeout, ownership checks, revocation monitoring and quota admission still apply.
+
+The browser reports playback readiness once after provider setup. During the handshake it keeps up to 500 ms of consented microphone PCM in memory. A local energy check lets early speech take priority without waiting for a timer. Normal Gemini voice activity detection and barge-in continue during playback.
+
+For gemini-live-1 on BidiGenerateContent, the bridge adds opening guidance and a limited confirmed profile snapshot to system instructions. It sends one user-role control turn through send_client_content with turn_complete=True on the connected session. See [Google Live API capabilities](https://aistudio.google.com/docs/live-api/capabilities). No history seeding, separate inference endpoint or speech service is required.

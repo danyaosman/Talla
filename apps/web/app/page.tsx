@@ -129,7 +129,15 @@ export default function Studio() {
 
       controls.current=()=>{};
     }
-    let connected=false;
+    let connected=false, playbackReady=false;
+    // Keep only the last half-second of consented mic input during the handshake.
+    const leadIn:Uint8Array<ArrayBuffer>[]=[];
+    function voiced(packet:Uint8Array<ArrayBuffer>){
+      const samples=new DataView(packet.buffer,packet.byteOffset,packet.byteLength);
+      let energy=0;
+      for(let i=1;i+1<packet.length;i+=2)energy+=samples.getInt16(i,true)**2;
+      return energy>320*500**2;
+    }
     function sync(){
       if(ended)return;
       const inputs=devices.available();
@@ -138,7 +146,14 @@ export default function Studio() {
       if(!connected)return;
       flags=devices.state();
       setMedia(flags);
-      send("media.set",flags);
+      if(!flags.mic)leadIn.length=0;
+      if(!playbackReady && audio?.state==="running" && ws?.readyState===WebSocket.OPEN){
+        playbackReady=true;
+        const speaking=leadIn.filter(voiced).length>=2;
+        send("media.set",{...flags,playbackReady:true,speaking});
+        if(speaking)for(const packet of leadIn)ws.send(packet);
+        leadIn.length=0;
+      }else send("media.set",flags);
     }
     stop.current=()=>finish();
     controls.current=value=>{
@@ -150,12 +165,19 @@ export default function Studio() {
       audio=new AudioContext();
       await audio.resume();
       if(ended) return;
+      audio.onstatechange=()=>{if(connected && !playbackReady && audio?.state==="running")sync();};
       const inputs=await devices.acquire(()=>{if(connected)sync();});
       if(!ended)sync();
       if(ended)return;
       {
         stopRecording=await devices.prepare(packet=>{
-          if(!ended && flags.mic && ws?.readyState===WebSocket.OPEN && ws.bufferedAmount<16000) ws.send(packet);
+          if(ended || !liveGrant)return;
+          if(!playbackReady){
+            if(devices.state().mic){
+              leadIn.push(packet);
+              if(leadIn.length>25)leadIn.shift();
+            }
+          }else if(flags.mic && ws?.readyState===WebSocket.OPEN && ws.bufferedAmount<16000) ws.send(packet);
         });
         if(ended){stopRecording();return;}
       }
@@ -223,6 +245,7 @@ export default function Studio() {
         if(type==="session.error"){finish(payload.message);return;}
         if(type==="session.ended"){finish("Gemini Live session ended.");return;}
         if(type==="session.started" && payload.status==="real"){
+          if(connected)return;
           setStatus("Connected");
           connected=true;
           sync();
