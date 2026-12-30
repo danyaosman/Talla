@@ -279,7 +279,14 @@ async def select_look(q: cat.Request, model=None, *, notify=None, locked=(), swa
     if not valid and result.limited:
         raise HTTPException(503, "Outfit search limit reached. Please narrow the request.")
     if not valid and swap:
-        raise HTTPException(409,"No replacement keeps all the other pieces and meets your requirements. Your previous look is unchanged.")
+        if q.budget and not result.candidates:
+            check = q.model_copy(update={"budget": None})
+            possible = cat.generate(cat.search(snapshot(), check), check, locked=locked, swap=swap, exclude=exclude)
+            if possible.candidates:
+                raise HTTPException(409, f"That replacement exceeds your budget limit of AED {q.budget/100:.2f}. "
+                                    "Your previous look is unchanged. Would you like to change your budget or explore alternatives?")
+        raise HTTPException(409,"No replacement keeps all the other pieces and meets your requirements. "
+                            "Your previous look is unchanged. Which requirement would you like to revisit?")
     if not valid and exclude:
         raise HTTPException(422,"No different outfit matches those constraints.")
     shortlist = cat.shortlist(valid, pool, q)

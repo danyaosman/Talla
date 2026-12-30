@@ -124,3 +124,7 @@ See [review and manual tests](TRY_ON.md).
 ## Live playback readiness
 
 After session.started and browser playback readiness, one media.set payload also carries playbackReady=true and speaking (boolean). Early speech suppresses the opening cue. Neither flag grants media permission. The server ignores repeated readiness for the same Live consent. Clients without this signal can still speak first.
+
+## Stage 3 release
+
+Authenticated /v1/looks supports GET list and POST with sessionId, outfitId, version, rank and optional asset identifying a completed generated preview. GET /v1/looks/{id} returns private JPEG. DELETE removes an individual save. DELETE /v1/profile clears session and preferences. DELETE /v1/account also removes saved data, shopping history and identity. Successful deletes return 204. Pending orders return 409. Members require recent authentication. Session snapshots include mediaExpiresAt. See [Responsible AI](RESPONSIBLE_AI.md).

@@ -7,7 +7,7 @@ import { signInAnonymously, onAuthStateChanged, signInWithEmailAndPassword, sign
 import { studioAuth, request } from "./api";
 import {NavigationSkeleton,ProfileSkeleton,StudioSkeleton} from "./skeleton";
 
-const version="2026-12-28.4";
+const version="2026-12-30.1";
 const allowGuests=process.env.NEXT_PUBLIC_TALLA_ACCESS_MODE==="authenticated";
 const receipt=(uid:string)=>"talla:privacy:"+uid;
 function accepted(uid:string){
@@ -28,9 +28,11 @@ export function Privacy(){
     <h3>Photos and virtual try-on</h3>
     <p>Starting a call never creates a try-on photo. Capture takes one still from your call. Selecting an upload or reusing a photo also requests an edit. Each action sends the photo and selected garment images to Google Gemini for a paid preview. Only use your own adult photograph. Results may differ from actual fit.</p>
     <h3>Storage and deletion</h3>
-    <p>Reference and generated images stay in private server memory during your session. The session starts with a 15-minute expiry that extends during active calls. Use Delete photo &amp; previews, replace the reference or sign out to remove session images. A new outfit discards previous previews. Ending a call alone keeps the reference available until session expiry.</p>
+    <p>Reference photos and unsaved previews stay in private server memory for comparison and reuse until session expiry or the photo timer (default 15 minutes), whichever comes first. The session starts with a 15-minute expiry that extends during active calls. Use Delete photo &amp; previews, replace the reference or sign out to remove session images. A new outfit discards previous previews. Ending a call alone leaves the photo available until the earlier deadline.</p>
     <p>Refresh to clear local captions. Confirmed preferences and sizes are saved to your private profile and can inform Gemini styling calls. Temporary requests do not change your profile. Edit or clear Style Memory before signing out. Signing out removes this browser's acceptance and ends your session. Your saved preferences remain available next time. Technical usage and cost records exclude photos and transcripts.</p>
-    <p>Deleting local data cannot recall requests already sent to Google. Google may retain content for abuse monitoring under its <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noreferrer">Gemini API terms</a>.</p>
+    <p>Firebase handles sign-in and stores your account identifier and email if supplied. Google Cloud hosts the API and Firestore stores preferences, saved outfit names, explicitly saved preview images, your bag, quotes and sandbox receipts. We send selected variants, quantities and order references to Shopify for pricing and sandbox checkout. Only your on-screen confirmation can submit an unpaid development order.</p>
+    <p>Use My Style &amp; Profile to edit or clear memory, delete individual saves or delete your profile or account. Account deletion removes these application records and your Firebase account. Resolve pending orders first. Shopify records and device downloads remain separate. Usage counters with hashed identifiers remain for cost control. Returning guest access expires after inactivity (default 30 days). We process expired accounts in batches as people sign in. Guest activity is recorded about hourly. Cleanup depends on traffic and may be delayed by pending orders. Signing out of a guest account loses access. Interrupted account deletion can resume automatically or be retried.</p>
+    <p>Deleting local data cannot recall requests already sent to Google. Google may retain prompts, media and responses for abuse monitoring or project logging. Google may keep Live session context for reconnection for up to one hour after disconnect. Separate safeguards may retain content for 55 days. Billing, project logging and dataset sharing settings affect further use. See the <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noreferrer">Gemini API terms</a>.</p>
   </details>;
 }
 
@@ -77,12 +79,26 @@ export function Gate({children}: {children: React.ReactNode}) {
             localStorage.setItem(receipt(user.uid),JSON.stringify({version,acceptedAt:new Date().toISOString()}));
           }
           pendingConsent.current=null;
-          if(!accepted(user.uid))throw Error("Accept the privacy policy to sign in.");
+          if(!accepted(user.uid)){
+            if(user.isAnonymous && allowGuests){
+              setGuest(true);
+              setError("Review the updated privacy policy to continue with your guest profile.");
+              return;
+            }
+            throw Error("Accept the privacy policy to sign in.");
+          }
           setUid(user.uid);
           setError("");
         }catch(e){
           pendingConsent.current=null;
-          if(current===sequence && auth.currentUser===user)await signOut(auth);
+          if(current===sequence && auth.currentUser===user){
+            if(user.isAnonymous && allowGuests){
+              setGuest(true);
+              setError("Guest session unavailable. Retry to keep your existing profile.");
+              return;
+            }
+            await signOut(auth);
+          }
           if(!auth.currentUser)setError(e instanceof TypeError?"Studio unavailable. Check your connection and try again.":denied);
         }finally{
           if(current===sequence){loaded(true);setBusy(false);}
@@ -107,7 +123,15 @@ export function Gate({children}: {children: React.ReactNode}) {
     try{
       const email=String(form.get("email")).trim(), password=String(form.get("password"));
       pendingConsent.current={guest,email:email.toLowerCase()};
-      if(guest)await signInAnonymously(studioAuth());
+      const existing=studioAuth().currentUser;
+      if(guest && existing?.isAnonymous){
+        const me=await request("/me");
+        if(me.profile.uid!==existing.uid || studioAuth().currentUser!==existing)throw Error();
+        localStorage.setItem(receipt(existing.uid),JSON.stringify({version,acceptedAt:new Date().toISOString()}));
+        pendingConsent.current=null;
+        setUid(existing.uid);
+        setBusy(false);
+      }else if(guest)await signInAnonymously(studioAuth());
       else await signInWithEmailAndPassword(studioAuth(),email,password);
     }catch{
       pendingConsent.current=null;

@@ -90,6 +90,7 @@ async def change(uid: str, sid: str, sessions: dict, cmd: Action, token: str, mo
     if cmd.action=="quote":
         await io(prepare,b,sid,current,shop)
     else:
+        session.preview.expire_due()
         preview_ok=any(j.info["status"]=="completed" and j.body.version==current["version"]
                        and j.body.outfitId==current["outfitId"] and j.body.rank==session.preview.rank==current.get("rank",1)
                        and j.body.photoId==session.preview.photo_id and j.output for j in session.preview.jobs.values())

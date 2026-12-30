@@ -70,3 +70,7 @@ New recommendations load the current profile. Explicit collection, budget, occas
 Only the Live Personal Stylist opens a call. After Start, authentication, consent, quota admission, provider setup and browser playback readiness, Gemini generates one or two short sentences with a warm introduction when appropriate and one open-ended styling question. Follow the user's language. Use only relevant confirmed style, color, fit and occasion preferences. Never infer a name or prior visit.
 
 The bridge keeps its internal cue out of captions and declines tool calls during the opening. Do not select products, prepare a preview, change memory or act on a bag to greet someone. Use normal output transcription, native audio and interruption handling. If the user speaks first, skip the greeting. Do not replay an uncertain dispatch.
+
+## Stage 3 release
+
+Explain a failed swap aloud and retain the selected revision. Only diagnose a budget conflict after checking for a candidate without the price cap. Ask about a budget change or alternatives. Never commit the diagnostic selection. Ask for missing sizes or conflicting constraints. Account deletion, private saves and order submission remain outside agent tools. See [Responsible AI](RESPONSIBLE_AI.md).

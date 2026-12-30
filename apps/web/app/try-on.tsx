@@ -34,10 +34,10 @@ function PreviewAura({cancel}:{cancel?:()=>void}){
 }
 
 function SaveLook({url}:{url:string}){
-  return <a href={url} download="Talla-look" title="Download preview to this device">Save Look</a>;
+  return <a href={url} download="Talla-look" title="Download preview to this device">Download</a>;
 }
 
-function Photo({id,alt,ready,onReady}:{id:string;alt:string;ready?:boolean;onReady?:(url:string)=>void}) {
+export function Photo({id,alt,ready,onReady,saved=false}:{saved?:boolean;id:string;alt:string;ready?:boolean;onReady?:(url:string)=>void}) {
   const viewer=useRef<HTMLDialogElement>(null);
   const trigger=useRef<HTMLButtonElement>(null);
   const [url,setUrl]=useState("");
@@ -50,12 +50,12 @@ function Photo({id,alt,ready,onReady}:{id:string;alt:string;ready?:boolean;onRea
     queueMicrotask(async()=>{
       if(!active)return;
       try{
-        const blob=await (await privateRequest("/assets/"+id)).blob();
+        const blob=await (await privateRequest((saved?"/looks/":"/assets/")+id)).blob();
         if(active){object=URL.createObjectURL(blob);setUrl(object);}
       }catch(e){if(active)setError(e instanceof Error?e.message:"Could not load the image.");}
     });
     return ()=>{active=false;if(object)URL.revokeObjectURL(object);};
-  },[id,attempt]);
+  },[id,attempt,saved]);
   if(error)return <div role="alert">Image unavailable. {error} <button onClick={()=>retry(n=>n+1)}>Reload image</button></div>;
   if(!url)return <span role="status" className={onReady?"sr-only":undefined}>Loading image...</span>;
   const image=<img src={url} alt={alt} onError={()=>setError("Could not decode the image.")}
@@ -96,6 +96,15 @@ export default function TryOn({result,rank,video,slot,close}:{result:Recommendat
   const [error,setError]=useState("");
   const [offline,setOffline]=useState(false);
 
+  const [deadline,setDeadline]=useState<string>();
+  useEffect(()=>{
+    if(!deadline)return;
+    const timer=window.setTimeout(()=>{
+      setPhoto("");setJob(undefined);setDownload("");setCompare(false);reload(n=>n+1);
+    },Math.max(0,Date.parse(deadline)-Date.now()+200));
+    return ()=>clearTimeout(timer);
+  },[deadline]);
+  const [savedAsset,setSavedAsset]=useState("");
   const [download,setDownload]=useState("");
   const [loaded,show]=useState("");
   const [compare,setCompare]=useState(false);
@@ -120,6 +129,7 @@ export default function TryOn({result,rank,video,slot,close}:{result:Recommendat
       if(s.version!==version || s.rank!==rank || s.currentLook?.outfitId!==outfitId)
         throw Error("Outfit changed. Choose a current look.");
       if(s.previewProvider!=="gemini")throw Error("Try-on is unavailable right now. Try again later.");
+      setDeadline(s.mediaExpiresAt);
       setPhoto(s.photoId||"");
       setJob(s.previews.filter((j:Job)=>j.photoId===s.photoId && j.outfitId===outfitId &&
         j.version===version && j.rank===rank).at(-1));
@@ -172,7 +182,9 @@ export default function TryOn({result,rank,video,slot,close}:{result:Recommendat
         if(!active.current)return;
         const data=new FormData();
         data.set("file",blob,"reference");data.set("purpose","reference");data.set("uploadConsentId",upload);
-        id=(await (await privateRequest("/assets","POST",data,upload)).json()).assetId;
+        const uploaded=await (await privateRequest("/assets","POST",data,upload)).json();
+        id=uploaded.assetId;
+        setDeadline(uploaded.expiresAt);
         setPhoto(id);setJob(undefined);show("");
       }
       if(!active.current || !id)return;
@@ -240,7 +252,15 @@ export default function TryOn({result,rank,video,slot,close}:{result:Recommendat
       <div className="caption">AI preview &middot; Actual fit may vary.</div>
       {job.estimatedUsd!==undefined && <div className="caption">Estimated US${job.estimatedUsd.toFixed(4)}</div>}
       <div className="preview-actions">
-      {download && loaded===done && <SaveLook url={download}/>}
+      {download && loaded===done && done && <>
+        <SaveLook url={download}/>
+        <button className="quiet" disabled={waiting||savedAsset===done} onClick={async()=>{
+          try{
+            await request("/looks","POST",{sessionId,outfitId,version,rank,asset:done});
+            setSavedAsset(done);
+          }catch(e){setError(e instanceof Error?e.message:"Could not verify save.");}
+        }}>{savedAsset===done?"Saved in My Looks":"Save try-on"}</button>
+      </>}
       <button className="quiet" onClick={()=>setCompare(!compare)}>{compare?"Show preview":"Compare"}</button>
       <button className="quiet" disabled={waiting} onClick={()=>discard("/tryons/"+job.jobId)}>Discard preview</button></div>
       </div>

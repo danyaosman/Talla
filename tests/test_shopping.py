@@ -79,7 +79,7 @@ def test_invalid_inputs():
     assert all(i["category"]!="trousers" for i in b["lines"])
 
 
-@pytest.mark.parametrize("case",["user","session","expiry","revision","amount","variant","outfit","digest"])
+@pytest.mark.parametrize("case",["user","session","expiry","revision","amount","size","quantity","variant","outfit","digest"])
 def test_invalid_approval(prepared,case):
     b,current,c,_=prepared
     uid,sid="owner","s"
@@ -88,6 +88,8 @@ def test_invalid_approval(prepared,case):
     if case=="expiry": b["quote"]["expires"]=0
     if case=="revision": b["revision"]+=1
     if case=="amount": b["quote"]["costs"]["total"]+=1
+    if case=="size": b["lines"][0]["size"]="unapproved"
+    if case=="quantity": b["lines"][0]["quantity"]+=1
     if case=="variant": b["lines"][0]["gid"]="another"
     if case=="outfit": current["version"]+=1
     if case=="digest": c.digest="0"*64

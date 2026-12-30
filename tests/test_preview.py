@@ -4,7 +4,7 @@ import time
 from uuid import uuid4
 
 import pytest
-from fastapi import HTTPException
+from fastapi import HTTPException, Request
 from fastapi.testclient import TestClient
 from PIL import Image
 
@@ -273,3 +273,149 @@ def test_provider_identity_gate(monkeypatch):
     monkeypatch.setenv("VTO_APPROVED_UID","founder")
     with pytest.raises(HTTPException,match="account"):
         NanoBanana().reserve("someone-else")
+
+
+def test_private_saves_and_profile_delete(user):
+    body = prepare(user)
+    job = wait(user, post(user, "tryons", body).json()["jobId"])
+    selection = {k: body[k] for k in ("sessionId", "outfitId", "version")}
+    selection["rank"] = 1
+    assert post(user, "looks", dict(selection, asset=body["photoId"])).status_code == 404
+    assert post(user, "looks", dict(selection, asset=job["resultAssetId"])).status_code == 404
+    # Simulate a distinct provider response in memory. Never dispatch a live edit.
+    synthetic = sessions[body["sessionId"]].preview.jobs[job["jobId"]]
+    synthetic.info["provider"] = "gemini"
+    synthetic.output = image("JPEG", (96, 128))
+    outfit = post(user, "looks", selection).json()["id"]
+    selection["asset"] = job["resultAssetId"]
+    saved = post(user, "looks", selection).json()["id"]
+    assert post(user, "looks", selection).json()["id"] == saved
+    path = "/v1/looks/" + saved
+    owner = app.dependency_overrides[principal]
+    app.dependency_overrides[principal] = lambda: uuid4().hex
+    assert post(user, "looks", selection).status_code == 404
+    assert user.get(path).status_code == 404
+    assert user.delete(path).status_code == 204
+    app.dependency_overrides[principal] = owner
+    assert user.delete("/v1/profile").status_code == 204
+    assert user.get("/v1/assets/" + body["photoId"]).status_code == 404
+    assert user.get(path).headers["content-type"] == "image/jpeg"
+    assert len(user.get("/v1/looks").json()) == 2
+    assert user.delete(path).status_code == 204
+    assert user.get(path).status_code == 404
+    assert user.delete("/v1/looks/" + outfit).status_code == 204
+    assert user.get("/v1/looks").json() == []
+
+
+def test_validation_redacts_input(user):
+    response = post(user, "looks", {"secret": "private-example"})
+    assert response.status_code == 422
+    assert "private-example" not in response.text
+
+
+def test_guest_cleanup_is_scoped(monkeypatch):
+    from types import SimpleNamespace
+    from talla import privacy, identity
+    from talla.main import profiles
+
+    db = profiles.db
+    assert not identity.production() and db.project == "demo-talla"
+    old, recent, linked = [uuid4().hex for _ in range(3)]
+    deleted = []
+    monkeypatch.setattr(privacy.auth, "delete_user", deleted.append)
+
+    def account(uid):
+        if uid not in (old, recent, linked):
+            raise ValueError("Outside fixture")
+        return SimpleNamespace(provider_data=["password"] if uid == linked else [], email=None, phone_number=None)
+
+    monkeypatch.setattr(privacy.auth, "get_user", account)
+    for uid in (old, linked):
+        privacy.marker(db, uid).set({"seen": 1})
+    privacy.touch(db, recent)
+    privacy.persist(db, old, ["Mock shirt"], b"x" * 900000, old)
+    profiles._ref(old).set({"revision": 1})
+    bag = db.collection("tallaShopping").document(privacy.digest(old))
+    bag.set({"state": {"uid": old, "status": "open"}})
+    order = bag.collection("orders").document("mock")
+    order.set({"test": True})
+    privacy.sweep(db, resume=False)
+    assert deleted == [old]
+    assert privacy.marker(db, recent).get().exists
+    assert not privacy.marker(db, linked).get().exists
+    assert not profiles._ref(old).get().exists and not bag.get().exists and not order.get().exists
+    ref = privacy.looks(db, old).document(old)
+    assert not ref.get().exists and not list(ref.collection("image").stream())
+    privacy.marker(db, recent).delete()
+
+
+def test_photo_deadline_does_not_clear_replacement(user, monkeypatch):
+    callbacks = []
+    original = asyncio.BaseEventLoop.call_later
+
+    def capture(loop, delay, callback, *args, **kwargs):
+        if delay == 420 and getattr(callback, "__name__", "") == "expire":
+            callbacks.append(callback)
+        return original(loop, delay, callback, *args, **kwargs)
+
+    monkeypatch.setenv("TALLA_MEDIA_MINUTES", "7")
+    monkeypatch.setattr(asyncio.BaseEventLoop, "call_later", capture)
+    sid = look(user)["sessionId"]
+    first = upload(user, sid).json()["assetId"]
+    second = upload(user, sid).json()["assetId"]
+    assert first != second and len(callbacks) == 2
+    callbacks[0]()
+    assert user.get("/v1/assets/" + second).status_code == 200
+    callbacks[1]()
+    assert user.get("/v1/assets/" + second).status_code == 404
+    assert sessions[sid].preview.photo is None
+
+
+def test_elapsed_deadline_blocks_read_and_save_before_timer(user):
+    from talla.preview import now
+    body = prepare(user)
+    job = wait(user, post(user, "tryons", body).json()["jobId"])
+    state = sessions[body["sessionId"]].preview
+    state.deadline = now()
+    selection = {k: body[k] for k in ("sessionId", "outfitId", "version")}
+    assert post(user, "looks", dict(selection, rank=1, asset=job["resultAssetId"])).status_code == 404
+    assert state.photo is None
+    for asset in (job["resultAssetId"], body["photoId"]):
+        assert user.get("/v1/assets/" + asset).status_code == 404
+
+
+def test_account_erasure_rejects_late_provider_output(user, monkeypatch):
+    from threading import Event
+    from talla import privacy, identity
+    from talla.main import profiles
+
+    assert not identity.production() and profiles.db.project == "demo-talla"
+    owner = app.dependency_overrides[principal]()
+    deleted = []
+    entered, finished = Event(), Event()
+
+    async def late(*args):
+        entered.set()
+        try:
+            await asyncio.sleep(5)
+        except asyncio.CancelledError:
+            finished.set()
+        return image("JPEG"), "image/jpeg", {}, 0
+
+    def authenticated(request: Request):
+        request.state.guest = True
+        return owner
+
+    monkeypatch.setattr(privacy.auth, "delete_user", deleted.append)
+    monkeypatch.setattr(MockPreview, "edit", late)
+    app.dependency_overrides[principal] = authenticated
+    body = prepare(user)
+    jid = post(user, "tryons", body).json()["jobId"]
+    job = sessions[body["sessionId"]].preview.jobs[jid]
+    assert entered.wait(2)
+    assert user.delete("/v1/account").status_code == 204
+    assert deleted == [owner] and finished.wait(2)
+    assert job.output is None and "resultAssetId" not in job.info
+    assert user.get("/v1/assets/" + body["photoId"]).status_code == 404
+    assert user.get("/v1/sessions/" + body["sessionId"]).status_code == 404
+    assert user.get("/v1/looks").json() == []

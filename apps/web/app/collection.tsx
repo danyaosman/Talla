@@ -170,6 +170,12 @@ export function OutfitPanel({result,onChange,intent,video,locks,toggleLock,shopp
       <h2>{heading}</h2>
       {!!owned.length && <div className="owned-list">{owned.map(name=>
         <span key={name}>Your {name} &middot; Owned &amp; locked</span>)}</div>}
+      {look && result && <button className="quiet" disabled={changing} onClick={async()=>{
+        try{
+          await request("/looks","POST",{sessionId:result.sessionId,outfitId:result.outfitId,version:result.version,rank:look.rank});
+          setMessage("Outfit saved in My Looks.");
+        }catch(e){setMessage(e instanceof Error?e.message:"Could not verify save.");}
+      }}>Save outfit</button>}
       {look && <span className="total"><span>New items</span> {money(look.total_minor)}</span>}
       {result && result.outfits.length>1 && <select aria-label="Choose look" className="rounded-full border px-3 py-1 text-sm"
         disabled={changing} value={lookIndex} onChange={event=>void change(Number(event.target.value)+1)}>

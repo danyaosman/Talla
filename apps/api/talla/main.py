@@ -1,6 +1,7 @@
 """Private Studio API."""
 import asyncio
-from . import identity, allowance
+from . import identity, allowance, privacy
+from fastapi.exceptions import RequestValidationError
 import logging
 import os
 from uuid import uuid4
@@ -13,10 +14,12 @@ from .shop_catalog import database
 import firebase_admin
 from firebase_admin import auth
 from firebase_admin.exceptions import FirebaseError
-from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from starlette.middleware.base import RequestResponseEndpoint
+from starlette.responses import Response
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 ORIGIN = "http://127.0.0.1:3011" if os.getenv("TALLA_LAB") == "1" else "http://127.0.0.1:3000"
@@ -28,6 +31,9 @@ hosted = identity.production()
 approved = identity.approved_users()
 if not hosted and os.environ.setdefault("FIREBASE_AUTH_EMULATOR_HOST", "127.0.0.1:9099") != "127.0.0.1:9099":
     raise RuntimeError("Use the local Auth emulator")
+if hosted:
+    for name in ("google.genai", "google.adk", "httpx", "httpcore", "websockets", "python_multipart"):
+        logging.getLogger(name).setLevel(logging.CRITICAL)
 if not approved and identity.access_mode() == "private":
     logging.warning("No TALLA_APPROVED_UIDS configured. All access denied.")
 
@@ -76,6 +82,36 @@ app.add_middleware(CORSMiddleware, allow_origins=[ORIGIN],
                    allow_headers=["Upload-Consent-Id", "Authorization", "Content-Type", "Idempotency-Key"])
 
 
+# The hosted API has one worker. Avoid racing an account erase with a
+# profile write, bag submission or a save already accepted by this worker.
+active_requests: dict[str, int] = {}
+deleting: set[str] = set()
+delete_generation = 0
+
+
+@app.middleware("http")
+async def private_errors(request: Request, call_next: RequestResponseEndpoint) -> Response:
+    try:
+        response = await call_next(request)
+    except Exception:
+        response = await error(request, HTTPException(503, "Service unavailable. Check the current status before retrying."))
+    finally:
+        uid = getattr(request.state, "active_uid", None)
+        if uid:
+            active_requests[uid] -= 1
+            if not active_requests[uid]:
+                del active_requests[uid]
+            if getattr(request.state, "deleting", False):
+                deleting.discard(uid)
+    response.headers["Cache-Control"] = "private, no-store"
+    return response
+
+
+@app.exception_handler(RequestValidationError)
+async def invalid(request: Request, exc: RequestValidationError) -> JSONResponse:
+    return await error(request, HTTPException(422, "Check the request details and try again."))
+
+
 @app.exception_handler(HTTPException)
 async def error(request: Request, exc: HTTPException) -> JSONResponse:
     request_id = uuid4().hex
@@ -87,7 +123,7 @@ async def error(request: Request, exc: HTTPException) -> JSONResponse:
                         status_code=exc.status_code, headers=exc.headers)
 
 
-def verify_token(raw: str) -> tuple[str, int, bool]:
+def verify_token(raw: str, request: Request | None = None) -> tuple[str, int, bool]:
     if not isinstance(raw, str) or not raw or len(raw) > 8192:
         raise ValueError("Invalid token")
     try:
@@ -97,6 +133,9 @@ def verify_token(raw: str) -> tuple[str, int, bool]:
             raise ValueError("Invalid UID")
         if identity.access_mode() == "authenticated" or (
                 uid in approved and claims.get("firebase", {}).get("sign_in_provider") == "password"):
+            if request is not None:
+                request.state.guest = claims.get("firebase", {}).get("sign_in_provider") == "anonymous"
+                request.state.auth_time = int(claims.get("auth_time", 0))
             return uid, int(claims["exp"]), claims.get("email_verified") is True
     except (ValueError, FirebaseError, KeyError, TypeError):
         pass
@@ -115,9 +154,28 @@ def verify_access(raw: str) -> tuple[str, int]:
 
 
 async def principal(request: Request, token: HTTPAuthorizationCredentials | None = Depends(HTTPBearer(auto_error=False))) -> str:
+    global delete_generation
     if token:
         try:
-            uid, _, verified = await asyncio.to_thread(verify_token, token.credentials)
+            generation = delete_generation
+            uid, _, verified = await asyncio.to_thread(verify_token, token.credentials, request)
+            if generation != delete_generation:
+                # Authentication may have completed against a pre-deletion identity.
+                uid, _, verified = await asyncio.to_thread(verify_token, token.credentials, request)
+            erase = request.method == "DELETE" and request.url.path in {"/v1/account", "/v1/profile"}
+            if uid in deleting or (erase and uid in active_requests):
+                raise HTTPException(409, "Another operation is in progress. Wait for it to finish and retry.")
+            if erase:
+                delete_generation += 1
+                deleting.add(uid)
+                request.state.deleting = True
+            request.state.active_uid = uid
+            active_requests[uid] = active_requests.get(uid, 0) + 1
+            if request.url.path != "/v1/me" and request.url.path != "/v1/account":
+                if await asyncio.to_thread(privacy.pending, profiles.db, uid):
+                    raise HTTPException(409, "Account deletion in progress. Retry Delete account from Privacy & Data.")
+            if request.state.guest:
+                await asyncio.to_thread(privacy.touch, profiles.db, uid)
             allowance.actor.set((uid, request.headers.get("Idempotency-Key", "")) if ai_allowed(verified) else None)
             return uid
         except ValueError:
@@ -133,7 +191,9 @@ def health() -> dict:
 
 
 @app.get("/v1/me")
-def me(uid: str = Depends(principal)) -> dict:
+def me(tasks: BackgroundTasks, uid: str = Depends(principal)) -> dict:
+    if identity.access_mode() == "authenticated":
+        privacy.schedule(tasks, profiles.db)
     return {"profile": {"uid": uid}, "revision": 0, "usage": {}, "provider": provider, "manual": manual,
             "personal":lab.personal(), "spent": not lab.personal() and manual and (lab.OUT / "manual-live-0.reserved").exists()}
 
@@ -142,8 +202,10 @@ profiles = ProfileStore(database())
 
 
 sessions: dict = {}
+replies: dict = {}
+app.include_router(privacy.routes(principal, profiles.db, sessions, replies))
 if lab.personal():
     from . import shopping
     app.include_router(shopping.routes(principal,sessions,director))
-app.include_router(routes(principal, ORIGIN, provider, transport, profiles, verify_access=verify_access, model=director,manual=manual,sessions=sessions))
+app.include_router(routes(principal, ORIGIN, provider, transport, profiles, verify_access=verify_access, model=director,manual=manual,sessions=sessions,replies=replies))
 app.include_router(studio_routes(principal, model=director, profiles=profiles,sessions=sessions))

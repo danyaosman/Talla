@@ -2,7 +2,7 @@
 
 ## Current shopping milestone
 
-The current Studio uses the 30-item UAE research snapshot for private development. Shopping targets a founder-approved Shopify development store. Only the authenticated user can confirm a sandbox order. My Style & Profile now includes Style DNA, My Fit, confirmed Style Memory and Account & Privacy. Wardrobe editing and saved looks remain deferred. The original multi-retailer vision below remains a future goal. See [Shopify setup and acceptance](SHOPIFY_INTEGRATION.md).
+The championship Studio uses the 59-product catalogue with 245 stored sandbox variants. Shopping targets a founder-approved Shopify development store. Only the authenticated user can confirm a sandbox order. My Style & Profile now includes Style DNA, My Fit, confirmed Style Memory and Account & Privacy. Stage 3 implements explicit private outfit and preview saves in My Looks, separate downloads and deletion under Privacy & Data. Wardrobe editing remains deferred. The original multi-retailer vision below remains a future goal. See [Shopify setup and acceptance](SHOPIFY_INTEGRATION.md).
 
 
 ## Championship scope approved 26 December 2026

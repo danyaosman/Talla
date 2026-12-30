@@ -54,3 +54,7 @@ Keep text contrast at least 4.5 to 1 for normal text and 3 to 1 for large text. 
 ## Confirmed style preferences
 
 Use one internal profile navigation with six labeled controls. On desktop keep the sidebar and save footer stationary while the form pane scrolls. On narrow screens use a horizontal tab strip. Use catalogue photos for the first three aesthetic tiles, with visible text and selection marks. Use named, pressed color swatches from the existing merchandise palette. Distinguish unsaved edits from confirmed memory. Keep privacy settings and the save action accessible independently of content length.
+
+## Stage 3 release
+
+Keep the existing six profile controls. Account & Privacy contains Privacy & Data. Save outfit and Save try-on persist separate account copies. Download saves a device copy. This supersedes the previous Save Look download label. See [Responsible AI](RESPONSIBLE_AI.md).

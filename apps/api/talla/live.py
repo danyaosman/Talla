@@ -85,7 +85,8 @@ TONE = b"\x03" + b"".join(
 def new_session(sessions: dict, sid: str, uid: str) -> Session:
     session = Session(uid, now()+timedelta(minutes=15))
     def purge() -> None:
-        if sessions.get(sid) is session:
+        session = sessions.get(sid)
+        if session is not None:
             remaining = (session.expires-now()).total_seconds()
             if remaining > 0:
                 asyncio.get_running_loop().call_later(remaining,purge)
@@ -100,12 +101,12 @@ def new_session(sessions: dict, sid: str, uid: str) -> Session:
     return session
 
 
-def routes(principal, origin: str, provider="mock", transport=None, profiles=None, *, verify_access: Callable[[str], tuple[str, int]], manual: bool = False, sessions=None, images=None, model=None) -> APIRouter:
+def routes(principal, origin: str, provider="mock", transport=None, profiles=None, *, verify_access: Callable[[str], tuple[str, int]], manual: bool = False, sessions=None, images=None, model=None, replies=None) -> APIRouter:
     router = APIRouter(prefix="/v1")
     profiles = {} if profiles is None else profiles
     sessions = {} if sessions is None else sessions
     service = preview.PreviewService(images or image_provider())
-    replies: dict[tuple, tuple] = {}
+    replies = {} if replies is None else replies
 
     def once(uid, path, key, body, operation):
         for k, (_, _, expiry) in list(replies.items()):
@@ -113,7 +114,12 @@ def routes(principal, origin: str, provider="mock", transport=None, profiles=Non
                 del replies[k]
         index = uid, path, key
         if index not in replies:
-            replies[index] = body, operation(), now() + timedelta(minutes=15)
+            entry = body, operation(), now() + timedelta(minutes=15)
+            replies[index] = entry
+            def expire_reply() -> None:
+                if index in replies and replies[index][2] <= now():
+                    del replies[index]
+            asyncio.get_running_loop().call_later(900, expire_reply)
         previous, reply, _ = replies[index]
         if previous != body:
             raise HTTPException(409, "Key already used")
@@ -154,9 +160,10 @@ def routes(principal, origin: str, provider="mock", transport=None, profiles=Non
     @router.get("/sessions/{sid}")
     async def snapshot(sid: str, uid: str = Depends(principal)) -> dict:
         session = owned(sid, uid)
+        session.preview.expire_due()
         return dict(sessionId=sid, expiresAt=session.expires, snapshot=dict(
             currentLook=session.turns.current, version=session.turns.version,
-            lastTurn=session.turns.last,photoId=session.preview.photo_id,
+            lastTurn=session.turns.last,photoId=session.preview.photo_id,mediaExpiresAt=session.preview.deadline,
             previewProvider=service.provider.name,rank=session.preview.rank,
             previews=[j.info for j in session.preview.jobs.values()]))
 
@@ -327,6 +334,11 @@ def routes(principal, origin: str, provider="mock", transport=None, profiles=Non
             return
         except (HTTPException, TimeoutError, ValueError, KeyError, TypeError):
             await ws.close(1008)
+        except Exception:
+            try:
+                await ws.close(1011, "Call interrupted. Reconnect when ready.")
+            except (RuntimeError, WebSocketDisconnect):
+                pass
 
     return router
 

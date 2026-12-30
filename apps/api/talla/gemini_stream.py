@@ -465,6 +465,8 @@ async def bridge(ws: WebSocket, sid: str, generation: str, active):
                         "Use alternatives for up to three looks; reject_role only for explicitly disliked items. "
                         "another for alternatives, cheaper, modest or elegant for refinements, swap for replacing or "
                         "disliking one item. On swap specify role: blazer=outerwear, trousers=bottom, shirt=top. "
+                        "Speak the returned conflict and question aloud. Ask for missing sizes or unclear details before acting. "
+                        "Never loosen a constraint without explicit permission or claim an unconfirmed action. "
                         "Keep all other pieces. When previous_preserved is true, explain the displayed outfit is the last successful look. Explain failures honestly. Never retry automatically. Under means exclusive, at most inclusive. "
                         "Convert AED to fils by multiplying by 100. Dinner defaults to shoes only for full looks. Present only "
                         "returned items and total. Only for a try-on use prepare_preview; if no look exists "

@@ -56,3 +56,7 @@ Lifecycle runs pending, validating, preparing, generating, finalizing and comple
 ## Confirmed style preferences
 
 users/{uid}/profiles/current stores an integer revision and a map of confirmed preferences. The map holds optional collection, budget_aed, colors, disliked_colors, styles, fits, preferred_materials, retailers, occasions, patterns, sizes, sleeves and length. Both coverage fields allow prefer or require. Category sizes override top or bottom defaults. A complete replacement with an update-time precondition removes forgotten values. Clearing leaves a revision and an empty map. No raw conversations, photographs or inferred history belong here.
+
+## Stage 3 release
+
+users/{uid}/looks/{id} contains names, saved epoch and part count. image/{index} child documents contain JPEG bytes in 800,000-byte parts. A batch commits or deletes the item with its parts. The API limits a save to 8 MB and checks for 20 existing items. tallaGuests/{uid}.seen tracks approximate activity. tallaErasing/{uid}.started is a server-only deletion intent, removed after identity cleanup. It blocks normal private requests and supports interrupted deletion recovery. Account cleanup removes saved looks, guest markers, profiles/current, tallaShopping/{uidDigest} and its orders before Firebase identity deletion. Hashed aiUsage records remain. See [Responsible AI](RESPONSIBLE_AI.md).

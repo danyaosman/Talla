@@ -60,7 +60,9 @@ def test_hosted_startup():
     subprocess.run([sys.executable, "-c", """
 from unittest.mock import patch
 from fastapi.testclient import TestClient
-with patch('google.cloud.firestore.Client'), patch('google.cloud.storage.Client'):
+with patch('google.cloud.firestore.Client') as firestore, patch('google.cloud.storage.Client'):
+    # Active account with no pending erasure document.
+    firestore.return_value.collection.return_value.document.return_value.get.return_value.exists = False
     from talla.main import app
     client = TestClient(app, base_url='https://api.example.com')
     assert client.get('/health').json() == {'status':'ok'}

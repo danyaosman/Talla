@@ -29,3 +29,7 @@ Keep broader PRD evaluation targets as separate follow-up evidence. Three rehear
 ## Confirmed style preferences
 
 With the local Firestore emulator running, set TALLA_PROFILE_CHECK=1 for tests/test_preferences.py. Use only its temporary random document and clean it up. Check default isolation, fresh-reader persistence, stale writes, a temporary budget and color, hard sizes, ranking, proposal without mutation, update, forget and clear. Verify GET and PUT deny unauthenticated access. Founder rehearsal uses the same guest across reloads, explicit voice confirmation, dismissal and an independent styling session. Do not start paid provider sessions automatically.
+
+## Stage 3 release
+
+Run the focused Stage 3 checks against disposable loopback Firestore only. Use synthetic images, fake Shopify and mocked identity deletion. The evidence below lists the suites and founder acceptance checks. See [Responsible AI](RESPONSIBLE_AI.md).

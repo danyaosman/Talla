@@ -1,8 +1,35 @@
 # Talla competition deployment
 
-## Stage 1 deployed on 29 December 2026
+## Controlled release preflight on 30 December 2026
 
-Cloud Run service `talla-api` in `me-central1` serves 100% of traffic on `talla-api-stage1-8bbee014`. The previous serving revision was `talla-api-sweater029`. After excluding the image, the revision specs were identical. Scaling and billing annotations matched.
+Cloud Run talla-api-stage3-8adfec8d serves 100 percent in me-central1. The production image is me-central1-docker.pkg.dev/gen-lang-client-0670783460/talla-backend/talla-api@sha256:8adfec8d11830c1bf0edfc6609b8588626d3030dff56f6f9f10943506937b6a0. Policy Troubleshooter is enabled. IAM remediation and hosted checks passed. The staging YAML was excluded. See [production evidence](STAGE3_RELEASE.md). The table records the prior targets.
+
+| Rollback item | Verified baseline |
+|---|---|
+| Prior GitHub master | 46284653440943eb45c19171264dc6cc9f474d7e |
+| Cloud Run | talla-api-stage2-4628465, 100 percent |
+| Image | me-central1-docker.pkg.dev/gen-lang-client-0670783460/talla-backend/talla-api@sha256:cc5556e14892e1d5254fb73a19a11a5f37dd1934f3f0bef45c478c948d2417e0 |
+| API origin | https://talla-api-101321782652.me-central1.run.app |
+| Vercel | https://talla-woad.vercel.app served dpl_DjEkxTi1e77BMqREMC1UcZzH5nCZ in its build assets, matching the GitHub commit status |
+
+No rollback is needed now. For a future rollback first drain writes, reconcile pending orders and resolve all tallaErasing intents. Stage 2 does not enforce them. Preserve persistent data, quotas, account deletions and transaction history. From the authenticated and linked Talla Vercel project and Cloud CLI, after confirming these are still the correct prior targets, use:
+
+```powershell
+vercel rollback dpl_DjEkxTi1e77BMqREMC1UcZzH5nCZ
+gcloud.cmd run services update-traffic talla-api --project=gen-lang-client-0670783460 --region=me-central1 --to-revisions=talla-api-stage2-4628465=100
+```
+
+Verify the active frontend ID, revision, health, denied access, authenticated synthetic reads and mapping integrity. Restore affected original IAM bindings only as described in the release review. Never roll back completed deletions.
+
+## Historical rollback baseline verified 30 December 2026
+
+Read-only Cloud Run inspection confirmed talla-api-stage2-4628465 at 100% in me-central1. This was the pre-cutover baseline. The Stage 3 record above takes precedence over historical deployment examples, including prior quota tables. See [release evidence, IAM change set and rollback](STAGE3_RELEASE.md). The older commands below are historical. Do not apply the staging YAML, restore old environment values or promote a previous release from these examples.
+
+Before cutover, refresh the snapshot of the current traffic, image digest, service and revision configuration, secret references and Vercel deployment ID in the operator workspace. Confirm a single serving revision, drain calls, pending submissions and erasures, then stage an image-only revision with no traffic. Compare configuration excluding revision identity and image, especially quota, auth, origins, secret versions, scaling and payment flags. Test health and denied access without model calls. Shift traffic once, then promote the matching frontend. Avoid simultaneous writers. Roll back the frontend and traffic to the captured baseline only after checking for incomplete Stage 3 erasures. Rollback does not undo data deletion.
+
+## Historical Stage 1 deployment on 29 December 2026
+
+Cloud Run service `talla-api` in `me-central1` served 100% of traffic on `talla-api-stage1-8bbee014`. The previous serving revision was `talla-api-sweater029`. After excluding the image, the revision specs were identical. Scaling and billing annotations matched.
 
 - Artifact Registry image index `me-central1-docker.pkg.dev/gen-lang-client-0670783460/talla-backend/talla-api@sha256:8bbee014e79c32fd4e9bb3fd498c4869e85cc077b5b510bd03d112d7042ab009`
 - Cloud Run Linux amd64 manifest `sha256:3b8c8895d228f4f1bec18bf4e727baf8a48e94e6c514260bed14a1ae5eb7cb49`
@@ -176,7 +203,7 @@ Local Docker build avoids hosted build charges. Allow roughly $0.10 per stored G
 
 At [Gemini list rates](https://ai.google.dev/gemini-api/docs/pricing), 200 continuous audio/video minutes at roughly $0.005 + $0.015 + $0.018 per minute give $7.60. Twenty 1K outputs add $0.672. Inputs, thinking, context, text and Director usage are extra. Plan roughly $10?15 per full competition day at these assumptions. Actual bills may exceed this. No AI charges from the proposed smoke checks.
 
-## Rollback
+## Historical rollback examples
 
 Record the prior healthy revision before any update. Restore its traffic only if its access policy, allowances and credentials are still acceptable. For the first release or emergency disable new AI dispatches and restrict ingress. Active sockets may continue until expiry. No data or images are deleted.
 

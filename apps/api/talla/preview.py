@@ -3,7 +3,7 @@ import asyncio
 import os
 from . import lab, allowance, identity
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from hashlib import sha256
 from time import monotonic
 from typing import Literal
@@ -78,10 +78,16 @@ class PreviewState:
     jobs: dict[str,Job] = field(default_factory=dict)
     photo: bytes | None = None
     photo_id: str | None = None
+    deadline: datetime | None = None
     upload_grant: str | None = None
     upload_key: tuple | None = None
     attempts: dict = field(default_factory=dict)
     rank: int = 1
+
+    def expire_due(self) -> None:
+        # A suspended Cloud Run worker may resume before its timer fires.
+        if self.deadline is not None and now() >= self.deadline:
+            self.clear()
 
     def invalidate(self) -> None:
         self.rank = 1
@@ -94,6 +100,7 @@ class PreviewState:
         self.invalidate()
         self.rank = rank
         self.photo = self.photo_id = self.upload_grant = self.upload_key = None
+        self.deadline = None
         self.permissions.clear()
 
     def revoke(self, cid: str) -> None:
@@ -116,6 +123,7 @@ def current(session, body: Generate | Permission) -> dict:
 def authorized(session, body: Generate, provider: str) -> None:
     current(session,body)
     state = session.preview
+    state.expire_due()
     grant = state.permissions.get(body.consentId)
     if not state.photo or body.photoId != state.photo_id:
         raise HTTPException(404,"Reference missing or deleted. Confirm a photograph first.")
@@ -127,6 +135,7 @@ def authorized(session, body: Generate, provider: str) -> None:
 
 def grant_preview(session, body: Permission, provider: str) -> dict:
     state = session.preview
+    state.expire_due()
     if body.provider != provider:
         raise HTTPException(403,"Preview provider changed. Refresh first.")
     if body.scope == "preview":
@@ -204,11 +213,12 @@ class PreviewService:
                 raise HTTPException(409,"Regeneration needs a completed original and fresh consent.")
         elif same:
             raise HTTPException(409,"A preview already exists for this revision. Check its status.")
-        recent = [t for t in self.usage.get(session.uid,[]) if monotonic()-t < 86400]
+        user = sha256(session.uid.encode()).hexdigest()
+        recent = [t for t in self.usage.get(user,[]) if monotonic()-t < 86400]
         if not lab.personal() and (len(state.jobs) >= self.limit or len(recent) >= self.daily):
             raise HTTPException(429,"Preview allowance exhausted.",headers={"Retry-After":"900"})
         self.provider.reserve(session.uid)
-        self.usage[session.uid] = recent+[monotonic()]
+        self.usage[user] = recent+[monotonic()]
         jid = ident()
         job = Job(body,garments,assets,dict(jobId=jid,status="pending",events=["pending"],
             createdAt=now().isoformat(),provider=self.provider.name,model=self.provider.model,
@@ -260,9 +270,9 @@ class PreviewService:
         except HTTPException as exc:
             message = exc.detail
             job.mark("failed",code=str(exc.status_code),message=message)
-        except Exception as exc:
+        except Exception:
             job.mark("unknown",code="UNCONFIRMED",message="Preview interrupted during "+job.info["status"]+
-                     " ("+type(exc).__name__+"). Check usage before starting again.")
+                     ". Check usage before starting again.")
         finally:
             job.info["latencyMs"] = round((monotonic()-start)*1000)
             if self.provider.name=="gemini":
@@ -272,7 +282,10 @@ def mount(router: APIRouter, principal, sessions, owned, service: PreviewService
     def find(uid: str, ref: str):
         for session in sessions.values():
             state = session.preview
-            if session.uid==uid and session.expires>now() and (
+            if session.uid != uid:
+                continue
+            state.expire_due()
+            if session.expires>now() and (
                 state.photo_id==ref or ref in state.jobs or ref in state.permissions or
                 any(j.info.get("resultAssetId")==ref for j in state.jobs.values())):
                 return session
@@ -300,7 +313,14 @@ def mount(router: APIRouter, principal, sessions, owned, service: PreviewService
             state.permissions[consent] = grant
             state.upload_grant, state.upload_key = consent, entry
             state.photo, state.photo_id = photo, ident()
-        return dict(assetId=state.photo_id,contentType="image/jpeg",expiresAt=session.expires)
+            photo_id = state.photo_id
+            def expire() -> None:
+                if state.photo_id == photo_id:
+                    state.clear()
+            ttl = max(1, int(os.getenv("TALLA_MEDIA_MINUTES", "15"))) * 60
+            state.deadline = now() + timedelta(seconds=ttl)
+            asyncio.get_running_loop().call_later(ttl, expire)
+        return dict(assetId=state.photo_id,contentType="image/jpeg",expiresAt=min(session.expires, state.deadline))
 
     @router.get("/assets/{ref}")
     async def fetch(ref: str, uid: str=Depends(principal)) -> Response:

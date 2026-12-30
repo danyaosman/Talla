@@ -3,7 +3,9 @@
 import {useEffect,useRef,useState} from "react";
 import {Privacy} from "../gate";
 import {ProfileFieldsSkeleton} from "../skeleton";
-import {request} from "../api";
+import {Photo} from "../try-on";
+import {signOut} from "firebase/auth";
+import {request,studioAuth} from "../api";
 import {palette} from "../collection";
 import {describe,fieldName,labels,title,type Key,type ListKey,type Profile,type ProfileResponse} from "../preferences";
 
@@ -27,7 +29,7 @@ const art=["TALLA-M-002","TALLA-W-003","TALLA-W-009"];
 const intro:Record<Tab,string>={
   "Style DNA":"Your style, your way.","My Fit":"Made for your proportions",
   "My Wardrobe":"My Wardrobe","My Looks":"My Looks","Style Memory":"What Talla remembers",
-  "Account & Privacy":"Account & Privacy",
+  "Account & Privacy":"Privacy & Data",
 };
 function errorText(e:unknown){return e instanceof Error?e.message:"Please try again.";}
 
@@ -135,10 +137,11 @@ export default function ProfilePage(){
           <p>Your preferences are linked to your private account. Sign out on shared devices.</p>
           <p>Your confirmed preferences help Talla style future looks. Temporary requests stay separate. To remove your preferences, clear Style Memory before signing out.</p>
           <button className="quiet" type="button" onClick={()=>navigate("Style Memory")}>Manage Style Memory</button>
+          <DataControls/>
           <Privacy/>
         </>}
         {tab==="My Wardrobe"&&<p>Wardrobe editing is coming later. You can already tell your stylist what you own during a call.</p>}
-        {tab==="My Looks"&&<p>Saved looks are coming later. For now, use Save Look in the Studio to download your try-on.</p>}
+        {tab==="My Looks"&&<SavedLooks/>}
         {!data&&!error&&editable&&<ProfileFieldsSkeleton/>}
         {profile&&data&&<fieldset disabled={saving} className="profile-fields">
           {tab==="Style DNA"&&<>
@@ -202,4 +205,61 @@ export default function ProfilePage(){
       </footer>
     </form>
   </main>;
+}
+
+type SavedLook={id:string;names:string[];parts:number};
+
+function SavedLooks(){
+  const [items,setItems]=useState<SavedLook[]>([]);
+  const [message,setMessage]=useState("Loading saved looks...");
+  const [open,setOpen]=useState("");
+  useEffect(()=>{
+    let active=true;
+    request("/looks").then((rows:SavedLook[])=>{
+      if(active){setItems(rows.reverse());setMessage("");}
+    }).catch(()=>{if(active)setMessage("Could not load saved looks. Reopen My Looks to retry.");});
+    return ()=>{active=false;};
+  },[]);
+  return <>
+    {message?<p role="status">{message}</p>:!items.length&&<p>Save an outfit or try-on in Studio to see it here.</p>}
+    {items.map(item=><div className="my-3 rounded-xl border border-line p-3" key={item.id}>
+      <p>{item.parts?"Try-on":"Outfit"} &middot; {item.names.join(", ")}</p>
+      {item.parts>0&&<button type="button" className="quiet" aria-expanded={open===item.id}
+        onClick={()=>setOpen(open===item.id?"":item.id)}>{open===item.id?"Hide":"View"} try-on</button>}
+      <button type="button" className="quiet" onClick={async()=>{
+        if(!window.confirm("Delete this saved item?"))return;
+        try{
+          await request("/looks/"+item.id,"DELETE");
+          setItems(rows=>rows.filter(row=>row.id!==item.id));setMessage("");
+        }catch{setMessage("Could not verify deletion. Reopen My Looks to check.");}
+      }}>Delete {item.parts?"try-on":"outfit"}</button>
+      {open===item.id&&<Photo saved id={item.id} alt="Saved virtual try-on"/>}
+    </div>)}
+  </>;
+}
+
+function DataControls(){
+  const [error,setError]=useState("");
+  const [busy,setBusy]=useState(false);
+  async function remove(account:boolean){
+    if(!window.confirm(account?
+      "Permanently delete your account, preferences, saved looks and bag? Shopify records and downloads remain.":
+      "Delete your profile preferences, clear memory and end the styling session? Saved looks and bag will remain."))return;
+    setBusy(true);
+    try{
+      const auth=studioAuth(), uid=auth.currentUser?.uid;
+      await request(account?"/account":"/profile","DELETE");
+      if(account){
+        try{localStorage.removeItem("talla:privacy:"+uid);}catch{}
+        await signOut(auth);
+      }else location.reload();
+    }catch(e){setError(e instanceof Error?e.message:"Check deletion status before retrying.");setBusy(false);}
+  }
+  return <>
+    <details><summary>Saved outfits &amp; try-ons</summary><SavedLooks/></details>
+    <p>Deleting profile data clears Style Memory and ends your session. Your saved looks and bag remain.</p>
+    <button className="quiet" type="button" disabled={busy} onClick={()=>void remove(false)}>Delete profile data</button>
+    <button className="quiet" type="button" disabled={busy} onClick={()=>void remove(true)}>Delete account &amp; data</button>
+    {error&&<p role="alert">{error}</p>}
+  </>;
 }

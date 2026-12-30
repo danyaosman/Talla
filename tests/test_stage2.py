@@ -8,6 +8,7 @@ from talla import bag, catalog_director, preview_media, shopping, studio
 from talla.gemini_stream import SpokenRequest
 from talla.studio import Profile, RecommendRequest, cat, snapshot
 from talla.turns import Turns
+from talla.preview import PreviewState
 
 
 def ask(turns: Turns, text: str, **kw) -> dict:
@@ -160,7 +161,7 @@ def test_live_shopping_resolves_current_revision_and_mappings(monkeypatch):
     job=SimpleNamespace(info={"status":"completed"},output=True,
         body=SimpleNamespace(version=t.version,outfitId=selected["outfitId"],rank=2,photoId="photo"))
     session=SimpleNamespace(turns=t,uid="user",expires=datetime.now(UTC)+timedelta(minutes=1),
-                            preview=SimpleNamespace(rank=2,jobs={"one":job},photo_id="photo"))
+                            preview=PreviewState(rank=2,jobs={"one":job},photo_id="photo"))
     saved = bag.empty("user")
     class Record:
         def __init__(self,uid):
@@ -195,3 +196,14 @@ def test_live_shopping_resolves_current_revision_and_mappings(monkeypatch):
     session.uid="other"
     with pytest.raises(HTTPException):
         change(add,"wrong-user")
+
+
+def test_budget_swap_clarifies_without_committing():
+    turns = Turns()
+    look = ask(turns, "Men casual separates")
+    assert look["outfits"]
+    # Simulate a stricter spending cap for the next selection.
+    look["constraints"]["budget"] = 1
+    result = ask(turns, "Keep everything else but replace the top")
+    assert turns.current is look and result["previous_preserved"]
+    assert "change your budget or explore alternatives?" in result["reason"]
