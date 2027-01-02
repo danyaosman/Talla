@@ -203,7 +203,7 @@ export function OutfitPanel({result,onChange,intent,video,locks,toggleLock,shopp
               <button disabled={shopping.disabled||shopping.items.includes(piece.product_id)}
                 aria-label={"Add "+piece.name+" to bag"} onClick={()=>shopping.add(piece.product_id)}>
                 {shopping.items.includes(piece.product_id)?"In bag":"+ Bag"}</button>
-              <button className="quiet" disabled={changing||locks.includes(piece.product_id)} aria-label={"Replace "+piece.name}
+              <button data-coach="edit" className="quiet" disabled={changing||locks.includes(piece.product_id)} aria-label={"Replace "+piece.name}
                 onClick={()=>{setIndex(i);void change(look.rank,piece.product_id);}}>Replace</button>
             </div>
           </div>
@@ -213,7 +213,7 @@ export function OutfitPanel({result,onChange,intent,video,locks,toggleLock,shopp
         {overflow && <><button className="quiet item-step" aria-label="Previous item" title="Previous item" onClick={()=>setIndex((index+look.items.length-1)%look.items.length)}>&larr;</button>
         <span>{index+1} / {look.items.length}</span>
         <button className="quiet item-step" aria-label="Next item" title="Next item" onClick={()=>setIndex((index+1)%look.items.length)}>&rarr;</button></>}
-        {look.items.length>1 && <button className="quiet ml-auto" disabled={changing||shopping.disabled||look.items.every(i=>shopping.items.includes(i.product_id))} onClick={()=>shopping.add()}>Add new pieces</button>}
+        {look.items.length>1 && <button data-coach="bag" className="quiet ml-auto" disabled={changing||shopping.disabled||look.items.every(i=>shopping.items.includes(i.product_id))} onClick={()=>shopping.add()}>Add new pieces</button>}
         {locks.length>0 && <span className="caption">Locks apply to manual Studio changes only.</span>}
         <details className="look-note">
           <summary>Styling notes</summary>
@@ -236,7 +236,7 @@ export function OutfitPanel({result,onChange,intent,video,locks,toggleLock,shopp
       </svg>
       <h3>See it on you</h3>
       <p>{look?"Use a full-length photo to see how your selection comes together.":"Choose pieces with your stylist or build a look below."}</p>
-      {look && <button disabled={changing} onClick={()=>setOpen(true)}>Try it on</button>}
+      {look && <button data-coach="preview" disabled={changing} onClick={()=>setOpen(true)}>Try it on</button>}
     </div>}
     {open && result && look && <TryOn slot={slot} result={result} rank={look.rank} video={video} close={()=>setOpen(false)}/>}
   <div className="photo-tools" ref={setSlot}/></section></>;

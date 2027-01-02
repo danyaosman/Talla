@@ -3,10 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import { OutfitPanel, Styling, type Recommendation } from "./collection";
 import {useShopping} from "./shopping";
+import StudioOnboarding from "./onboarding";
 import MemoryReview from "./memory-review";
 import type {Proposal} from "./preferences";
 import { useDevices } from "./devices";
 import { accessToken, api, request } from "./api";
+
+const mockPreview=process.env.NEXT_PUBLIC_PREVIEW==="1" && api==="http://127.0.0.1:8015/v1";
 
 type Media = {mic:boolean; camera:boolean};
 
@@ -162,14 +165,19 @@ export default function Studio() {
       sync();
     };
     try {
-      audio=new AudioContext();
-      await audio.resume();
-      if(ended) return;
-      audio.onstatechange=()=>{if(connected && !playbackReady && audio?.state==="running")sync();};
-      const inputs=await devices.acquire(()=>{if(connected)sync();});
-      if(!ended)sync();
-      if(ended)return;
-      {
+      let inputs:Media={mic:false,camera:false};
+      if(mockPreview){
+        const info=await request("/me");
+        if(ended)return;
+        if(info.provider!=="mock")throw Error("Local preview requires a mock server.");
+      }else{
+        audio=new AudioContext();
+        await audio.resume();
+        if(ended) return;
+        audio.onstatechange=()=>{if(connected && !playbackReady && audio?.state==="running")sync();};
+        inputs=await devices.acquire(()=>{if(connected)sync();});
+        if(!ended)sync();
+        if(ended)return;
         stopRecording=await devices.prepare(packet=>{
           if(ended || !liveGrant)return;
           if(!playbackReady){
@@ -201,8 +209,8 @@ export default function Studio() {
       }
       if(!sid && !ended) sid=(await request("/sessions","POST",{locale:"en",timezone:"Asia/Dubai",mode:"mixed"})).sessionId;
       if(ended)return;
-      const permission=await request("/consents","POST",{scope:"live",provider:"gemini",sessionId:sid,
-        policyVersion:"manual-1",microphone:inputs.mic,camera:inputs.camera});
+      const permission=await request("/consents","POST",{scope:"live",provider:mockPreview?"mock":"gemini",sessionId:sid,
+        policyVersion:mockPreview?"local-1":"manual-1",microphone:inputs.mic,camera:inputs.camera});
       liveGrant=permission.consentId;
       if(ended){await request("/consents/"+liveGrant,"DELETE");return;}
       const idToken=await accessToken(true);
@@ -212,7 +220,7 @@ export default function Studio() {
       ws=new WebSocket(api.replace(/^http/,"ws")+"/sessions/"+sid+"/live");
       ws.binaryType="arraybuffer";
       ws.onopen=()=>!ended && ws?.send(JSON.stringify({type:"auth",idToken,ticket,liveConsentId:permission.consentId,lookVersion:selection.result?.sessionId===sid?selection.result.version:0}));
-      ws.onclose=()=>finish("Gemini Live connection closed. Start a new call.");
+      ws.onclose=()=>finish(mockPreview?"Mock call closed.":"Gemini Live connection closed. Start a new call.");
       ws.onmessage=event=>{
         if(ended) return;
         if(event.data instanceof ArrayBuffer){
@@ -254,10 +262,11 @@ export default function Studio() {
         if(type==="turn.completed" && payload.clarification) setProgress(payload.clarification);
         if(type==="session.error"){finish(payload.message);return;}
         if(type==="session.ended"){finish("Gemini Live session ended.");return;}
-        if(type==="session.started" && payload.status==="real"){
+        if(type==="session.started" && payload.status===(mockPreview?"mock":"real")){
           if(connected)return;
           setStatus("Connected");
           connected=true;
+          if(mockPreview)return;
           sync();
             timers.push(window.setInterval(()=>{
               send("ping");
@@ -294,6 +303,8 @@ export default function Studio() {
   const live=status==="Connected";
   const busy=live || status==="Connecting";
   return <main className="studio" aria-label="Personal Styling Studio">
+    <StudioOnboarding busy={busy} added={shopping.actions.items.length>0}
+      look={selection.result?.outfits.length ? [selection.result.outfitId,selection.result.version,selection.result.rank||1].join(":") : ""}/>
     {shopping.drawer}
     <div className="studio-pair grid gap-4">
       <section className="call-panel" aria-label="Styling call">
@@ -317,8 +328,8 @@ export default function Studio() {
           </div>
         </div>
         <div className="call-info">
-          <div className="hint">This paid call shares your enabled microphone and camera with Google Gemini Live.</div>
-          {live && (!available.mic||!available.camera) && <div className="hint" role="status">
+          <div className="hint">{mockPreview?"Local mock call. Your microphone and camera stay off in this preview.":"This paid call shares your enabled microphone and camera with Google Gemini Live."}</div>
+          {live && !mockPreview && (!available.mic||!available.camera) && <div className="hint" role="status">
             {available.mic?"Camera":"Microphone"} unavailable. Check site permissions before your next call.</div>}
           {busy && progress && <p className="stylist-progress" role="status">{progress}</p>}
           {live && interrupted && <p>Interrupted</p>}

@@ -1,5 +1,9 @@
 ﻿# Talla product requirements
 
+## Studio onboarding review
+
+The Studio includes optional, dismissible [floating guidance](studio-onboarding/README.md) for first use, conversation examples, outfit edits, try-on and the shopping bag. This frontend-only exception to the Stage 3 freeze was approved for deployment.
+
 ## Current shopping milestone
 
 The championship Studio uses the 59-product catalogue with 245 stored sandbox variants. Shopping targets a founder-approved Shopify development store. Only the authenticated user can confirm a sandbox order. My Style & Profile now includes Style DNA, My Fit, confirmed Style Memory and Account & Privacy. Stage 3 implements explicit private outfit and preview saves in My Looks, separate downloads and deletion under Privacy & Data. Wardrobe editing remains deferred. The original multi-retailer vision below remains a future goal. See [Shopify setup and acceptance](SHOPIFY_INTEGRATION.md).

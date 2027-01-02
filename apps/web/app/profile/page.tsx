@@ -250,7 +250,7 @@ function DataControls(){
       const auth=studioAuth(), uid=auth.currentUser?.uid;
       await request(account?"/account":"/profile","DELETE");
       if(account){
-        try{localStorage.removeItem("talla:privacy:"+uid);}catch{}
+        try{localStorage.removeItem("talla:privacy:"+uid);localStorage.removeItem("talla:coach:v1:"+uid);}catch{}
         await signOut(auth);
       }else location.reload();
     }catch(e){setError(e instanceof Error?e.message:"Check deletion status before retrying.");setBusy(false);}

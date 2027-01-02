@@ -404,3 +404,43 @@ html:has(.look-viewer[open]){overflow:hidden}
   .skeleton,.sparkle,.aura::before{animation:none}
   .look-frame .enlarge-look{transition:none}
 }
+
+/* Studio hints live outside both Studio and the sticky header. */
+#studio-coach-root {position:fixed;top:0;left:0;width:0;height:0;pointer-events:none;z-index:35}
+.studio-coach {
+  position:fixed;visibility:hidden;opacity:0;transform:translateY(4px);
+  transition:opacity .18s ease,transform .18s ease,visibility .18s;
+  width:282px;padding:10px 34px 10px 14px;border:1px solid var(--secondary);
+  border-radius:16px;background:var(--background);color:var(--muted);
+  box-shadow:0 6px 24px color-mix(in srgb,var(--foreground) 14%,transparent);
+  font:400 .8125rem/1.45 var(--type-interface);
+}
+.studio-coach[data-shown=true]{visibility:visible;opacity:1;transform:none}
+.studio-coach[data-closing=true]{opacity:0;transform:translateY(3px);transition-duration:.14s}
+.studio-coach[data-hint=talk]{width:266px;padding:9px 14px 10px}
+.studio-coach[data-hint=talk] h2{font-size:1.125rem;padding-right:90px}
+@media(max-width:380px){
+  .studio-coach[data-hint=start]{padding-block:6px;font-size:var(--type-caption)}
+  .studio-coach[data-hint=start] h2{font-size:1.125rem}
+}
+.studio-coach h2{color:var(--primary);font-size:1.25rem;margin-bottom:3px}
+.studio-coach p{margin:0}
+.studio-coach .coach-example{color:var(--foreground);font-size:.8125rem;margin:4px 0 0}
+.studio-coach button{background:transparent;color:var(--primary);padding:0;pointer-events:auto}
+.studio-coach .coach-close{position:absolute;top:5px;right:4px;width:32px;height:32px;font-size:1.125rem}
+.studio-coach .coach-next{position:absolute;right:38px;top:4px;font-size:var(--type-caption);min-height:30px;padding:0 6px}
+.studio-coach button:hover{background:var(--wash)}
+.studio-coach::before{content:"";position:absolute;left:var(--tip);width:12px;height:12px;
+  background:var(--background);border-right:1px solid var(--secondary);border-bottom:1px solid var(--secondary)}
+.studio-coach[data-side=bottom]::before{bottom:-6.5px;transform:translateX(-50%) rotate(45deg)}
+.studio-coach[data-side=top]::before{top:-6.5px;transform:translateX(-50%) rotate(225deg)}
+@starting-style{.studio-coach[data-shown=true]{opacity:0;transform:translateY(4px)}}
+@media(prefers-reduced-motion:no-preference){
+  body:has(.studio-coach[data-hint=start]) .control.phone[aria-label="Start call"]:enabled{position:relative}
+  body:has(.studio-coach[data-hint=start]) .control.phone[aria-label="Start call"]:enabled::after{
+    content:"";position:absolute;pointer-events:none;inset:-2px;border-radius:50%;
+    border:2px solid var(--accent);animation:studio-ring 2s ease-out 4 forwards;
+  }
+}
+@keyframes studio-ring{from{opacity:.75;transform:scale(1)}to{opacity:0;transform:scale(1.45)}}
+@media(prefers-reduced-motion:reduce){.studio-coach{transition:none;transform:none}}
